@@ -2215,6 +2215,8 @@
       savedPeels: [],
       savedChains: [],
       savedSystems: [],
+      savedRules: [],
+      usedRules: [],
       day: 1
     };
     try {
@@ -2245,6 +2247,12 @@
         savedPeels: Array.isArray(parsed.savedPeels) ? parsed.savedPeels : [],
         savedChains: Array.isArray(parsed.savedChains) ? parsed.savedChains : [],
         savedSystems: Array.isArray(parsed.savedSystems) ? parsed.savedSystems : [],
+        savedRules: Array.isArray(parsed.savedRules)
+          ? parsed.savedRules.filter((k) => typeof k === 'string')
+          : [],
+        usedRules: Array.isArray(parsed.usedRules)
+          ? parsed.usedRules.filter((k) => typeof k === 'string')
+          : [],
         day: typeof parsed.day === 'number' && parsed.day >= 1 ? parsed.day : 1
       };
     } catch (_err) {
@@ -2533,8 +2541,39 @@
     fieldGuideSection: document.getElementById('field-guide-section'),
     guideHeading: document.getElementById('guide-heading'),
     guideSub: document.getElementById('guide-sub'),
+    guideSavedStat: document.getElementById('guide-saved-stat'),
+    guideSavedStatText: document.getElementById('guide-saved-stat-text'),
+    guideUsedStat: document.getElementById('guide-used-stat'),
+    guideUsedStatText: document.getElementById('guide-used-stat-text'),
+    guideSpotlight: document.getElementById('guide-spotlight'),
+    spotlightKickerText: document.getElementById('spotlight-kicker-text'),
+    spotlightCat: document.getElementById('spotlight-cat'),
+    spotlightShuffleBtn: document.getElementById('spotlight-shuffle-btn'),
+    spotlightTitle: document.getElementById('spotlight-title'),
+    spotlightExample: document.getElementById('spotlight-example'),
+    spotlightRevealBtn: document.getElementById('spotlight-reveal-btn'),
+    spotlightRulePanel: document.getElementById('spotlight-rule-panel'),
+    spotlightRuleText: document.getElementById('spotlight-rule-text'),
+    spotlightSaveBtn: document.getElementById('spotlight-save-btn'),
+    spotlightSaveLabel: document.getElementById('spotlight-save-label'),
+    spotlightUsedBtn: document.getElementById('spotlight-used-btn'),
+    spotlightUsedLabel: document.getElementById('spotlight-used-label'),
+    spotlightApplyBtn: document.getElementById('spotlight-apply-btn'),
+    spotlightShareBtn: document.getElementById('spotlight-share-btn'),
+    spotlightShareLabel: document.getElementById('spotlight-share-label'),
     guideFilters: document.getElementById('guide-filters'),
+    guideSearchInput: document.getElementById('guide-search-input'),
+    guideSearchClear: document.getElementById('guide-search-clear'),
+    guideFlipAllBtn: document.getElementById('guide-flip-all-btn'),
+    guideFlipAllLabel: document.getElementById('guide-flip-all-label'),
+    guideEmpty: document.getElementById('guide-empty'),
+    guideEmptyTitle: document.getElementById('guide-empty-title'),
+    guideEmptySub: document.getElementById('guide-empty-sub'),
+    guideEmptyAction: document.getElementById('guide-empty-action'),
     guideGrid: document.getElementById('guide-grid'),
+    guideMoreWrap: document.getElementById('guide-more-wrap'),
+    guideMoreBtn: document.getElementById('guide-more-btn'),
+    guideMoreLabel: document.getElementById('guide-more-label'),
 
     // Session Stage Modal
     sessionModal: document.getElementById('session-modal'),
@@ -2644,6 +2683,9 @@
     applyModeChip: document.getElementById('apply-mode-chip'),
     applyStepDots: document.getElementById('apply-step-dots'),
     applyStep1: document.getElementById('apply-step-1'),
+    applyRuleBanner: document.getElementById('apply-rule-banner'),
+    applyRuleEyebrow: document.getElementById('apply-rule-eyebrow'),
+    applyRuleQuote: document.getElementById('apply-rule-quote'),
     applyStep2: document.getElementById('apply-step-2'),
     applyStep3: document.getElementById('apply-step-3'),
     applyStarters: document.getElementById('apply-starters'),
@@ -2674,6 +2716,9 @@
     applySoModeChip: document.getElementById('apply-so-mode-chip'),
     applySoStepDots: document.getElementById('apply-so-step-dots'),
     applySoStep1: document.getElementById('apply-so-step-1'),
+    applySoRuleBanner: document.getElementById('apply-so-rule-banner'),
+    applySoRuleEyebrow: document.getElementById('apply-so-rule-eyebrow'),
+    applySoRuleQuote: document.getElementById('apply-so-rule-quote'),
     applySoStep2: document.getElementById('apply-so-step-2'),
     applySoStep3: document.getElementById('apply-so-step-3'),
     applySoStarters: document.getElementById('apply-so-starters'),
@@ -2704,6 +2749,9 @@
     applySysModeChip: document.getElementById('apply-sys-mode-chip'),
     applySysStepDots: document.getElementById('apply-sys-step-dots'),
     applySysStep1: document.getElementById('apply-sys-step-1'),
+    applySysRuleBanner: document.getElementById('apply-sys-rule-banner'),
+    applySysRuleEyebrow: document.getElementById('apply-sys-rule-eyebrow'),
+    applySysRuleQuote: document.getElementById('apply-sys-rule-quote'),
     applySysStep2: document.getElementById('apply-sys-step-2'),
     applySysStep3: document.getElementById('apply-sys-step-3'),
     applySysStarters: document.getElementById('apply-sys-starters'),
@@ -2764,6 +2812,11 @@
         ? topic
         : 'first-principles';
     activeGuideFilter = 'all';
+    guideSearchQuery = '';
+    guideExpanded = false;
+    guideSpotlightRevealed = false;
+    if (els.guideSearchInput) els.guideSearchInput.value = '';
+    if (els.guideSearchClear) els.guideSearchClear.hidden = true;
     saveState();
 
     // Flip live 3D Three.js clay scene seamlessly
@@ -3217,72 +3270,500 @@
   }
 
   let activeGuideFilter = 'all';
+  let guideSearchQuery = '';
+  let guideExpanded = false;
+  let guideSpotlightRevealed = false;
+  const guideSpotlightIdxByTopic = {};
+  const flippedRuleKeys = new Set();
 
-  function renderFieldGuide() {
+  const GUIDE_STAGE_BY_CAT = {
+    spot: '1',
+    traps: '1',
+    see: '1',
+    dig: '2',
+    time: '2',
+    loops: '2',
+    rebuild: '3',
+    cases: '3',
+    leverage: '3'
+  };
+
+  function getActiveGuideBundle() {
     const isSO = state.activeTopic === 'second-order';
     const isSys = state.activeTopic === 'systems-thinking';
+    return {
+      topic: state.activeTopic,
+      topicLabel: isSys ? 'Systems Thinking' : isSO ? 'Second-Order' : 'First Principles',
+      artSrc: isSys
+        ? './assets/sunlit-systems-hero.jpg'
+        : isSO
+        ? './assets/sunlit-second-order-hero.jpg'
+        : './assets/sunlit-hero.jpg',
+      filters: isSys
+        ? SYS_FIELD_GUIDE_FILTERS
+        : isSO
+        ? SO_FIELD_GUIDE_FILTERS
+        : FP_FIELD_GUIDE_FILTERS,
+      rules: isSys
+        ? SYS_FIELD_GUIDE_RULES
+        : isSO
+        ? SO_FIELD_GUIDE_RULES
+        : FP_FIELD_GUIDE_RULES
+    };
+  }
+
+  function makeRuleKey(topic, num) {
+    return `${topic}:${num}`;
+  }
+
+  function isRuleSaved(key) {
+    return state.savedRules.includes(key);
+  }
+
+  function isRuleUsed(key) {
+    return state.usedRules.includes(key);
+  }
+
+  function toggleRuleSaved(key) {
+    const idx = state.savedRules.indexOf(key);
+    if (idx >= 0) {
+      state.savedRules.splice(idx, 1);
+      sfx.click();
+    } else {
+      state.savedRules.push(key);
+      sfx.lock();
+    }
+    saveState();
+    renderFieldGuide();
+  }
+
+  function toggleRuleUsed(key) {
+    const idx = state.usedRules.indexOf(key);
+    if (idx >= 0) {
+      state.usedRules.splice(idx, 1);
+      sfx.click();
+    } else {
+      state.usedRules.push(key);
+      sfx.lock();
+    }
+    saveState();
+    renderFieldGuide();
+  }
+
+  function getSpotlightRule(bundle) {
+    if (typeof guideSpotlightIdxByTopic[bundle.topic] !== 'number') {
+      const seed = (new Date().getDate() + bundle.topic.length) % bundle.rules.length;
+      guideSpotlightIdxByTopic[bundle.topic] = seed;
+    }
+    const idx = guideSpotlightIdxByTopic[bundle.topic] % bundle.rules.length;
+    return bundle.rules[idx] || bundle.rules[0];
+  }
+
+  function shuffleSpotlightRule() {
+    const bundle = getActiveGuideBundle();
+    const cur = guideSpotlightIdxByTopic[bundle.topic] ?? 0;
+    let next = Math.floor(Math.random() * bundle.rules.length);
+    if (bundle.rules.length > 1 && next === cur) {
+      next = (cur + 1) % bundle.rules.length;
+    }
+    guideSpotlightIdxByTopic[bundle.topic] = next;
+    guideSpotlightRevealed = false;
+    sfx.click();
+    if (els.guideSpotlight) {
+      els.guideSpotlight.classList.add('is-shuffling');
+      window.setTimeout(() => {
+        els.guideSpotlight.classList.remove('is-shuffling');
+      }, 220);
+    }
+    renderGuideSpotlight(bundle);
+  }
+
+  function renderGuideSpotlight(bundle) {
+    if (!els.guideSpotlight) return;
+    const item = getSpotlightRule(bundle);
+    const key = makeRuleKey(bundle.topic, item.num);
+    const stage = GUIDE_STAGE_BY_CAT[item.cat] || '1';
+    const saved = isRuleSaved(key);
+    const used = isRuleUsed(key);
+
+    els.guideSpotlight.dataset.stage = stage;
+    els.spotlightKickerText.textContent = `Pocket Card · #${item.num}`;
+    els.spotlightCat.textContent = item.catLabel;
+    els.spotlightTitle.textContent = item.title;
+    els.spotlightExample.textContent = item.example;
+
+    els.spotlightRuleText.innerHTML = '';
+    const strong = document.createElement('strong');
+    strong.textContent = 'Ground Truth Rule: ';
+    els.spotlightRuleText.append(strong, document.createTextNode(item.rule));
+
+    els.spotlightRevealBtn.hidden = guideSpotlightRevealed;
+    els.spotlightRevealBtn.setAttribute('aria-expanded', String(guideSpotlightRevealed));
+    els.spotlightRulePanel.hidden = !guideSpotlightRevealed;
+
+    els.spotlightSaveBtn.setAttribute('aria-pressed', String(saved));
+    els.spotlightSaveLabel.textContent = saved ? 'Saved in pocket' : 'Save to pocket';
+
+    els.spotlightUsedBtn.setAttribute('aria-pressed', String(used));
+    els.spotlightUsedLabel.textContent = used ? 'Used' : 'Used this';
+
+    els.spotlightShareBtn.classList.remove('is-done');
+    els.spotlightShareLabel.textContent = 'Share card';
+  }
+
+  function createSvgIcon(pathD, className, strokeWidth = '1.8', viewBox = '0 0 16 16') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', className);
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', pathD);
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', strokeWidth);
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function shareRuleCard(item, bundle, triggerBtn, labelEl) {
+    sfx.lock();
+    const quoteText = `Ground Truth (${bundle.topicLabel} · Rule #${item.num}): ${item.title} — “${item.rule}”`;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(quoteText).catch(() => {});
+    }
+
+    const finalizePng = (loadedImg) => {
+      const W = 1080;
+      const H = 1080;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#FFF8F0';
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 48;
+      const cardW = W - pad * 2;
+      const cardH = H - pad * 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(92, 58, 26, 0.14)';
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 18;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cardW, cardH, 40);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cardW, cardH, 40);
+      ctx.clip();
+
+      const artH = 340;
+      if (loadedImg && loadedImg.naturalWidth > 0) {
+        const imgRatio = loadedImg.naturalWidth / loadedImg.naturalHeight;
+        const boxRatio = cardW / artH;
+        let sx = 0;
+        let sy = 0;
+        let sw = loadedImg.naturalWidth;
+        let sh = loadedImg.naturalHeight;
+        if (imgRatio > boxRatio) {
+          sw = loadedImg.naturalHeight * boxRatio;
+          sx = (loadedImg.naturalWidth - sw) / 2;
+        } else {
+          sh = loadedImg.naturalWidth / boxRatio;
+          sy = (loadedImg.naturalHeight - sh) * 0.54;
+        }
+        ctx.drawImage(loadedImg, sx, sy, sw, sh, pad, pad, cardW, artH);
+      } else if (bundle.topic === 'systems-thinking') {
+        drawSystemsLoopArt(ctx, pad, pad, cardW, artH);
+      } else if (bundle.topic === 'second-order') {
+        drawSecondOrderDominoArt(ctx, pad, pad, cardW, artH);
+      } else {
+        drawFallbackClayArt(ctx, pad, pad, cardW, artH);
+      }
+
+      const pillText = `${bundle.topicLabel} · Rule #${item.num}`;
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
+      const pillW = ctx.measureText(pillText).width + 44;
+      ctx.fillStyle = 'rgba(255, 248, 240, 0.94)';
+      ctx.beginPath();
+      ctx.roundRect(pad + 32, pad + 30, pillW, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = '#156645';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pillText, pad + 54, pad + 55);
+
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#9A3F0E';
+      ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
+      ctx.fillText(item.title, pad + 48, pad + artH + 40);
+
+      ctx.fillStyle = '#221F1C';
+      ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
+      const ruleLines = wrapCanvasLines(ctx, `“${item.rule}”`, cardW - 96);
+      let y = pad + artH + 88;
+      ruleLines.slice(0, 5).forEach((line) => {
+        ctx.fillText(line, pad + 48, y);
+        y += 48;
+      });
+
+      ctx.fillStyle = '#594E44';
+      ctx.font = '600 23px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
+      const exLines = wrapCanvasLines(ctx, item.example, cardW - 96);
+      let exY = Math.min(y + 18, pad + cardH - 180);
+      exLines.slice(0, 2).forEach((line) => {
+        ctx.fillText(line, pad + 48, exY);
+        exY += 34;
+      });
+
+      const footerY = pad + cardH - 76;
+      ctx.strokeStyle = 'rgba(94, 67, 42, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad + 48, footerY - 16);
+      ctx.lineTo(pad + cardW - 48, footerY - 16);
+      ctx.stroke();
+
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
+      ctx.fillStyle = '#594E44';
+      ctx.fillText(item.catLabel, pad + 48, footerY + 10);
+
+      const brandLabel = 'Ground Truth';
+      const brandW = ctx.measureText(brandLabel).width;
+      ctx.fillStyle = '#9A3F0E';
+      ctx.fillText(brandLabel, pad + cardW - 48 - brandW, footerY + 10);
+
+      ctx.restore();
+
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `ground-truth-${bundle.topic}-rule-${item.num}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (_err) {
+        // Clipboard text already copied as graceful fallback
+      }
+    };
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => finalizePng(img);
+    img.onerror = () => finalizePng(null);
+    img.src = bundle.artSrc;
+
+    if (triggerBtn && labelEl) {
+      const prev = labelEl.textContent;
+      triggerBtn.classList.add('is-done');
+      labelEl.textContent = 'Card saved!';
+      window.setTimeout(() => {
+        triggerBtn.classList.remove('is-done');
+        labelEl.textContent = prev;
+      }, 2000);
+    }
+  }
+
+  function renderFieldGuide() {
+    const bundle = getActiveGuideBundle();
+    const { topic, filters, rules } = bundle;
     els.fieldGuideSection.hidden = false;
 
-    const filters = isSys
-      ? SYS_FIELD_GUIDE_FILTERS
-      : isSO
-      ? SO_FIELD_GUIDE_FILTERS
-      : FP_FIELD_GUIDE_FILTERS;
-    const rules = isSys
-      ? SYS_FIELD_GUIDE_RULES
-      : isSO
-      ? SO_FIELD_GUIDE_RULES
-      : FP_FIELD_GUIDE_RULES;
+    const savedForTopic = rules.filter((r) => isRuleSaved(makeRuleKey(topic, r.num)));
+    const usedForTopic = rules.filter((r) => isRuleUsed(makeRuleKey(topic, r.num)));
 
-    if (!filters.some((f) => f.id === activeGuideFilter)) {
+    if (els.guideSavedStatText) {
+      els.guideSavedStatText.textContent = `${savedForTopic.length} saved`;
+      els.guideSavedStat.classList.toggle('has-count', savedForTopic.length > 0);
+    }
+    if (els.guideUsedStatText) {
+      els.guideUsedStatText.textContent = `${usedForTopic.length} / ${rules.length} used`;
+      els.guideUsedStat.classList.toggle('has-count', usedForTopic.length > 0);
+    }
+
+    const validFilterIds = new Set([...filters.map((f) => f.id), 'saved']);
+    if (!validFilterIds.has(activeGuideFilter)) {
       activeGuideFilter = 'all';
     }
 
-    els.guideHeading.textContent = isSys
-      ? '17-Rule Field Guide'
-      : isSO
-      ? '15-Rule Field Guide'
-      : '17-Rule Field Guide';
-    els.guideSub.textContent = isSys
-      ? 'Every rule from Systems Thinking in plain English. Filter by lens or scan whenever a problem repeats.'
-      : isSO
-      ? 'Every rule from Second-Order Thinking in plain English. Filter by situation or scan before a big call.'
-      : 'Every rule from First Principles Thinking in plain English. Filter by step or scan before a tough call.';
+    els.guideHeading.textContent = `${rules.length}-Rule Field Guide`;
+    els.guideSub.textContent =
+      topic === 'systems-thinking'
+        ? 'Draw one card when a problem repeats, flip any card to test yourself, or pin your go-to leverage rules.'
+        : topic === 'second-order'
+        ? 'Draw one card before a big call, flip any card to test yourself, or pin your favorite second-order checks.'
+        : 'Draw one card before a tough call, flip any card to test yourself, or pin your favorites to your pocket.';
 
+    renderGuideSpotlight(bundle);
+
+    // Filter pills (All + 3 color-coded stages + Saved pocket tab)
     els.guideFilters.innerHTML = '';
-    filters.forEach((f) => {
+    const allTabs = [
+      ...filters,
+      { id: 'saved', label: 'Saved', count: savedForTopic.length }
+    ];
+    allTabs.forEach((f) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `filter-pill ${activeGuideFilter === f.id ? 'is-active' : ''}`;
       btn.dataset.guideFilter = f.id;
+      if (GUIDE_STAGE_BY_CAT[f.id]) {
+        btn.dataset.stage = GUIDE_STAGE_BY_CAT[f.id];
+      }
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', String(activeGuideFilter === f.id));
-      btn.textContent = f.label;
+
+      if (GUIDE_STAGE_BY_CAT[f.id]) {
+        const dot = document.createElement('span');
+        dot.className = 'stage-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        btn.appendChild(dot);
+      } else if (f.id === 'saved') {
+        btn.appendChild(
+          createSvgIcon('M4 2.5h8a1 1 0 0 1 1 1v10l-5-3-5 3v-10a1 1 0 0 1 1-1z', 'icon-xs', '1.6')
+        );
+      }
+
+      btn.appendChild(document.createTextNode(f.label));
+
+      if (f.id === 'saved') {
+        const countPill = document.createElement('span');
+        countPill.className = 'filter-pill-count';
+        countPill.textContent = String(f.count);
+        btn.appendChild(countPill);
+      }
+
       els.guideFilters.appendChild(btn);
     });
 
-    const filtered =
-      activeGuideFilter === 'all'
-        ? rules
-        : rules.filter((r) => r.cat === activeGuideFilter);
+    // Apply category/saved filter + search filter
+    const q = guideSearchQuery.trim().toLowerCase();
+    let filtered = rules;
+    if (activeGuideFilter === 'saved') {
+      filtered = savedForTopic;
+    } else if (activeGuideFilter !== 'all') {
+      filtered = rules.filter((r) => r.cat === activeGuideFilter);
+    }
+
+    if (q) {
+      filtered = filtered.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          r.example.toLowerCase().includes(q) ||
+          r.rule.toLowerCase().includes(q) ||
+          r.catLabel.toLowerCase().includes(q) ||
+          r.num.includes(q)
+      );
+    }
+
+    // Smart fold: show 6 cards on default "All" view without search unless expanded
+    const shouldFold = activeGuideFilter === 'all' && !q && !guideExpanded && filtered.length > 6;
+    const visibleRules = shouldFold ? filtered.slice(0, 6) : filtered;
+
+    // Empty state handling
+    if (filtered.length === 0) {
+      els.guideGrid.innerHTML = '';
+      els.guideEmpty.hidden = false;
+      els.guideMoreWrap.hidden = true;
+      if (activeGuideFilter === 'saved' && !q) {
+        els.guideEmptyTitle.textContent = 'Your pocket deck is empty';
+        els.guideEmptySub.textContent =
+          'Tap the bookmark icon on any rule card to keep your favorite calls one tap away.';
+        els.guideEmptyAction.textContent = 'Browse all rules';
+      } else {
+        els.guideEmptyTitle.textContent = `No rules match “${guideSearchQuery.trim()}”`;
+        els.guideEmptySub.textContent =
+          'Try a plain word like “habit”, “boss”, “price”, “delay”, or clear your search to see the full deck.';
+        els.guideEmptyAction.textContent = 'Clear search';
+      }
+      return;
+    }
+
+    els.guideEmpty.hidden = true;
+
+    // Sync Reveal All button state
+    const allVisibleFlipped =
+      visibleRules.length > 0 &&
+      visibleRules.every((r) => flippedRuleKeys.has(makeRuleKey(topic, r.num)));
+    if (els.guideFlipAllBtn) {
+      els.guideFlipAllBtn.setAttribute('aria-pressed', String(allVisibleFlipped));
+      els.guideFlipAllLabel.textContent = allVisibleFlipped ? 'Hide all' : 'Reveal all';
+    }
 
     els.guideGrid.innerHTML = '';
-    filtered.forEach((item) => {
+    visibleRules.forEach((item) => {
+      const key = makeRuleKey(topic, item.num);
+      const stage = GUIDE_STAGE_BY_CAT[item.cat] || '1';
+      const saved = isRuleSaved(key);
+      const used = isRuleUsed(key);
+      const flipped = flippedRuleKeys.has(key);
+
       const li = document.createElement('li');
-      li.className = 'rule-card';
+      li.className = `rule-card${flipped ? ' is-flipped' : ''}${used ? ' is-used' : ''}`;
+      li.dataset.stage = stage;
+      li.dataset.ruleKey = key;
+
+      const inner = document.createElement('div');
+      inner.className = 'rule-flip-inner';
+
+      // --- FRONT FACE ---
+      const front = document.createElement('div');
+      front.className = 'rule-face rule-face-front';
 
       const head = document.createElement('div');
       head.className = 'rule-card-head';
 
+      const headLeft = document.createElement('div');
+      headLeft.className = 'rule-head-left';
+
       const num = document.createElement('span');
       num.className = 'rule-num-pill';
-      num.textContent = item.num;
+      const dot = document.createElement('span');
+      dot.className = 'stage-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      num.append(dot, document.createTextNode(item.num));
 
       const cat = document.createElement('span');
       cat.className = 'rule-cat-tag';
       cat.textContent = item.catLabel;
 
-      head.append(num, cat);
+      headLeft.append(num, cat);
+
+      const headActions = document.createElement('div');
+      headActions.className = 'rule-head-actions';
+
+      if (used) {
+        const usedBadge = document.createElement('span');
+        usedBadge.className = 'rule-used-badge';
+        usedBadge.title = 'Used in real life';
+        usedBadge.appendChild(createSvgIcon('M3.5 8.5l3 3 6-6.5', 'icon-xs', '2.1'));
+        headActions.appendChild(usedBadge);
+      }
+
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'rule-pin-btn';
+      pinBtn.setAttribute('aria-pressed', String(saved));
+      pinBtn.setAttribute('aria-label', saved ? `Remove rule ${item.num} from pocket` : `Save rule ${item.num} to pocket`);
+      pinBtn.title = saved ? 'Saved in pocket' : 'Save to pocket';
+      pinBtn.appendChild(
+        createSvgIcon('M4 2.5h8a1 1 0 0 1 1 1v10l-5-3-5 3v-10a1 1 0 0 1 1-1z', 'icon-xs', '1.6')
+      );
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleRuleSaved(key);
+      });
+      headActions.appendChild(pinBtn);
+
+      head.append(headLeft, headActions);
 
       const title = document.createElement('h3');
       title.className = 'rule-title';
@@ -3292,15 +3773,154 @@
       ex.className = 'rule-example';
       ex.textContent = item.example;
 
+      const cue = document.createElement('button');
+      cue.type = 'button';
+      cue.className = 'rule-flip-cue';
+      cue.setAttribute('aria-expanded', String(flipped));
+      cue.setAttribute('aria-label', `Reveal rule ${item.num}: ${item.title}`);
+      const cueText = document.createElement('span');
+      cueText.textContent = 'Tap to reveal rule';
+      cue.append(
+        cueText,
+        createSvgIcon('M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5', 'icon-xs', '1.8')
+      );
+
+      front.append(head, title, ex, cue);
+
+      const flipToBack = () => {
+        sfx.click();
+        flippedRuleKeys.add(key);
+        li.classList.add('is-flipped');
+        cue.setAttribute('aria-expanded', 'true');
+        const allNow = visibleRules.every((r) => flippedRuleKeys.has(makeRuleKey(topic, r.num)));
+        if (els.guideFlipAllBtn) {
+          els.guideFlipAllBtn.setAttribute('aria-pressed', String(allNow));
+          els.guideFlipAllLabel.textContent = allNow ? 'Hide all' : 'Reveal all';
+        }
+      };
+
+      front.addEventListener('click', (e) => {
+        if (e.target.closest('.rule-pin-btn')) return;
+        flipToBack();
+      });
+
+      // --- BACK FACE ---
+      const back = document.createElement('div');
+      back.className = 'rule-face rule-face-back';
+
+      const backHead = document.createElement('div');
+      backHead.className = 'rule-card-head';
+
+      const backKicker = document.createElement('span');
+      backKicker.className = 'rule-back-kicker';
+      backKicker.textContent = `Ground Truth · #${item.num}`;
+
+      const backHeadRight = document.createElement('div');
+      backHeadRight.className = 'rule-head-actions';
+
+      const flipBackBtn = document.createElement('button');
+      flipBackBtn.type = 'button';
+      flipBackBtn.className = 'rule-flip-back-btn';
+      flipBackBtn.textContent = 'Flip back ↺';
+      flipBackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.click();
+        flippedRuleKeys.delete(key);
+        li.classList.remove('is-flipped');
+        cue.setAttribute('aria-expanded', 'false');
+        if (els.guideFlipAllBtn) {
+          els.guideFlipAllBtn.setAttribute('aria-pressed', 'false');
+          els.guideFlipAllLabel.textContent = 'Reveal all';
+        }
+      });
+
+      const backPinBtn = document.createElement('button');
+      backPinBtn.type = 'button';
+      backPinBtn.className = 'rule-pin-btn';
+      backPinBtn.setAttribute('aria-pressed', String(saved));
+      backPinBtn.setAttribute('aria-label', saved ? `Remove rule ${item.num} from pocket` : `Save rule ${item.num} to pocket`);
+      backPinBtn.title = saved ? 'Saved in pocket' : 'Save to pocket';
+      backPinBtn.appendChild(
+        createSvgIcon('M4 2.5h8a1 1 0 0 1 1 1v10l-5-3-5 3v-10a1 1 0 0 1 1-1z', 'icon-xs', '1.6')
+      );
+      backPinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleRuleSaved(key);
+      });
+
+      backHeadRight.append(flipBackBtn, backPinBtn);
+      backHead.append(backKicker, backHeadRight);
+
+      const backTitle = document.createElement('h3');
+      backTitle.className = 'rule-back-title';
+      backTitle.textContent = item.title;
+
       const rule = document.createElement('p');
       rule.className = 'rule-takeaway';
       const strong = document.createElement('strong');
       strong.textContent = 'Rule: ';
       rule.append(strong, document.createTextNode(item.rule));
 
-      li.append(head, title, ex, rule);
+      const backActions = document.createElement('div');
+      backActions.className = 'rule-back-actions';
+
+      const usedBtn = document.createElement('button');
+      usedBtn.type = 'button';
+      usedBtn.className = 'rule-micro-btn is-used';
+      usedBtn.setAttribute('aria-pressed', String(used));
+      usedBtn.append(
+        createSvgIcon('M3.5 8.5l3 3 6-6.5', 'icon-xs', '1.9'),
+        document.createTextNode(used ? 'Used' : 'Used this')
+      );
+      usedBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleRuleUsed(key);
+      });
+
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.className = 'rule-micro-btn is-apply';
+      applyBtn.append(
+        document.createTextNode('Apply'),
+        createSvgIcon('M6 3.5L10.5 8 6 12.5', 'icon-xs', '1.8')
+      );
+      applyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openApplyModal('work', applyBtn, item);
+      });
+
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'rule-micro-btn is-share';
+      const shareLabel = document.createElement('span');
+      shareLabel.textContent = 'Share';
+      shareBtn.append(
+        createSvgIcon('M8 2.5v7.5M5 5.5L8 2.5l3 3M3.5 10.5v2a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2', 'icon-xs', '1.6'),
+        shareLabel
+      );
+      shareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shareRuleCard(item, bundle, shareBtn, shareLabel);
+      });
+
+      backActions.append(usedBtn, applyBtn, shareBtn);
+      back.append(backHead, backTitle, rule, backActions);
+
+      inner.append(front, back);
+      li.appendChild(inner);
       els.guideGrid.appendChild(li);
     });
+
+    // Show all / Show fewer button when in default All view with >6 rules
+    const canToggleMore = activeGuideFilter === 'all' && !q && filtered.length > 6;
+    els.guideMoreWrap.hidden = !canToggleMore;
+    if (canToggleMore) {
+      const remaining = filtered.length - 6;
+      els.guideMoreBtn.classList.toggle('is-expanded', guideExpanded);
+      els.guideMoreLabel.textContent = guideExpanded
+        ? 'Show fewer rules'
+        : `Show all ${filtered.length} rules (${remaining} more)`;
+    }
   }
 
   function renderAll() {
@@ -4691,13 +5311,26 @@
     });
   }
 
-  function openApplyModal(mode, triggerEl) {
+  function syncApplyRuleBanner(bannerEl, eyebrowEl, quoteEl, prefillRule) {
+    if (!bannerEl) return;
+    if (prefillRule) {
+      bannerEl.hidden = false;
+      eyebrowEl.textContent = `Using Field Guide Rule #${prefillRule.num} · ${prefillRule.title}`;
+      quoteEl.textContent = prefillRule.rule;
+    } else {
+      bannerEl.hidden = true;
+      eyebrowEl.textContent = '';
+      quoteEl.textContent = '';
+    }
+  }
+
+  function openApplyModal(mode, triggerEl, prefillRule = null) {
     if (state.activeTopic === 'systems-thinking') {
-      openApplySysModal(mode, triggerEl);
+      openApplySysModal(mode, triggerEl, prefillRule);
       return;
     }
     if (state.activeTopic === 'second-order') {
-      openApplySoModal(mode, triggerEl);
+      openApplySoModal(mode, triggerEl, prefillRule);
       return;
     }
 
@@ -4706,6 +5339,8 @@
     applyFpGates = new Set();
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
+
+    syncApplyRuleBanner(els.applyRuleBanner, els.applyRuleEyebrow, els.applyRuleQuote, prefillRule);
 
     els.applyModeChip.textContent = applyMode === 'personal' ? 'Personal' : 'Work';
     els.applyModeChip.classList.toggle('is-personal', applyMode === 'personal');
@@ -4818,13 +5453,15 @@
   let applySoValences = { 1: '+', 2: '-', 3: '-' };
   let applySoGates = new Set();
 
-  function openApplySoModal(mode, triggerEl) {
+  function openApplySoModal(mode, triggerEl, prefillRule = null) {
     applySoMode = mode === 'personal' ? 'personal' : 'work';
     applySoStep = 1;
     applySoValences = { 1: '+', 2: '-', 3: '-' };
     applySoGates = new Set();
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
+
+    syncApplyRuleBanner(els.applySoRuleBanner, els.applySoRuleEyebrow, els.applySoRuleQuote, prefillRule);
 
     els.applySoModeChip.textContent = applySoMode === 'personal' ? 'Personal' : 'Work';
     els.applySoModeChip.classList.toggle('is-personal', applySoMode === 'personal');
@@ -4981,12 +5618,14 @@
   let applySysStep = 1;
   let applySysLevel = 'Rules';
 
-  function openApplySysModal(mode, triggerEl) {
+  function openApplySysModal(mode, triggerEl, prefillRule = null) {
     applySysMode = mode === 'personal' ? 'personal' : 'work';
     applySysStep = 1;
     applySysLevel = 'Rules';
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
+
+    syncApplyRuleBanner(els.applySysRuleBanner, els.applySysRuleEyebrow, els.applySysRuleQuote, prefillRule);
 
     els.applySysModeChip.textContent = applySysMode === 'personal' ? 'Personal' : 'Work';
     els.applySysModeChip.classList.toggle('is-personal', applySysMode === 'personal');
@@ -5538,19 +6177,110 @@
   });
   els.applySysSaveBtn.addEventListener('click', saveUserSystem);
 
-  // 15-Rule Field Guide filters
+  // Interactive Pocket Field Guide controls (Spotlight, Filters, Search, Flip All, Show More)
+  if (els.spotlightShuffleBtn) {
+    els.spotlightShuffleBtn.addEventListener('click', shuffleSpotlightRule);
+  }
+  if (els.spotlightRevealBtn) {
+    els.spotlightRevealBtn.addEventListener('click', () => {
+      sfx.lock();
+      guideSpotlightRevealed = true;
+      renderGuideSpotlight(getActiveGuideBundle());
+    });
+  }
+  if (els.spotlightSaveBtn) {
+    els.spotlightSaveBtn.addEventListener('click', () => {
+      const bundle = getActiveGuideBundle();
+      const item = getSpotlightRule(bundle);
+      toggleRuleSaved(makeRuleKey(bundle.topic, item.num));
+    });
+  }
+  if (els.spotlightUsedBtn) {
+    els.spotlightUsedBtn.addEventListener('click', () => {
+      const bundle = getActiveGuideBundle();
+      const item = getSpotlightRule(bundle);
+      toggleRuleUsed(makeRuleKey(bundle.topic, item.num));
+    });
+  }
+  if (els.spotlightApplyBtn) {
+    els.spotlightApplyBtn.addEventListener('click', () => {
+      const bundle = getActiveGuideBundle();
+      const item = getSpotlightRule(bundle);
+      openApplyModal('work', els.spotlightApplyBtn, item);
+    });
+  }
+  if (els.spotlightShareBtn) {
+    els.spotlightShareBtn.addEventListener('click', () => {
+      const bundle = getActiveGuideBundle();
+      const item = getSpotlightRule(bundle);
+      shareRuleCard(item, bundle, els.spotlightShareBtn, els.spotlightShareLabel);
+    });
+  }
+
   els.guideFilters.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-guide-filter]');
     if (!btn) return;
     sfx.click();
     activeGuideFilter = btn.dataset.guideFilter;
-    els.guideFilters.querySelectorAll('.filter-pill').forEach((p) => {
-      const active = p === btn;
-      p.classList.toggle('is-active', active);
-      p.setAttribute('aria-selected', String(active));
-    });
     renderFieldGuide();
   });
+
+  if (els.guideSearchInput) {
+    els.guideSearchInput.addEventListener('input', () => {
+      guideSearchQuery = els.guideSearchInput.value;
+      if (els.guideSearchClear) {
+        els.guideSearchClear.hidden = guideSearchQuery.length === 0;
+      }
+      renderFieldGuide();
+    });
+  }
+
+  if (els.guideSearchClear) {
+    els.guideSearchClear.addEventListener('click', () => {
+      sfx.click();
+      guideSearchQuery = '';
+      els.guideSearchInput.value = '';
+      els.guideSearchClear.hidden = true;
+      renderFieldGuide();
+      els.guideSearchInput.focus();
+    });
+  }
+
+  if (els.guideFlipAllBtn) {
+    els.guideFlipAllBtn.addEventListener('click', () => {
+      const bundle = getActiveGuideBundle();
+      const cards = Array.from(els.guideGrid.querySelectorAll('.rule-card'));
+      if (cards.length === 0) return;
+      const allFlipped = cards.every((c) => c.classList.contains('is-flipped'));
+      sfx.click();
+      cards.forEach((c) => {
+        const key = c.dataset.ruleKey;
+        if (!key) return;
+        if (allFlipped) flippedRuleKeys.delete(key);
+        else flippedRuleKeys.add(key);
+      });
+      renderFieldGuide();
+    });
+  }
+
+  if (els.guideMoreBtn) {
+    els.guideMoreBtn.addEventListener('click', () => {
+      sfx.click();
+      guideExpanded = !guideExpanded;
+      renderFieldGuide();
+    });
+  }
+
+  if (els.guideEmptyAction) {
+    els.guideEmptyAction.addEventListener('click', () => {
+      sfx.click();
+      activeGuideFilter = 'all';
+      guideSearchQuery = '';
+      if (els.guideSearchInput) els.guideSearchInput.value = '';
+      if (els.guideSearchClear) els.guideSearchClear.hidden = true;
+      renderFieldGuide();
+    });
+  }
 
   // Global Escape key closes any open modal/popover
   document.addEventListener('keydown', (e) => {

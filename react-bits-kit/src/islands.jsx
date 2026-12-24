@@ -11,6 +11,7 @@ import TiltedCard from './components/reactbits/TiltedCard/TiltedCard.jsx';
 import SunlitClayScene from './components/SunlitClayScene.jsx';
 import SecondOrderClayScene from './components/SecondOrderClayScene.jsx';
 import SystemsClayScene from './components/SystemsClayScene.jsx';
+import ApplyCompassClayScene from './components/ApplyCompassClayScene.jsx';
 
 import './islands.css';
 
@@ -601,11 +602,14 @@ const DEFAULT_SO_ALT =
   'Floating warm coral, butter-gold, and emerald matte clay dominoes rippling above concentric emerald clay rings';
 const DEFAULT_SYS_ALT =
   'Floating matte-clay emerald stock hub connected to four warm pastel nodes along a glowing orbital flow loop';
+const DEFAULT_APPLY_ALT =
+  'A floating handmade matte clay compass with a coral needle resting beside three warm clay stepping stones';
 
 function readClayMode(el) {
   const raw = (el.getAttribute('data-scene-mode') || 'first-principles').trim().toLowerCase();
   if (raw === 'second-order') return 'second-order';
   if (raw === 'systems-thinking') return 'systems-thinking';
+  if (raw === 'apply-compass') return 'apply-compass';
   return 'first-principles';
 }
 
@@ -620,6 +624,12 @@ function readClayFallback(el, mode, initialSrc, initialAlt) {
     return {
       src: el.getAttribute('data-fallback-systems') || el.getAttribute('data-fallback-src') || initialSrc || '',
       alt: el.getAttribute('data-alt-systems') || DEFAULT_SYS_ALT
+    };
+  }
+  if (mode === 'apply-compass') {
+    return {
+      src: el.getAttribute('data-fallback-src') || initialSrc || '',
+      alt: el.getAttribute('data-alt') || initialAlt || DEFAULT_APPLY_ALT
     };
   }
   return {
@@ -646,6 +656,9 @@ function ClaySceneSwitch({ el, initialSrc, initialAlt, interactive }) {
   }
   if (mode === 'systems-thinking') {
     return <SystemsClayScene key="systems-thinking" fallbackSrc={src} alt={alt} interactive={interactive} />;
+  }
+  if (mode === 'apply-compass') {
+    return <ApplyCompassClayScene key="apply-compass" fallbackSrc={src} alt={alt} interactive={interactive} />;
   }
   return <SunlitClayScene key="first-principles" fallbackSrc={src} alt={alt} interactive={interactive} />;
 }
