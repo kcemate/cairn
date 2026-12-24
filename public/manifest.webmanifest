@@ -1,12 +1,12 @@
 {
-  "name": "Ground Truth — First Principles Studio",
+  "name": "Ground Truth — Mental Models Studio",
   "short_name": "Ground Truth",
-  "description": "A calm, interactive studio for learning First Principles thinking and applying it to real working-life and personal-life decisions.",
+  "description": "Practice First Principles, Second-Order Thinking, and Systems Thinking in two minutes a day and apply them to work and personal life.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FBFBFD",
-  "theme_color": "#FBFBFD",
+  "background_color": "#FBF6EC",
+  "theme_color": "#FBF6EC",
   "lang": "en",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

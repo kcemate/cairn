@@ -1,23 +1,21 @@
 // Ground Truth service worker: caches the static studio for offline use. Never caches /api/.
-const CACHE = "ground-truth-v2";
+const CACHE = "ground-truth-v3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css",
+  "./styles.css",
+  "./app.js",
   "./manifest.webmanifest",
   "./favicon-32.png",
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
-  "./js/main.js",
-  "./js/store.js",
-  "./js/ai-adapter.js",
-  "./js/concepts/registry.js",
-  "./js/concepts/first-principles.js",
-  "./js/views/learn.js",
-  "./js/views/practice.js",
-  "./js/views/apply.js",
-  "./js/views/library.js"
+  "./assets/react-bits-islands.css",
+  "./assets/react-bits-islands.js",
+  "./assets/sunlit-hero.jpg",
+  "./assets/sunlit-second-order-hero.jpg",
+  "./assets/sunlit-systems-hero.jpg",
+  "./assets/sunlit-apply.jpg"
 ];
 
 self.addEventListener("install", (event) => {
