@@ -1,14 +1,22 @@
 {
-  "name": "first-principles-app",
+  "name": "ground-truth",
   "version": "1.0.0",
-  "description": "",
+  "description": "Interactive 2-minute mental models studio for First Principles, Second-Order Thinking, and Systems Thinking.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "python3 -m http.server 8788 --directory public",
+    "test": "node --test tests/app_core.test.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "mental-models",
+    "first-principles",
+    "second-order-thinking",
+    "systems-thinking",
+    "threejs",
+    "pwa"
+  ],
+  "author": "Kyle Cemate",
+  "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
     "wrangler": "^4.174.0"
