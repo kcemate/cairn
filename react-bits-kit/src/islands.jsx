@@ -9,6 +9,7 @@ import SpotlightCard from './components/reactbits/SpotlightCard/SpotlightCard.js
 import StarBorder from './components/reactbits/StarBorder/StarBorder.jsx';
 import TiltedCard from './components/reactbits/TiltedCard/TiltedCard.jsx';
 import SunlitClayScene from './components/SunlitClayScene.jsx';
+import FirstPrinciplesPart2ClayScene from './components/FirstPrinciplesPart2ClayScene.jsx';
 import SecondOrderClayScene from './components/SecondOrderClayScene.jsx';
 import SystemsClayScene from './components/SystemsClayScene.jsx';
 import ApplyCompassClayScene from './components/ApplyCompassClayScene.jsx';
@@ -602,11 +603,14 @@ const DEFAULT_SO_ALT =
   'Floating warm coral, butter-gold, and emerald matte clay dominoes rippling above concentric emerald clay rings';
 const DEFAULT_SYS_ALT =
   'Floating matte-clay emerald stock hub connected to four warm pastel nodes along a glowing orbital flow loop';
+const DEFAULT_FP2_ALT =
+  'A floating coral matte-clay glider soaring above three stacked emerald, sage, and butter-gold foundational clay layers';
 const DEFAULT_APPLY_ALT =
   'A floating handmade matte clay compass with a coral needle resting beside three warm clay stepping stones';
 
 function readClayMode(el) {
   const raw = (el.getAttribute('data-scene-mode') || 'first-principles').trim().toLowerCase();
+  if (raw === 'first-principles-part-2') return 'first-principles-part-2';
   if (raw === 'second-order') return 'second-order';
   if (raw === 'systems-thinking') return 'systems-thinking';
   if (raw === 'apply-compass') return 'apply-compass';
@@ -614,6 +618,12 @@ function readClayMode(el) {
 }
 
 function readClayFallback(el, mode, initialSrc, initialAlt) {
+  if (mode === 'first-principles-part-2') {
+    return {
+      src: el.getAttribute('data-fallback-fp2') || el.getAttribute('data-fallback-src') || initialSrc || '',
+      alt: el.getAttribute('data-alt-fp2') || DEFAULT_FP2_ALT
+    };
+  }
   if (mode === 'second-order') {
     return {
       src: el.getAttribute('data-fallback-second-order') || el.getAttribute('data-fallback-src') || initialSrc || '',
@@ -651,6 +661,9 @@ function ClaySceneSwitch({ el, initialSrc, initialAlt, interactive }) {
 
   const { src, alt } = readClayFallback(el, mode, initialSrc, initialAlt);
 
+  if (mode === 'first-principles-part-2') {
+    return <FirstPrinciplesPart2ClayScene key="first-principles-part-2" fallbackSrc={src} alt={alt} interactive={interactive} />;
+  }
   if (mode === 'second-order') {
     return <SecondOrderClayScene key="second-order" fallbackSrc={src} alt={alt} interactive={interactive} />;
   }
@@ -695,9 +708,11 @@ function mountClayScene(el) {
       attributeFilter: [
         'data-scene-mode',
         'data-fallback-src',
+        'data-fallback-fp2',
         'data-fallback-second-order',
         'data-fallback-systems',
         'data-alt',
+        'data-alt-fp2',
         'data-alt-second-order',
         'data-alt-systems'
       ]

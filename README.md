@@ -6,11 +6,11 @@
 
 **Learn mental models in 2 minutes a day—and use them on real work and personal decisions.**
 
-An interactive, tactile learning studio for **First Principles**, **Second-Order Thinking**, and **Systems Thinking**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 49-rule Pocket Field Guide, and a personal Apply workbench.
+An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)**, **Second-Order Thinking**, and **Systems Thinking**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 63-rule Pocket Field Guide, and personal Apply & One-Page Breakdown workbenches.
 
-[![Modules](https://img.shields.io/badge/Modules-3%20Interactive%20Paths-FF7A30?style=flat-square)](./public/app.js)
-[![Field Guide](https://img.shields.io/badge/Field%20Guide-49%20Flip%20Cards-1B7D56?style=flat-square)](./public/index.html)
-[![3D Scenes](https://img.shields.io/badge/3D%20Clay-Three.js%20WebGL-F5B73B?style=flat-square&labelColor=221F1C)](./react-bits-kit/src/islands.jsx)
+[![Modules](https://img.shields.io/badge/Modules-4%20Interactive%20Paths-FF7A30?style=flat-square)](./public/app.js)
+[![Field Guide](https://img.shields.io/badge/Field%20Guide-63%20Flip%20Cards-1B7D56?style=flat-square)](./public/index.html)
+[![3D Scenes](https://img.shields.io/badge/3D%20Clay-5%20Three.js%20Scenes-F5B73B?style=flat-square&labelColor=221F1C)](./react-bits-kit/src/islands.jsx)
 [![PWA Ready](https://img.shields.io/badge/Offline-PWA%20Ready-594E44?style=flat-square)](./public/sw.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-221F1C?style=flat-square)](./LICENSE)
 
@@ -30,25 +30,34 @@ Most mental-model content is passive reading—you nod along on Sunday and fall 
 
 ---
 
-## The Three Studios
+## The Studios
 
 <table>
   <tr>
-    <td width="33.3%" align="center" valign="top">
-      <img src="./public/assets/sunlit-hero.jpg" alt="First Principles matte clay floating blocks" width="100%" />
+    <td width="50%" align="center" valign="top">
+      <img src="./public/assets/sunlit-hero.jpg" alt="First Principles Part 1 matte clay floating blocks" width="100%" />
       <br />
-      <strong>1. First Principles</strong>
+      <strong>1A. First Principles · Foundations</strong>
       <br />
       <sub>Peel inherited habits down to checked facts and rebuild from the minimum.</sub>
     </td>
-    <td width="33.3%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
+      <img src="./public/assets/sunlit-fp2-hero.jpg" alt="First Principles Part 2 matte clay glider and strata" width="100%" />
+      <br />
+      <strong>1B. First Principles · Mastery</strong>
+      <br />
+      <sub>Check sources, strip solutions from goals, shorten fragile chains, and run the One-Page Breakdown.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
       <img src="./public/assets/sunlit-second-order-hero.jpg" alt="Second-Order Thinking matte clay dominoes" width="100%" />
       <br />
       <strong>2. Second-Order Thinking</strong>
       <br />
       <sub>Ask "and then what?" three steps ahead before easy fixes backfire.</sub>
     </td>
-    <td width="33.3%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <img src="./public/assets/sunlit-systems-hero.jpg" alt="Systems Thinking matte clay orbital loop" width="100%" />
       <br />
       <strong>3. Systems Thinking</strong>
@@ -68,7 +77,8 @@ Each module follows the same focused, high-retention blueprint—starting with *
 
 | Module | 5 Interactive Stones (Work & Personal) | Signature Physical Toys | Field Guide | Apply Workbench |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. First Principles** | *Late for Work* · *10-Page Friday Report* · *Mark's Gym Plan* · *Sara's $40k Course* · *$30 Home Cake Plan* | **Clay-Block Peeling Stack** · Toyota *Five Whys* Dig · 3-Gate Check | **17 Rules** *(Spot · Dig · Rebuild)* | Peel 2 rules + **5 Assumption-Breaking Questions** → minimum move & cheap test |
+| **1A. First Principles · Foundations** | *Late for Work* · *10-Page Friday Report* · *Mark's Gym Plan* · *Sara's $40k Course* · *$30 Home Cake Plan* | **Clay-Block Peeling Stack** · Toyota *Five Whys* Dig · 3-Gate Check | **17 Rules** *(Spot · Dig · Rebuild)* | Peel 2 rules + **5 Assumption-Breaking Questions** → minimum move & cheap test |
+| **1B. First Principles · Mastery** | *Wright Brothers' 140-Year Number* · *McLean's Shipping Container* · *Dick Fosbury's High Jump* · *Ohno's Stopped Machine* · *35% Plan & Feynman's Ice-Water Seal* | **`F/R/H/G` Claim Sorter** · *"What Is It For?"* Goal Staircase · Limit Tree · Backward *"Therefore"* · **35% Step-Chain Slider** | **14 Rules** *(Check · Strip · Test)* | **One-Page Breakdown** (`F/R/H/G` tags, cost gap, pre-committed pass/fail small test + `Copy Page`) |
 | **2. Second-Order Thinking** | *Quitting on the Spot* · *Fast-Ticket Bonus* · *Wedding vs. Deadline* · *Anna's +20% Raise* · *Tom's 40% Sale* | **Tipping 3-Domino Ripple Bar** · *10-10-10* Time Horizon Dial · *Read the Bottom Row First* lens | **15 Rules** *(Traps · Time · Work Cases)* | 3-Gate Check → **3-Row Ripple Chain** (`+`/`-`) + 10-10-10 horizon check |
 | **3. Systems Thinking** | *Tom's $600 Pay Rise* · *Month-End Credit Card Gap* · *15-Meal Kitchen Grill* · *Six-Step Morning Habit* · *Anna's Half-Finished Projects* | **3-Tier Clay Iceberg** · *5-Bar Kitchen Bottleneck Visualizer* · *4-Level Leverage Staircase* | **17 Rules** *(See · Loops · Leverage)* | Stock/Inflow/Outflow/Bottleneck map → **4-Level Leverage Staircase** move |
 
@@ -77,13 +87,14 @@ Each module follows the same focused, high-retention blueprint—starting with *
 ## Key Features
 
 ### Live 3D Matte-Clay Dioramas (`Three.js`)
-Four bespoke, real-time WebGL matte-clay scenes with procedural bump/roughness textures, studio lighting, pointer interactivity, click pulses, offscreen `IntersectionObserver` pausing, and automatic static image fallbacks under `prefers-reduced-motion: reduce`:
+Five bespoke, real-time WebGL matte-clay scenes with procedural bump/roughness textures, studio lighting, pointer interactivity, click pulses, offscreen `IntersectionObserver` pausing, and automatic static image fallbacks under `prefers-reduced-motion: reduce`:
 - **`SunlitClayScene`** — Floating coral and butter-gold clay cubes & L-blocks hovering over a glowing emerald base with hover repulsion and click peel pulse.
+- **`FirstPrinciplesPart2ClayScene`** — Sculpted coral clay paper glider banking with your cursor above stacked emerald (`Nature`), sage (`Rule`), and butter-gold (`Goal`) clay slabs with click lift surge.
 - **`SecondOrderClayScene`** — Six beveled coral-to-emerald clay dominoes above concentric ripple rings that cascade in sequence on click.
 - **`SystemsClayScene`** — Glowing emerald central stock hub linked to four pastel nodes on an orbital flow loop with gliding golden flow beads and a synchronized leverage pulse.
 - **`ApplyCompassClayScene`** — Handmade cream clay compass with sage bezel, magnetic cursor-tracking coral needle, click spin, and three floating clay stepping stones.
 
-### Interactive 49-Rule Pocket Field Guide
+### Interactive 63-Rule Pocket Field Guide
 - **Daily Pocket Card Spotlight:** Draw and shuffle a single rule before a tough call, pause to recall the principle, then reveal the rule.
 - **3D Flip Cards:** Card fronts present the real-world hook; tapping flips to an emerald-tinted rule back face (clean non-spinning swap under reduced motion).
 - **Personal Pocket Deck (`Saved`) & Practice Tracking (`Used`):** Pin your go-to rules into a personal `Saved` tab and mark rules as `Used`—persisted in `localStorage`.
@@ -105,7 +116,7 @@ ground-truth/
 ├── public/                        # Static studio served directly (GitHub / Cloudflare Pages / here.now)
 │   ├── index.html                 # App shell, S-curve path, Apply modals, Pocket Field Guide
 │   ├── styles.css                 # Sunlit Studio design tokens, 3D flip deck, responsive breakpoints
-│   ├── app.js                     # All 3 curricula (15 stones, 49 rules), state, sound FX, PNG exporter
+│   ├── app.js                     # All 4 curricula (20 stones, 63 rules), state, sound FX, PNG exporter
 │   ├── sw.js                      # Network-first offline PWA service worker
 │   ├── _headers                   # Strict CSP & security headers for Cloudflare Pages
 │   └── assets/
@@ -116,6 +127,7 @@ ground-truth/
 │   └── src/components/
 │       ├── clayUtils.js           # Shared procedural matte-clay bump/roughness maps & sparkle shaders
 │       ├── SunlitClayScene.jsx
+│       ├── FirstPrinciplesPart2ClayScene.jsx
 │       ├── SecondOrderClayScene.jsx
 │       ├── SystemsClayScene.jsx
 │       └── ApplyCompassClayScene.jsx

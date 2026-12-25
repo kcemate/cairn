@@ -160,6 +160,24 @@
     <!-- 1. Luminous Hero Session Card -->
     <section class="hero-card" aria-labelledby="hero-heading">
       <div class="hero-copy">
+        <!-- First Principles Part 1 / Part 2 Segmented Toggle -->
+        <div class="fp-part-switch" id="fp-part-switch" role="tablist" aria-label="First Principles level">
+          <button type="button" class="fp-part-tab is-active" id="fp-part1-tab" data-fp-part="1" role="tab" aria-selected="true">
+            <span class="fp-part-dot" aria-hidden="true"></span>
+            <span>Part 1 · Foundations</span>
+            <span class="fp-part-count" id="fp-part1-count">0/5</span>
+          </button>
+          <button type="button" class="fp-part-tab" id="fp-part2-tab" data-fp-part="2" role="tab" aria-selected="false">
+            <svg class="icon-xs fp-part-lock" id="fp-part2-lock" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M5.2 7V5.4a2.8 2.8 0 0 1 5.6 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="3.5" y="7" width="9" height="6.8" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <span class="fp-part-dot is-mastery" id="fp-part2-dot" aria-hidden="true" hidden></span>
+            <span>Part 2 · Mastery</span>
+            <span class="fp-part-count" id="fp-part2-count">Preview</span>
+          </button>
+        </div>
+
         <h1 id="hero-heading" class="hero-title">Today's 2-Minute Session</h1>
         <p class="hero-lead" id="hero-lead">
           Peel away the habits people copy on autopilot until you hit the solid ground underneath.
@@ -188,6 +206,8 @@
           data-rb-clay-scene
           data-scene-mode="first-principles"
           data-fallback-src="./assets/sunlit-hero.jpg"
+          data-fallback-fp2="./assets/sunlit-fp2-hero.jpg"
+          data-alt-fp2="A floating coral matte-clay glider soaring above three stacked emerald, sage, and butter-gold foundational clay layers"
           data-fallback-second-order="./assets/sunlit-second-order-hero.jpg"
           data-alt-second-order="Floating warm coral, butter-gold, and emerald matte clay dominoes rippling above concentric emerald clay rings"
           data-fallback-systems="./assets/sunlit-systems-hero.jpg"
@@ -512,7 +532,89 @@
               <button type="button" class="btn-tactile btn-cream btn-sm-tactile" id="btn-fp-ask-why">
                 <span id="btn-fp-ask-why-label">Ask why?</span>
               </button>
+              <button type="button" class="btn-tactile btn-emerald btn-sm-tactile" id="btn-fp-therefore" hidden>
+                <span id="btn-fp-therefore-label">Check backwards ("Therefore")</span>
+              </button>
             </div>
+            <div class="fp2-traps-row" id="fp-whys-traps" hidden>
+              <span class="fp2-trap-chip">✕ Trap 1: Stopping at a person ("careless")</span>
+              <span class="fp2-trap-chip">✕ Trap 2: Stopping at "too big to change"</span>
+            </div>
+          </div>
+
+          <!-- Optional Part 2 Tool A: F / R / H / G Belief Classifier (Wright Brothers) -->
+          <div class="so-tool-box" id="fp2-frhg-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Tag Each Claim: F · R · H · G</span>
+                <span class="so-tool-guide">F = Checked Fact · R = Written Rule you read · H = Habit · G = Guess</span>
+              </div>
+              <span class="arena-counter" id="fp2-frhg-count">0 / 4 tagged</span>
+            </div>
+            <ul class="frhg-list" id="fp2-frhg-list"></ul>
+            <p class="so-tool-note" id="fp2-frhg-note">Hearing the same claim from ten people is still one source—check the source yourself.</p>
+          </div>
+
+          <!-- Optional Part 2 Tool B: "What Is It For?" Goal Staircase (McLean) -->
+          <div class="so-tool-box" id="fp2-goal-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">"What Is It For?" Goal Staircase</span>
+                <span class="so-tool-guide">Tap each rung to spot where a goal stops naming a solution—before going too far</span>
+              </div>
+              <span class="arena-counter" id="fp2-goal-count">0 / 4 explored</span>
+            </div>
+            <div class="goal-stairs" id="fp2-goal-stairs" role="tablist" aria-label="Goal staircase rungs"></div>
+            <p class="so-tool-note" id="fp2-goal-note">Stop at the last answer that still tells you what success looks like—with no method inside it.</p>
+          </div>
+
+          <!-- Optional Part 2 Tool C: Limit Decision Tree (Fosbury Flop) -->
+          <div class="so-tool-box" id="fp2-limit-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Why Does This Limit Exist?</span>
+                <span class="so-tool-guide">Explore all 3 outcomes before dropping an old rule or habit</span>
+              </div>
+              <span class="arena-counter" id="fp2-limit-count">0 / 3 explored</span>
+            </div>
+            <div class="limit-tree" id="fp2-limit-tree"></div>
+            <p class="so-tool-note" id="fp2-limit-note">Never drop a limit blindly—first check whether the original reason still applies.</p>
+          </div>
+
+          <!-- Optional Part 2 Tool D: Step-Chain 35% Risk Slider (Feynman / Challenger) -->
+          <div class="so-tool-box" id="fp2-chain-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Step-Chain Risk Calculator</span>
+                <span class="so-tool-guide">Assume you are 90% sure of each step—drag to see how chances multiply</span>
+              </div>
+              <span class="arena-counter" id="fp2-chain-steps-pill">10 steps</span>
+            </div>
+            <div class="chain-calc-display">
+              <div class="chain-calc-metric">
+                <span class="chain-calc-pct" id="fp2-chain-pct">35%</span>
+                <span class="chain-calc-sub" id="fp2-chain-sub">chance the whole 10-step plan works</span>
+              </div>
+              <div class="chain-bar-track" aria-hidden="true">
+                <div class="chain-bar-fill" id="fp2-chain-fill" style="width: 35%"></div>
+              </div>
+              <input
+                type="range"
+                id="fp2-chain-slider"
+                class="chain-slider"
+                min="1"
+                max="10"
+                step="1"
+                value="10"
+                aria-label="Number of steps in the plan"
+              >
+              <div class="chain-slider-labels" aria-hidden="true">
+                <span>1 step (90%)</span>
+                <span>5 steps (59%)</span>
+                <span>10 steps (35%)</span>
+              </div>
+            </div>
+            <p class="so-tool-note" id="fp2-chain-note">Shorten the chain first—then run one tiny test on the belief your plan depends on most.</p>
           </div>
 
           <!-- Optional 3-Gate Check (FP Stone 5 — When Not to Use It) -->
@@ -1316,6 +1418,195 @@
     </div>
   </div>
 
+  <!-- First Principles Part 2: One-Page Breakdown Modal -->
+  <div class="stage-backdrop" id="apply-fp2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="apply-fp2-modal-title">
+    <div class="stage-sheet apply-sheet">
+      <div class="stage-header">
+        <button type="button" class="stage-close-btn" id="apply-fp2-close-btn" aria-label="Close One-Page Breakdown">
+          <svg class="icon-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Close</span>
+        </button>
+
+        <div class="apply-step-dots" id="apply-fp2-step-dots" aria-label="Breakdown step">
+          <span class="step-dot is-current"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+        </div>
+
+        <span class="context-chip" id="apply-fp2-mode-chip">Work</span>
+      </div>
+
+      <div class="stage-body">
+        <div class="apply-deck">
+          <!-- Step 1: Problem & Solution-Free Goal -->
+          <div class="deck-card" id="apply-fp2-step-1">
+            <div class="apply-rule-banner" id="apply-fp2-rule-banner" hidden>
+              <span class="apply-rule-eyebrow" id="apply-fp2-rule-eyebrow">Using Rule #01</span>
+              <p class="apply-rule-quote" id="apply-fp2-rule-quote"></p>
+            </div>
+            <h2 id="apply-fp2-modal-title" class="stage-heading">Start your One-Page Breakdown</h2>
+            <p class="scene-story">Write the problem the way you would say it to a friend, then strip every method or tool out of your goal.</p>
+
+            <div class="starter-chips" id="apply-fp2-starters"></div>
+
+            <label class="field-label" for="apply-fp2-problem">The problem as it first looked</label>
+            <input
+              type="text"
+              id="apply-fp2-problem"
+              class="clay-input"
+              maxlength="140"
+              placeholder="e.g., Buying a finished rocket to reach Mars costs tens of millions"
+            >
+
+            <label class="field-label" for="apply-fp2-goal">Goal, with no solution hiding in it</label>
+            <input
+              type="text"
+              id="apply-fp2-goal"
+              class="clay-input is-emerald-focus"
+              maxlength="130"
+              placeholder="Check your nouns—name what success looks like, not the tool or method"
+            >
+            <p class="field-error" id="apply-fp2-error-1" hidden>Enter both the problem and a solution-free goal to continue.</p>
+
+            <div class="deck-footer">
+              <button type="button" class="btn-tactile btn-tangerine" id="apply-fp2-next-1">
+                <span>Tag beliefs (F / R / H / G)</span>
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Tag Beliefs F/R/H/G + Standard vs. Smallest Cost -->
+          <div class="deck-card" id="apply-fp2-step-2" hidden>
+            <h2 class="stage-heading">Mark beliefs F · R · H · G</h2>
+            <p class="scene-story">Only mark <strong>F</strong> if you checked the source yourself. Mark <strong>R</strong> for a written rule you read, <strong>H</strong> for habit, or <strong>G</strong> for a guess.</p>
+
+            <div class="fp2-belief-rows" id="apply-fp2-belief-rows">
+              <div class="fp2-belief-row" data-row="1">
+                <input type="text" id="apply-fp2-b1" class="clay-input" maxlength="120" placeholder="Belief 1 (e.g., Raw materials cost ~2% of a finished rocket)">
+                <div class="frhg-toggle" role="group" aria-label="Tag belief 1">
+                  <button type="button" class="frhg-pill is-selected" data-tag="F" aria-pressed="true">F</button>
+                  <button type="button" class="frhg-pill" data-tag="R" aria-pressed="false">R</button>
+                  <button type="button" class="frhg-pill" data-tag="H" aria-pressed="false">H</button>
+                  <button type="button" class="frhg-pill" data-tag="G" aria-pressed="false">G</button>
+                </div>
+              </div>
+              <div class="fp2-belief-row" data-row="2">
+                <input type="text" id="apply-fp2-b2" class="clay-input" maxlength="120" placeholder="Belief 2 (e.g., Everyone buys finished from legacy suppliers)">
+                <div class="frhg-toggle" role="group" aria-label="Tag belief 2">
+                  <button type="button" class="frhg-pill" data-tag="F" aria-pressed="false">F</button>
+                  <button type="button" class="frhg-pill" data-tag="R" aria-pressed="false">R</button>
+                  <button type="button" class="frhg-pill is-selected" data-tag="H" aria-pressed="true">H</button>
+                  <button type="button" class="frhg-pill" data-tag="G" aria-pressed="false">G</button>
+                </div>
+              </div>
+              <div class="fp2-belief-row" data-row="3">
+                <input type="text" id="apply-fp2-b3" class="clay-input" maxlength="120" placeholder="Belief 3 (e.g., A client won't accept a 1-page summary)">
+                <div class="frhg-toggle" role="group" aria-label="Tag belief 3">
+                  <button type="button" class="frhg-pill" data-tag="F" aria-pressed="false">F</button>
+                  <button type="button" class="frhg-pill" data-tag="R" aria-pressed="false">R</button>
+                  <button type="button" class="frhg-pill" data-tag="H" aria-pressed="false">H</button>
+                  <button type="button" class="frhg-pill is-selected" data-tag="G" aria-pressed="true">G</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="fp2-cost-pair">
+              <div>
+                <label class="field-label" for="apply-fp2-std-cost">Standard solution costs</label>
+                <input type="text" id="apply-fp2-std-cost" class="clay-input" maxlength="60" placeholder="e.g., $40,000 / 2 yrs">
+              </div>
+              <div>
+                <label class="field-label" for="apply-fp2-min-cost">Smallest version costs</label>
+                <input type="text" id="apply-fp2-min-cost" class="clay-input is-emerald-focus" maxlength="60" placeholder="e.g., $200 / 2 weekends">
+              </div>
+            </div>
+
+            <p class="field-error" id="apply-fp2-error-2" hidden>Add at least two beliefs to mark before continuing.</p>
+
+            <div class="deck-footer is-split">
+              <button type="button" class="btn-tactile btn-cream" id="apply-fp2-back-2">Back</button>
+              <button type="button" class="btn-tactile btn-tangerine" id="apply-fp2-next-2">
+                <span>Design small test</span>
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Route, Standard Check & Pre-Committed Small Test -->
+          <div class="deck-card" id="apply-fp2-step-3" hidden>
+            <h2 class="stage-heading">Lock your route &amp; small test</h2>
+            <p class="scene-story">Write down both your <strong>go-ahead</strong> result and your <strong>drop-it</strong> result before running the test so you cannot talk yourself out of a clear answer.</p>
+
+            <label class="field-label" for="apply-fp2-route">Chosen route (short chain of steps)</label>
+            <input type="text" id="apply-fp2-route" class="clay-input is-emerald-focus" maxlength="130" placeholder="e.g., Run one live local campaign and publish the numbers">
+
+            <label class="field-label" for="apply-fp2-std-right">What the standard solution gets right (optional)</label>
+            <input type="text" id="apply-fp2-std-right" class="clay-input" maxlength="120" placeholder="e.g., Structured peer feedback and deadline accountability">
+
+            <label class="field-label" for="apply-fp2-test">Small test of the belief it depends on most</label>
+            <input type="text" id="apply-fp2-test" class="clay-input" maxlength="130" placeholder="e.g., Ask 5 real buyers to pay $25 before building the rest">
+
+            <div class="fp2-cost-pair">
+              <div>
+                <label class="field-label" for="apply-fp2-go">Go ahead if…</label>
+                <input type="text" id="apply-fp2-go" class="clay-input is-emerald-focus" maxlength="80" placeholder="e.g., 3+ pay in 7 days">
+              </div>
+              <div>
+                <label class="field-label" for="apply-fp2-drop">Drop route if…</label>
+                <input type="text" id="apply-fp2-drop" class="clay-input" maxlength="80" placeholder="e.g., Fewer than 2 pay">
+              </div>
+            </div>
+
+            <p class="field-error" id="apply-fp2-error-3" hidden>Write your chosen route and small test to save your One-Page Breakdown.</p>
+
+            <div class="deck-footer is-split">
+              <button type="button" class="btn-tactile btn-cream" id="apply-fp2-back-3">Back</button>
+              <button type="button" class="btn-tactile btn-emerald" id="apply-fp2-save-btn">
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Save One-Page Breakdown</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- First Principles Part 2 Unlock / Preview Early Teaser Modal -->
+  <div class="stage-backdrop" id="fp2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fp2-modal-title">
+    <div class="stage-sheet compact-sheet">
+      <div class="stage-header">
+        <span class="context-chip is-gold-chip" id="fp2-modal-chip">First Principles · Part 2</span>
+        <button type="button" class="stage-close-btn" id="fp2-modal-close-btn" aria-label="Close preview">
+          <svg class="icon-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+      <div class="compact-body">
+        <h2 id="fp2-modal-title" class="stage-heading">Part 2: Mastery &amp; The Breakdown</h2>
+        <p class="scene-story">
+          Go deeper with five iconic real-world breakthroughs—the Wright Brothers' wind tunnel, McLean's shipping container, the Fosbury Flop, Ohno's backward "therefore" test, and Feynman's 35% step-chain—plus the One-Page Breakdown workbench.
+        </p>
+        <p class="inv-progress-note" id="fp2-progress-note">0 / 5 Part 1 stones done</p>
+        <div class="teaser-actions">
+          <button type="button" class="btn-tactile btn-cream" id="fp2-back-p1-btn">Back to Part 1</button>
+          <button type="button" class="btn-tactile btn-emerald" id="unlock-fp2-early-btn">Preview now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Systems Thinking Unlock / Preview Early Teaser Modal -->
   <div class="stage-backdrop" id="systems-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sys-modal-title">
     <div class="stage-sheet compact-sheet">
@@ -1392,6 +1683,6 @@
   </div>
 
   <script src="app.js" defer></script>
-  <script src="./assets/react-bits-islands.js?v=6" defer></script>
+  <script src="./assets/react-bits-islands.js?v=8" defer></script>
 </body>
 </html>

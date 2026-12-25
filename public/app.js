@@ -393,6 +393,471 @@
   // Module 2 Curriculum — Second-Order Thinking (5 Single-Story Stones)
   // =========================================================================
 
+  // =========================================================================
+  // Module 1B Curriculum — First Principles Part 2: Mastery (5 Iconic Stones)
+  // =========================================================================
+
+  const FP2_SESSIONS = [
+    {
+      id: 'fp2-wright-number',
+      module: 'first-principles-part-2',
+      step: 1,
+      title: 'Check the Source, Not the Crowd',
+      scenario: "The Wright Brothers' 140-Year Number",
+      domain: 'Work',
+      hook: 'Every textbook copied a 1759 number—until a 6-foot wooden wind tunnel proved it wrong.',
+      icon: 'compass',
+      story:
+        'In 1901, Wilbur and Orville Wright built a glider using the same lift formula every engineer trusted. It lifted only a third as much as the books promised—because every book had copied John Smeaton’s 1759 number for 140 years.',
+      tool: 'frhg',
+      frhgClaims: [
+        {
+          id: 'c1',
+          text: 'Moving air pushes on a flat wing at Smeaton’s printed 1759 number—every textbook cites it.',
+          answer: 'G',
+          note: 'Guess (G)! A printed number copied for 140 years feels like a fact until you measure it yourself.'
+        },
+        {
+          id: 'c2',
+          text: 'A day has twenty-four hours—no schedule can add a twenty-fifth.',
+          answer: 'F',
+          note: 'Checked Fact (F)! Nature fixes this—you work around it, not against it.'
+        },
+        {
+          id: 'c3',
+          text: 'Ten colleagues told me the contract requires a two-year minimum, though I have not read it.',
+          answer: 'G',
+          note: 'Guess (G)! Hearing the same claim from ten people is still one source until you read the actual text.'
+        },
+        {
+          id: 'c4',
+          text: 'You read Clause 4 of the written contract yourself: it requires 30 days’ notice, not 90.',
+          answer: 'R',
+          note: 'Written Rule (R)! Because you read the exact wording yourself, you know what it truly requires.'
+        }
+      ],
+      blocks: [
+        {
+          id: 'wb-1',
+          text: 'If ten experts and every printed textbook repeat the same lift number, it must be true.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Hearing the same claim from ten people is not checking—all ten may have heard it from the same 1759 source.'
+        },
+        {
+          id: 'wb-2',
+          text: 'Our glider barely lifted because building aeroplanes simply takes a massive government budget.',
+          kind: 'habit',
+          tone: 'butter',
+          aha: 'Jumping to a copied excuse ("it costs too much") hides the broken number inside the formula.'
+        },
+        {
+          id: 'wb-3',
+          text: 'Field measurements on our 1901 glider show actual lift is far below the published table.',
+          kind: 'fact',
+          tone: 'peach',
+          aha: 'Solid ground (F). Direct measurements you took yourself outrank 140 years of copied print.'
+        },
+        {
+          id: 'wb-4',
+          text: 'Wait until university professors publish a revised aerodynamics textbook before trying again.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Copying waits for permission. Checking goes straight to the source.'
+        },
+        {
+          id: 'wb-5',
+          text: 'A six-foot wooden box with a fan can test 200 small model wings in one autumn for almost nothing.',
+          kind: 'fact',
+          tone: 'butter',
+          aha: 'Solid ground (F). The Wrights built their own wind tunnel, got true numbers, and flew in 1903.'
+        }
+      ],
+      moves: [
+        {
+          id: 'a',
+          title: 'Ask ten more veteran glider builders which printed lift table they rely on',
+          sub: 'Survey the crowd to build confidence in the standard formula.',
+          correct: false,
+          feedback: 'All ten may have read the same printed source. Crowd agreement is not a check.'
+        },
+        {
+          id: 'b',
+          title: 'Build a cheap six-foot wind tunnel, measure 200 model wings yourself, and redesign from your own numbers',
+          sub: 'Go straight to the physical source instead of trusting copied print.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Keep the 1759 formula and simply make the glider wings twice as big to compensate',
+          sub: 'Patch the symptom while leaving the wrong number untouched.',
+          correct: false,
+          feedback: 'Scaling up a broken assumption makes the craft heavier and harder to control.'
+        }
+      ],
+      takeaway:
+        'To check a belief, go to its source—measure it, read the document, or ask the decision-maker. Ten people repeating one source is still zero checks.'
+    },
+    {
+      id: 'fp2-mclean-container',
+      module: 'first-principles-part-2',
+      step: 2,
+      title: 'Strip the Solution From the Goal',
+      scenario: "Malcom McLean's Shipping Container",
+      domain: 'Work',
+      hook: 'Cut port loading from $5.83 a ton to 16¢ by asking what the goal is actually for.',
+      icon: 'stack',
+      story:
+        'In the 1950s, shipping lines tried to run ships faster and cheaper—yet ships still sat at docks for days while crews loaded crates one by one at $5.83 a ton. Trucking owner Malcom McLean asked a simpler question.',
+      tool: 'goal',
+      goalRungs: [
+        {
+          id: 'r0',
+          tag: 'Too Early',
+          text: 'Run ships more cheaply',
+          note: 'Too early! "Ships" hides the standard method right inside your goal, trapping you inside old fixes.'
+        },
+        {
+          id: 'r1',
+          tag: 'Still a Method',
+          text: 'Load crates onto ships faster',
+          note: 'Still too narrow! You are still assuming workers must unpack and restack individual crates at the port.'
+        },
+        {
+          id: 'r2',
+          tag: 'Stop Here ✓',
+          text: 'Get goods from factory to customer for less',
+          sweetSpot: true,
+          note: 'Real Goal ✓! It tells you exactly how to measure success—with zero method or vehicle named inside it.'
+        },
+        {
+          id: 'r3',
+          tag: 'Too Far',
+          text: 'Make commerce happy and prosperous',
+          note: 'Too far! Like "to be happy", it is true but gives you nothing concrete to measure or design.'
+        }
+      ],
+      blocks: [
+        {
+          id: 'mc-1',
+          text: 'We are in the shipping business, so our goal is to make ships faster and cheaper to run.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Check the nouns in your goal: naming "ships" locks you into the standard solution.'
+        },
+        {
+          id: 'mc-2',
+          text: 'Cargo has always been unloaded crate by crate from trucks and stacked by hand in the ship hold.',
+          kind: 'habit',
+          tone: 'butter',
+          aha: 'A three-sign copy: everyone does it, it feels like common sense, and it is "how shipping is supposed to work".'
+        },
+        {
+          id: 'mc-3',
+          text: 'Most of the $5.83-a-ton cost and days of delay happen while handling individual crates at the port.',
+          kind: 'fact',
+          tone: 'peach',
+          aha: 'Solid ground (F). Splitting the cost on paper shows the biggest number is sitting right on the dock.'
+        },
+        {
+          id: 'mc-4',
+          text: 'The customer only cares that goods arrive safely from the factory for less money—not how they are packed.',
+          kind: 'fact',
+          tone: 'butter',
+          aha: 'Solid ground (F). A solution-free goal frees you to pack one sealed metal box at the factory.'
+        },
+        {
+          id: 'mc-5',
+          text: 'Truck trailers belong on highways and ships belong at sea—mixing the two breaks industry custom.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Custom can change. Lifting the trailer box straight off its wheels onto a ship dropped loading to 16 cents a ton.'
+        }
+      ],
+      moves: [
+        {
+          id: 'a',
+          title: 'Design faster diesel engines and hire larger dock crews to load crates quicker',
+          sub: 'Optimize the standard ship-running solution.',
+          correct: false,
+          feedback: 'Faster ships still sit idle at port paying $5.83 a ton to stack individual crates.'
+        },
+        {
+          id: 'b',
+          title: 'Pack goods into sealed metal trailer boxes at the factory and crane the whole box onto ships and trucks',
+          sub: 'Stop handling items one by one—cut loading from $5.83 to 16¢ a ton.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Ask "what is it for?" six more times until the goal is "make customers happy"',
+          sub: 'Keep zooming out until the mission sounds inspiring.',
+          correct: false,
+          feedback: 'Going too far gives you a slogan instead of a measurable goal you can build toward.'
+        }
+      ],
+      takeaway:
+        'Write your goal with no product, tool, or method hiding inside it—and stop at the last answer that still tells you what success looks like.'
+    },
+    {
+      id: 'fp2-fosbury-flop',
+      module: 'first-principles-part-2',
+      step: 3,
+      title: 'Sort Nature, Rules & Leftover Habits',
+      scenario: 'Dick Fosbury & the 1968 High Jump',
+      domain: 'Personal',
+      hook: 'The sand pit was gone for years, yet almost everyone still jumped as if landing hurt.',
+      icon: 'spark',
+      story:
+        'For decades, high jumpers crossed the bar feet-first or face-down so they would not injure their backs in sand pits. When thick foam mats replaced sand in the 1960s, the reason vanished—yet almost nobody changed.',
+      tool: 'limit',
+      limitBranches: [
+        {
+          id: 'gone',
+          cond: 'Reason is gone',
+          action: 'Drop the limit',
+          note: 'Thick foam mats replaced sand pits, so landing on your back no longer hurt. Dropping the leftover habit won Olympic gold.'
+        },
+        {
+          id: 'applies',
+          cond: 'Reason still applies',
+          action: 'Keep it as a fact',
+          note: 'Gravity pulling you down (Nature) and taking off from one foot (Written Rule) still apply—build around them.'
+        },
+        {
+          id: 'unknown',
+          cond: 'No reason found',
+          action: 'Ask, then test',
+          note: 'Do not assume there is no reason! Ask the person who has been there longest: "What was the reason for doing it this way?"'
+        }
+      ],
+      blocks: [
+        {
+          id: 'ff-1',
+          text: 'Every serious high jumper crosses the bar face-down or feet-first—going backwards looks ridiculous.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'People copy what they see, not why it started. When the reason disappears, the habit marches on.'
+        },
+        {
+          id: 'ff-2',
+          text: 'Gravity pulls every jumper back down to earth after takeoff.',
+          kind: 'fact',
+          tone: 'peach',
+          aha: 'Solid ground (Nature). What nature fixes cannot be negotiated—your technique must work with physics.'
+        },
+        {
+          id: 'ff-3',
+          text: 'The written rulebook only requires taking off from one foot—it says nothing about which way you face.',
+          kind: 'fact',
+          tone: 'butter',
+          aha: 'Solid ground (Written Rule). Reading the actual wording often reveals far more freedom than custom claims.'
+        },
+        {
+          id: 'ff-4',
+          text: 'Because nobody can explain why we still jump face-down, we should throw out all safety rules immediately.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Careful! Not knowing the reason does not prove there is none. Always check why a limit exists before dropping it.'
+        },
+        {
+          id: 'ff-5',
+          text: 'Thick foam landing mats now cushion a jumper’s shoulders safely on every landing.',
+          kind: 'fact',
+          tone: 'peach',
+          aha: 'Solid ground (Checked Fact). The old sand-pit reason is gone—clearing backwards keeps your center of mass lower.'
+        }
+      ],
+      moves: [
+        {
+          id: 'a',
+          title: 'Keep training the classic face-down straddle harder since Olympic champions still use it',
+          sub: 'Copy proven form so you do not look strange at meets.',
+          correct: false,
+          feedback: 'You are optimizing a leftover sand-pit habit after foam mats removed its original reason.'
+        },
+        {
+          id: 'b',
+          title: 'Take off from two feet instead to jump even higher over the bar',
+          sub: 'Ignore every rule and invent from scratch.',
+          correct: false,
+          feedback: 'Taking off from one foot is a real written rule (R), not a habit—violating it disqualifies the jump.'
+        },
+        {
+          id: 'c',
+          title: 'Keep the one-foot written rule, drop the leftover face-down habit, and test arching backwards onto the foam mat',
+          sub: 'Follow nature + written rules, drop the expired custom.',
+          correct: true
+        }
+      ],
+      takeaway:
+        'If a limit is not fixed by nature, a written rule you read, or your real goal, check why it started—if the reason is gone, drop it.'
+    },
+    {
+      id: 'fp2-ohno-therefore',
+      module: 'first-principles-part-2',
+      step: 4,
+      title: 'Catch the Two "Why?" Traps',
+      scenario: "Taiichi Ohno's Stopped Factory Machine",
+      domain: 'Work',
+      hook: 'Don’t stop at blaming a person or "the economy"—read your chain backwards with "therefore".',
+      icon: 'clock',
+      story:
+        'A Toyota factory machine stops dead. Stopping at the first answer just swaps a fuse; stopping at "someone was careless" or "management is cheap" fixes nothing. Trace five levels down—then read backwards with "therefore".',
+      tool: 'whys',
+      showTraps: true,
+      whys: [
+        { tag: 'Problem', text: 'The factory machine stopped running' },
+        { tag: 'Why #1', text: 'It overloaded and blew a fuse' },
+        { tag: 'Why #2', text: 'A bearing was not getting enough oil' },
+        { tag: 'Why #3', text: 'The oil pump shaft was worn and rattling' },
+        { tag: 'Root cause', text: 'The pump had no strainer, so metal scraps got inside' }
+      ],
+      thereforeChain: [
+        'The pump had no strainer',
+        'therefore metal scraps got inside',
+        'therefore the pump shaft wore down',
+        'therefore the bearing ran dry and overloaded',
+        'therefore the fuse blew and stopped the machine ✓'
+      ],
+      blocks: [
+        {
+          id: 'oh-1',
+          text: 'The machine stopped because an operator was careless during maintenance.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Trap #1: Stopping at a person only tells you who stood closest. Ask what made the mistake possible.'
+        },
+        {
+          id: 'oh-2',
+          text: 'Machines simply wear out in a tough economy where budgets are tight—nothing we can do.',
+          kind: 'habit',
+          tone: 'butter',
+          aha: 'Trap #2: Stopping at a cause too big to change. Back up one step and find a cause you can change.'
+        },
+        {
+          id: 'oh-3',
+          text: 'Replacing the blown fuse restarts the machine today, so the problem is solved.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Stopping at Why #1 guarantees the fuse will blow again in a few months.'
+        },
+        {
+          id: 'oh-4',
+          text: 'Inspection shows metal scraps entered the unstrained oil pump and wore down its shaft.',
+          kind: 'fact',
+          tone: 'peach',
+          aha: 'Solid ground (F). Concrete, verified, and directly changeable.'
+        },
+        {
+          id: 'oh-5',
+          text: 'Reading the chain backwards with "therefore" confirms each link causes the next all the way to the blown fuse.',
+          kind: 'fact',
+          tone: 'butter',
+          aha: 'Solid ground (F). If any "therefore" step fails to follow, that exact link is where to look again.'
+        }
+      ],
+      moves: [
+        {
+          id: 'a',
+          title: 'Reprimand the floor operator and post a "Be More Careful" reminder sign beside the machine',
+          sub: 'Hold the closest person accountable.',
+          correct: false,
+          feedback: 'Blaming a person leaves metal scraps flowing straight into the pump.'
+        },
+        {
+          id: 'b',
+          title: 'Stock extra fuses next to the machine so technicians can swap them in two minutes',
+          sub: 'Make the surface symptom faster to patch.',
+          correct: false,
+          feedback: 'Fast fuse swaps treat Why #1 while the worn shaft keeps destroying the pump.'
+        },
+        {
+          id: 'c',
+          title: 'Fit a simple strainer onto the oil pump so metal scraps can never enter the shaft again',
+          sub: 'Fix the verified, changeable root cause confirmed by the backward "therefore" test.',
+          correct: true
+        }
+      ],
+      takeaway:
+        'Never stop asking "why?" at a person or a cause too big to change—and read your answers backwards with "therefore" to catch broken links.'
+    },
+    {
+      id: 'fp2-feynman-chain',
+      module: 'first-principles-part-2',
+      step: 5,
+      title: 'Shorten the Chain & Design a Small Test',
+      scenario: "The 35% Plan & Feynman's Ice-Water Seal",
+      domain: 'Work',
+      hook: 'Ten 90% steps only give a 35% chance—test your make-or-break belief small and upfront.',
+      icon: 'rocket',
+      story:
+        'A brilliant new 10-step plan where you are 90% sure of each step only has a 35% chance of working overall. And before the 1986 Challenger launch, one clamp and a glass of iced water could have tested the most critical belief in seconds.',
+      tool: 'chain',
+      blocks: [
+        {
+          id: 'fc-1',
+          text: 'Our 10-step plan is rock solid because we are 90% confident in every single step.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Chances multiply: 0.9¹⁰ is only 35%! Fewer steps beat thinking harder about ten fragile ones.'
+        },
+        {
+          id: 'fc-2',
+          text: 'Start by testing the easiest belief on our list first so the team gets a quick win.',
+          kind: 'habit',
+          tone: 'butter',
+          aha: 'A good test targets the belief your plan depends on MOST—even when another belief is easier to test.'
+        },
+        {
+          id: 'fc-3',
+          text: 'Write down what "go ahead" and "drop the route" look like BEFORE running the test.',
+          kind: 'fact',
+          tone: 'peach',
+          aha: 'Solid ground (F). After weeks of work, you will try to explain away a bad test unless the threshold is written upfront.'
+        },
+        {
+          id: 'fc-4',
+          text: 'Ask people whether they WOULD pay for our new idea instead of asking them to actually pay.',
+          kind: 'habit',
+          tone: 'coral',
+          aha: 'Saying "yes, I would pay" costs nothing. Test the belief directly—like Feynman clamping rubber in iced water.'
+        },
+        {
+          id: 'fc-5',
+          text: 'Keep the standard solution face-down while drafting three routes, then compare differences before spending.',
+          kind: 'fact',
+          tone: 'butter',
+          aha: 'Solid ground (F). Comparing differences reveals whether the standard way is habit or protecting against a real risk.'
+        }
+      ],
+      moves: [
+        {
+          id: 'a',
+          title: 'Keep all 10 steps and spend three extra weeks polishing the slide deck until every step feels 95% sure',
+          sub: 'Think harder about a long chain without testing it in reality.',
+          correct: false,
+          feedback: 'A long untested chain still multiplies hidden failure modes—cut steps first and test directly.'
+        },
+        {
+          id: 'b',
+          title: 'Cut the plan to 3 steps, write pass/fail numbers upfront, and run a cheap direct test of the riskiest belief this week',
+          sub: 'Shorter chain + small direct test + pre-committed fail rule.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Run a quick survey asking 20 friends if they like the idea, then launch the full plan if most say yes',
+          sub: 'Test the easiest belief with polite opinions.',
+          correct: false,
+          feedback: 'Polite "yes" answers cost nothing and leave your make-or-break belief completely untested.'
+        }
+      ],
+      takeaway:
+        'Cut fragile steps, test the belief your plan depends on most in a small cheap experiment, and write down your drop-it result before you run it.'
+    }
+  ];
+
   const SO_SESSIONS = [
     {
       id: 'so-and-then-what',
@@ -2024,6 +2489,190 @@
     }
   ];
 
+  // First Principles Part 2 — 14-Rule Mastery Field Guide
+  const FP2_FIELD_GUIDE_FILTERS = [
+    { id: 'all', label: 'All 14' },
+    { id: 'check', label: 'Spot & Check' },
+    { id: 'strip', label: 'Dig & Strip' },
+    { id: 'test', label: 'Rebuild & Test' }
+  ];
+
+  const FP2_FIELD_GUIDE_RULES = [
+    {
+      num: '01',
+      cat: 'check',
+      catLabel: 'Spot & Check',
+      title: 'Three Signs You Are Copying',
+      example: 'A solution pops into your head instantly, you know who does it but not why, and you call it what you are "supposed to" do.',
+      rule: 'Watch for instant answers, unexplained imitators, and "supposed to" language—they signal a copied solution, not a checked fact.'
+    },
+    {
+      num: '02',
+      cat: 'check',
+      catLabel: 'Spot & Check',
+      title: 'Three Kinds of Fact vs. Custom',
+      example: '24 hours in a day (Nature), the exact wording of a contract (Written Rule), and your goal—everything else is Custom.',
+      rule: 'Separate what nature fixes, what a written rule actually says, and what you want. Everything else is custom and can change.'
+    },
+    {
+      num: '03',
+      cat: 'check',
+      catLabel: 'Spot & Check',
+      title: 'Check the Source, Not Ten People',
+      example: 'Engineers copied John Smeaton’s 1759 lift number for 140 years until the Wright brothers measured 200 wings in a 6-foot wind tunnel.',
+      rule: 'Measure it yourself, read the document, or ask the decision-maker. Hearing the same claim from ten people may just be one source repeated.'
+    },
+    {
+      num: '04',
+      cat: 'check',
+      catLabel: 'Spot & Check',
+      title: 'Mark Every Belief F · R · H · G',
+      example: 'Put F (checked fact), R (written rule you read), H (habit), or G (guess) on every belief—and write how you checked every F.',
+      rule: 'Feeling sure is not checking. If you cannot write how you verified a fact, downgrade it to G or H and test it.'
+    },
+    {
+      num: '05',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Strip the Solution From the Goal',
+      example: 'Shipping lines asked how to "run ships cheaper"; Malcom McLean asked how to "get goods from factory to customer for less" and cut loading from $5.83 to 16¢/ton.',
+      rule: 'Check the nouns in your goal line. If it names a product, method, place, or qualification, a solution is still hiding inside it.'
+    },
+    {
+      num: '06',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Stop Before "To Be Happy"',
+      example: 'Asking "what is it for?" 3–4 rounds uncovers a real goal; asking 7 times lands on "be happy", which gives nothing to build.',
+      rule: 'Stop asking "what is it for?" at the last answer that still tells you what concrete success looks like—with no method inside it.'
+    },
+    {
+      num: '07',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Why Leftover Habits Last (Fosbury Flop)',
+      example: 'Foam mats replaced sand pits in the 1960s, yet jumpers kept leaping face-down until Dick Fosbury read the one-foot rule and jumped backwards.',
+      rule: 'People copy what they see, not why it began. Whenever a limit is not nature, a written rule, or your goal, check if its original reason is gone.'
+    },
+    {
+      num: '08',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Check Why Before Dropping a Limit',
+      example: 'Reason gone → drop it. Reason still applies → keep it as a fact. No reason found → ask someone experienced, then test.',
+      rule: 'Not knowing why a rule exists does not prove it is useless. Find out what it protects against before removing it.'
+    },
+    {
+      num: '09',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Avoid the Two "Why?" Traps',
+      example: 'Stopping at "someone was careless" blames a person; stopping at "the economy" hits a cause too big to change.',
+      rule: 'If your "why?" ends at a person, ask what made the mistake possible. If it ends at something too big, back up one step and find a cause you can change.'
+    },
+    {
+      num: '10',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Read Whys Backwards With "Therefore"',
+      example: 'No strainer → therefore metal scraps got in → therefore pump shaft wore down → therefore bearing ran dry → therefore fuse blew.',
+      rule: 'Test your root-cause chain backwards using "therefore". Wherever one link fails to cause the next, that exact step is wrong.'
+    },
+    {
+      num: '11',
+      cat: 'strip',
+      catLabel: 'Dig & Strip',
+      title: 'Split a Cost on One Sheet of Paper',
+      example: 'List every part of the standard solution with its verified cost in dollars or hours, then compare against the smallest version that works.',
+      rule: 'Start with the single largest verified line item on your sheet and ask what it is actually paying for.'
+    },
+    {
+      num: '12',
+      cat: 'test',
+      catLabel: 'Rebuild & Test',
+      title: 'Hide the Standard Solution While Rebuilding',
+      example: 'Turn the standard solution face-down, draft three routes from checked facts alone, then flip it back over to compare every difference.',
+      rule: 'Build at least three routes before judging—your first two are usually the standard solution in disguise; the third uses the facts.'
+    },
+    {
+      num: '13',
+      cat: 'test',
+      catLabel: 'Rebuild & Test',
+      title: 'Shorten the Chain (0.9¹⁰ = 35%)',
+      example: 'Ten steps at 90% certainty each only have a 35% chance of all working together—cutting to 3 steps raises odds to 73%.',
+      rule: 'When two plans reach the same goal, pick the one with fewer steps—probabilities multiply faster than intuition expects.'
+    },
+    {
+      num: '14',
+      cat: 'test',
+      catLabel: 'Rebuild & Test',
+      title: 'Three Features of a Good Test & How to Ask',
+      example: 'Feynman clamped O-ring rubber in iced water. Ask the longest-tenured person "What was the reason for doing it this way?"—never "Why are we still doing this?"',
+      rule: 'Test the belief your plan depends on most, keep it cheap, write pass/fail rules beforehand, and ask for reasons with curiosity, not accusation.'
+    }
+  ];
+
+  const APPLY_FP2_STARTERS = {
+    work: [
+      {
+        label: 'SpaceX Falcon 1 (Worked Example)',
+        problem: 'Buying a finished rocket to send a payload to Mars costs tens of millions',
+        goal: 'Send a payload to Mars for far less than a finished rocket price',
+        b1: 'Raw aluminium, titanium, copper & carbon fibre cost ~2% of a rocket',
+        t1: 'F',
+        b2: 'Rockets must be bought finished from legacy makers and thrown away',
+        t2: 'H',
+        b3: 'A new company can build a rocket that reaches orbit',
+        t3: 'G',
+        stdCost: 'Tens of millions',
+        minCost: '~2% in raw materials',
+        route: 'Buy raw materials and build a reusable rocket in-house',
+        stdRight: 'Rockets are hard; legacy makers have decades of practice',
+        test: 'Build and launch a small rocket (Falcon 1) before a large one',
+        goIf: 'Small rocket reaches orbit reliably',
+        dropIf: 'Cannot reach orbit within test budget'
+      },
+      {
+        label: 'Cut a 3-month vendor quote in half',
+        problem: 'Hiring an agency to launch our new landing page costs $35,000 and takes 12 weeks',
+        goal: 'Put a clear, converting offer in front of 200 target buyers this month',
+        b1: 'We already have product screenshots, copy, and a live payment link',
+        t1: 'F',
+        b2: 'Every launch needs a custom 12-week agency brand sprint first',
+        t2: 'H',
+        b3: 'Buyers will reject a simple single-page checkout',
+        t3: 'G',
+        stdCost: '$35,000 / 12 weeks',
+        minCost: '$200 / 1 weekend',
+        route: 'Ship one focused page with a real checkout button in 48 hours',
+        stdRight: 'Polished positioning avoids confusing first-time visitors',
+        test: 'Send 50 qualified prospects to the simple page and track paid orders',
+        goIf: '3+ paid buyers within 7 days',
+        dropIf: '0 paid buyers after 50 visits'
+      }
+    ],
+    personal: [
+      {
+        label: 'Switch careers without a $40k degree',
+        problem: 'Switching into product design seems to require a $40,000 two-year degree',
+        goal: 'Get hired into a paid design role within six months',
+        b1: 'Hiring managers look at 3 strong real-world case studies first',
+        t1: 'F',
+        b2: 'Everyone gets a master’s degree before applying',
+        t2: 'H',
+        b3: 'HR filters out every applicant without a design degree',
+        t3: 'G',
+        stdCost: '$40,000 / 2 years',
+        minCost: '$0 / 6 weeks',
+        route: 'Redesign 3 real local business flows and show before/after metrics',
+        stdRight: 'Degree programs provide structured critiques and peer networks',
+        test: 'Send 10 hiring managers one live redesign and ask for a 15-min review',
+        goIf: '3+ positive portfolio calls in 2 weeks',
+        dropIf: 'All 10 say a formal degree is mandatory'
+      }
+    ]
+  };
+
   const APPLY_STARTERS = {
     work: [
       'A 3-hour weekly report nobody reads all of',
@@ -2206,13 +2855,17 @@
   function loadState() {
     const fallback = {
       activeTopic: 'first-principles',
+      activeFpPart: 1,
       completedIds: [],
+      completedFp2Ids: [],
       completedSecondOrderIds: [],
       completedSystemsIds: [],
+      fp2UnlockedEarly: false,
       secondOrderUnlockedEarly: false,
       systemsUnlockedEarly: false,
       soundOn: true,
       savedPeels: [],
+      savedBreakdowns: [],
       savedChains: [],
       savedSystems: [],
       savedRules: [],
@@ -2228,12 +2881,17 @@
           ? parsed.activeTopic
           : 'first-principles';
       const validFpIds = new Set(FP_SESSIONS.map((s) => s.id));
+      const validFp2Ids = new Set(FP2_SESSIONS.map((s) => s.id));
       const validSoIds = new Set(SO_SESSIONS.map((s) => s.id));
       const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
       return {
         activeTopic: validTopic,
+        activeFpPart: parsed.activeFpPart === 2 ? 2 : 1,
         completedIds: Array.isArray(parsed.completedIds)
           ? parsed.completedIds.filter((id) => validFpIds.has(id))
+          : [],
+        completedFp2Ids: Array.isArray(parsed.completedFp2Ids)
+          ? parsed.completedFp2Ids.filter((id) => validFp2Ids.has(id))
           : [],
         completedSecondOrderIds: Array.isArray(parsed.completedSecondOrderIds)
           ? parsed.completedSecondOrderIds.filter((id) => validSoIds.has(id))
@@ -2241,10 +2899,12 @@
         completedSystemsIds: Array.isArray(parsed.completedSystemsIds)
           ? parsed.completedSystemsIds.filter((id) => validSysIds.has(id))
           : [],
+        fp2UnlockedEarly: Boolean(parsed.fp2UnlockedEarly),
         secondOrderUnlockedEarly: Boolean(parsed.secondOrderUnlockedEarly),
         systemsUnlockedEarly: Boolean(parsed.systemsUnlockedEarly),
         soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
         savedPeels: Array.isArray(parsed.savedPeels) ? parsed.savedPeels : [],
+        savedBreakdowns: Array.isArray(parsed.savedBreakdowns) ? parsed.savedBreakdowns : [],
         savedChains: Array.isArray(parsed.savedChains) ? parsed.savedChains : [],
         savedSystems: Array.isArray(parsed.savedSystems) ? parsed.savedSystems : [],
         savedRules: Array.isArray(parsed.savedRules)
@@ -2270,6 +2930,17 @@
 
   const state = loadState();
 
+  function isFp2Unlocked() {
+    return (
+      state.completedIds.length >= FP_SESSIONS.length ||
+      state.fp2UnlockedEarly === true
+    );
+  }
+
+  function isFpPart2Active() {
+    return state.activeTopic === 'first-principles' && state.activeFpPart === 2 && isFp2Unlocked();
+  }
+
   function isSecondOrderUnlocked() {
     return (
       state.completedIds.length >= FP_SESSIONS.length ||
@@ -2285,6 +2956,9 @@
   }
 
   // Ensure activeTopic never stays on a locked module
+  if (state.activeFpPart === 2 && !isFp2Unlocked()) {
+    state.activeFpPart = 1;
+  }
   if (state.activeTopic === 'second-order' && !isSecondOrderUnlocked()) {
     state.activeTopic = 'first-principles';
   }
@@ -2295,12 +2969,14 @@
   function getActiveSessions() {
     if (state.activeTopic === 'systems-thinking') return SYS_SESSIONS;
     if (state.activeTopic === 'second-order') return SO_SESSIONS;
+    if (isFpPart2Active()) return FP2_SESSIONS;
     return FP_SESSIONS;
   }
 
   function getCompletedList() {
     if (state.activeTopic === 'systems-thinking') return state.completedSystemsIds;
     if (state.activeTopic === 'second-order') return state.completedSecondOrderIds;
+    if (isFpPart2Active()) return state.completedFp2Ids;
     return state.completedIds;
   }
 
@@ -2505,6 +3181,14 @@
     globalSoundBtn: document.getElementById('global-sound-btn'),
     stageSoundBtn: document.getElementById('stage-sound-btn'),
 
+    fpPartSwitch: document.getElementById('fp-part-switch'),
+    fpPart1Tab: document.getElementById('fp-part1-tab'),
+    fpPart2Tab: document.getElementById('fp-part2-tab'),
+    fpPart1Count: document.getElementById('fp-part1-count'),
+    fpPart2Count: document.getElementById('fp-part2-count'),
+    fpPart2Lock: document.getElementById('fp-part2-lock'),
+    fpPart2Dot: document.getElementById('fp-part2-dot'),
+
     heroHeading: document.getElementById('hero-heading'),
     heroLead: document.getElementById('hero-lead'),
     heroContextChip: document.getElementById('hero-context-chip'),
@@ -2592,6 +3276,28 @@
     fpWhysTrail: document.getElementById('fp-whys-trail'),
     btnFpAskWhy: document.getElementById('btn-fp-ask-why'),
     btnFpAskWhyLabel: document.getElementById('btn-fp-ask-why-label'),
+    btnFpTherefore: document.getElementById('btn-fp-therefore'),
+    btnFpThereforeLabel: document.getElementById('btn-fp-therefore-label'),
+    fpWhysTraps: document.getElementById('fp-whys-traps'),
+    fp2FrhgBox: document.getElementById('fp2-frhg-box'),
+    fp2FrhgCount: document.getElementById('fp2-frhg-count'),
+    fp2FrhgList: document.getElementById('fp2-frhg-list'),
+    fp2FrhgNote: document.getElementById('fp2-frhg-note'),
+    fp2GoalBox: document.getElementById('fp2-goal-box'),
+    fp2GoalCount: document.getElementById('fp2-goal-count'),
+    fp2GoalStairs: document.getElementById('fp2-goal-stairs'),
+    fp2GoalNote: document.getElementById('fp2-goal-note'),
+    fp2LimitBox: document.getElementById('fp2-limit-box'),
+    fp2LimitCount: document.getElementById('fp2-limit-count'),
+    fp2LimitTree: document.getElementById('fp2-limit-tree'),
+    fp2LimitNote: document.getElementById('fp2-limit-note'),
+    fp2ChainBox: document.getElementById('fp2-chain-box'),
+    fp2ChainStepsPill: document.getElementById('fp2-chain-steps-pill'),
+    fp2ChainPct: document.getElementById('fp2-chain-pct'),
+    fp2ChainSub: document.getElementById('fp2-chain-sub'),
+    fp2ChainFill: document.getElementById('fp2-chain-fill'),
+    fp2ChainSlider: document.getElementById('fp2-chain-slider'),
+    fp2ChainNote: document.getElementById('fp2-chain-note'),
     fpGateBox: document.getElementById('fp-gate-box'),
     fpGateCount: document.getElementById('fp-gate-count'),
     fpGatePills: document.getElementById('fp-gate-pills'),
@@ -2772,6 +3478,47 @@
     applySysBack3: document.getElementById('apply-sys-back-3'),
     applySysSaveBtn: document.getElementById('apply-sys-save-btn'),
 
+    // First Principles Part 2 One-Page Breakdown Modal
+    applyFp2Modal: document.getElementById('apply-fp2-modal'),
+    applyFp2CloseBtn: document.getElementById('apply-fp2-close-btn'),
+    applyFp2ModeChip: document.getElementById('apply-fp2-mode-chip'),
+    applyFp2StepDots: document.getElementById('apply-fp2-step-dots'),
+    applyFp2Step1: document.getElementById('apply-fp2-step-1'),
+    applyFp2Step2: document.getElementById('apply-fp2-step-2'),
+    applyFp2Step3: document.getElementById('apply-fp2-step-3'),
+    applyFp2RuleBanner: document.getElementById('apply-fp2-rule-banner'),
+    applyFp2RuleEyebrow: document.getElementById('apply-fp2-rule-eyebrow'),
+    applyFp2RuleQuote: document.getElementById('apply-fp2-rule-quote'),
+    applyFp2Starters: document.getElementById('apply-fp2-starters'),
+    applyFp2Problem: document.getElementById('apply-fp2-problem'),
+    applyFp2Goal: document.getElementById('apply-fp2-goal'),
+    applyFp2BeliefRows: document.getElementById('apply-fp2-belief-rows'),
+    applyFp2B1: document.getElementById('apply-fp2-b1'),
+    applyFp2B2: document.getElementById('apply-fp2-b2'),
+    applyFp2B3: document.getElementById('apply-fp2-b3'),
+    applyFp2StdCost: document.getElementById('apply-fp2-std-cost'),
+    applyFp2MinCost: document.getElementById('apply-fp2-min-cost'),
+    applyFp2Route: document.getElementById('apply-fp2-route'),
+    applyFp2StdRight: document.getElementById('apply-fp2-std-right'),
+    applyFp2Test: document.getElementById('apply-fp2-test'),
+    applyFp2Go: document.getElementById('apply-fp2-go'),
+    applyFp2Drop: document.getElementById('apply-fp2-drop'),
+    applyFp2Error1: document.getElementById('apply-fp2-error-1'),
+    applyFp2Error2: document.getElementById('apply-fp2-error-2'),
+    applyFp2Error3: document.getElementById('apply-fp2-error-3'),
+    applyFp2Next1: document.getElementById('apply-fp2-next-1'),
+    applyFp2Back2: document.getElementById('apply-fp2-back-2'),
+    applyFp2Next2: document.getElementById('apply-fp2-next-2'),
+    applyFp2Back3: document.getElementById('apply-fp2-back-3'),
+    applyFp2SaveBtn: document.getElementById('apply-fp2-save-btn'),
+
+    // First Principles Part 2 Teaser Modal
+    fp2Modal: document.getElementById('fp2-modal'),
+    fp2ModalCloseBtn: document.getElementById('fp2-modal-close-btn'),
+    fp2ProgressNote: document.getElementById('fp2-progress-note'),
+    fp2BackP1Btn: document.getElementById('fp2-back-p1-btn'),
+    unlockFp2EarlyBtn: document.getElementById('unlock-fp2-early-btn'),
+
     // Systems Thinking Teaser Modal
     systemsModal: document.getElementById('systems-modal'),
     sysModalCloseBtn: document.getElementById('sys-modal-close-btn'),
@@ -2820,13 +3567,38 @@
     saveState();
 
     // Flip live 3D Three.js clay scene seamlessly
+    const heroSceneMode = isFpPart2Active() ? 'first-principles-part-2' : state.activeTopic;
     if (els.heroArtFrame) {
-      els.heroArtFrame.setAttribute('data-scene-mode', state.activeTopic);
+      els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
     }
 
     if (playChime) sfx.celebrate();
     else sfx.click();
 
+    renderAll();
+  }
+
+  function switchFpPart(part, { playChime = false } = {}) {
+    if (part === 2 && !isFp2Unlocked()) {
+      openFp2TeaserModal(els.fpPart2Tab);
+      return;
+    }
+    state.activeTopic = 'first-principles';
+    state.activeFpPart = part === 2 ? 2 : 1;
+    activeGuideFilter = 'all';
+    guideSearchQuery = '';
+    guideExpanded = false;
+    guideSpotlightRevealed = false;
+    if (els.guideSearchInput) els.guideSearchInput.value = '';
+    if (els.guideSearchClear) els.guideSearchClear.hidden = true;
+    saveState();
+
+    const heroSceneMode = isFpPart2Active() ? 'first-principles-part-2' : 'first-principles';
+    if (els.heroArtFrame) {
+      els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
+    }
+    if (playChime) sfx.celebrate();
+    else sfx.click();
     renderAll();
   }
 
@@ -2844,11 +3616,14 @@
 
   function renderHeaderAndHero() {
     const isFP = state.activeTopic === 'first-principles';
+    const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
     const isSys = state.activeTopic === 'systems-thinking';
+    const fp2Unlocked = isFp2Unlocked();
     const soUnlocked = isSecondOrderUnlocked();
     const sysUnlocked = isSystemsUnlocked();
     const fpDone = state.completedIds.length;
+    const fp2Done = state.completedFp2Ids.length;
     const soDone = state.completedSecondOrderIds.length;
     const sysDone = state.completedSystemsIds.length;
 
@@ -2859,8 +3634,25 @@
     const pct = doneCount / total;
 
     // Live 3D clay scene mode attribute
-    if (els.heroArtFrame && els.heroArtFrame.getAttribute('data-scene-mode') !== state.activeTopic) {
-      els.heroArtFrame.setAttribute('data-scene-mode', state.activeTopic);
+    const heroSceneMode = isFP2 ? 'first-principles-part-2' : state.activeTopic;
+    if (els.heroArtFrame && els.heroArtFrame.getAttribute('data-scene-mode') !== heroSceneMode) {
+      els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
+    }
+
+    // Part 1 / Part 2 Segmented Switch (shown inside First Principles)
+    if (els.fpPartSwitch) {
+      els.fpPartSwitch.hidden = !isFP;
+      if (isFP) {
+        els.fpPart1Tab.classList.toggle('is-active', !isFP2);
+        els.fpPart1Tab.setAttribute('aria-selected', String(!isFP2));
+        els.fpPart1Count.textContent = `${fpDone}/${FP_SESSIONS.length}`;
+
+        els.fpPart2Tab.classList.toggle('is-active', isFP2);
+        els.fpPart2Tab.setAttribute('aria-selected', String(isFP2));
+        els.fpPart2Lock.style.display = fp2Unlocked ? 'none' : '';
+        els.fpPart2Dot.hidden = !fp2Unlocked;
+        els.fpPart2Count.textContent = fp2Unlocked ? `${fp2Done}/${FP2_SESSIONS.length}` : 'Preview';
+      }
     }
 
     // Topic Switcher Pill (full label on desktop/a11y, crisp single-line label on <= 520px)
@@ -2868,11 +3660,15 @@
       ? 'Systems Thinking'
       : isSO
       ? 'Second-Order Thinking'
+      : isFP2
+      ? 'First Principles · Part 2'
       : 'First Principles';
     const compactTopicName = isSys
       ? 'Systems'
       : isSO
       ? 'Second-Order'
+      : isFP2
+      ? 'FP · Part 2'
       : 'First Principles';
     els.topicLabelFull.textContent = fullTopicName;
     els.topicLabelCompact.textContent = compactTopicName;
@@ -2882,7 +3678,7 @@
 
     // Popover Row 1: First Principles
     els.topicFpRow.classList.toggle('is-active', isFP);
-    els.topicFpMeta.textContent = `${isFP ? 'Active · ' : ''}${fpDone}/${FP_SESSIONS.length} sessions`;
+    els.topicFpMeta.textContent = `${isFP ? 'Active · ' : ''}P1 ${fpDone}/${FP_SESSIONS.length} · P2 ${fp2Done}/${FP2_SESSIONS.length}`;
     els.topicFpBadge.textContent = isFP ? 'Now' : 'Switch';
     els.topicFpBadge.className = `topic-badge ${isFP ? 'is-live' : 'is-next'}`;
 
@@ -2937,6 +3733,10 @@
       els.heroHeading.textContent = 'Second-Order Thinking';
       els.heroLead.textContent =
         'Ask "And then what?" before you commit. Trace the 2nd and 3rd ripples before they catch you off guard.';
+    } else if (isFP2) {
+      els.heroHeading.textContent = 'First Principles · Mastery';
+      els.heroLead.textContent =
+        'Go straight to the source, strip hidden solutions from your goal, shorten fragile chains, and build a One-Page Breakdown.';
     } else {
       els.heroHeading.textContent = "Today's 2-Minute Session";
       els.heroLead.textContent =
@@ -2952,11 +3752,15 @@
         ? 'Start systems session'
         : isSO
         ? 'Start ripple session'
+        : isFP2
+        ? 'Start mastery session'
         : "Start today's session";
       els.heroMetaNote.textContent = isSys
         ? '2 min · Iceberg, Bottlenecks & Leverage'
         : isSO
         ? '2 min · 3-Row Chain & 10-10-10'
+        : isFP2
+        ? '2 min · F/R/H/G, Goal Staircase & 35% Chain'
         : '2 min · Interactive clay blocks';
     } else if (doneCount < total) {
       els.startTodayLabel.textContent = `Continue stone ${nextSession.step}`;
@@ -2964,6 +3768,8 @@
         ? `${doneCount} of ${total} complete · Iceberg, Bottlenecks & Leverage`
         : isSO
         ? `${doneCount} of ${total} complete · 3-Row Chain & 10-10-10`
+        : isFP2
+        ? `${doneCount} of ${total} complete · Part 2 Mastery`
         : `${doneCount} of ${total} complete · 2 min`;
     } else {
       els.startTodayLabel.textContent = 'Replay any session';
@@ -2971,12 +3777,15 @@
         ? 'All 5 Systems Thinking stones complete'
         : isSO
         ? 'All 5 Second-Order stones complete'
-        : 'All 5 First Principles stones unlocked';
+        : isFP2
+        ? 'All 5 Part 2 Mastery stones complete'
+        : 'All 5 Part 1 stones unlocked';
     }
   }
 
   function renderLearningPath() {
     const isFP = state.activeTopic === 'first-principles';
+    const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
     const isSys = state.activeTopic === 'systems-thinking';
     const sessions = getActiveSessions();
@@ -2988,11 +3797,15 @@
       ? 'Systems Thinking Path'
       : isSO
       ? 'Second-Order Thinking Path'
+      : isFP2
+      ? 'First Principles · Part 2 Path'
       : 'First Principles Path';
     els.pathSub.textContent = isSys
       ? 'Five repeating patterns from work and home. Tap a stone to dive below the surface and find the leverage point.'
       : isSO
       ? 'Five real choices from work and home. Tap a stone to map the 1st, 2nd, and 3rd ripples.'
+      : isFP2
+      ? 'Five classic breakthroughs from aviation, shipping, sport, Toyota, and spaceflight. Tap a stone to sharpen your reasoning.'
       : 'Five real moments from work and home. Tap a stone to peel borrowed rules from plain facts.';
 
     els.pathNodes.innerHTML = '';
@@ -3044,7 +3857,17 @@
     });
 
     // Bottom Portal Stone
-    if (isFP) {
+    if (isFP && !isFP2) {
+      const unlocked = isFp2Unlocked();
+      els.portalTitle.textContent = 'First Principles · Part 2: Mastery';
+      els.portalBtn.classList.toggle('is-unlocked', unlocked);
+      els.portalLockIcon.hidden = unlocked;
+      els.portalStarIcon.hidden = !unlocked;
+      els.portalDesc.textContent = unlocked
+        ? 'Unlocked — Wright Brothers, McLean, Fosbury, Ohno, Feynman & the Breakdown'
+        : `Unlocks after all ${FP_SESSIONS.length} Part 1 stones — or preview now`;
+      els.portalPill.textContent = unlocked ? 'Open' : `${state.completedIds.length} / ${FP_SESSIONS.length}`;
+    } else if (isFP2) {
       const unlocked = isSecondOrderUnlocked();
       els.portalTitle.textContent = 'Second-Order Thinking';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
@@ -3123,6 +3946,7 @@
   }
 
   function renderApplySection() {
+    const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
     const isSys = state.activeTopic === 'systems-thinking';
     if (isSys) {
@@ -3139,6 +3963,13 @@
       els.applyWorkLabel.textContent = 'Map a work decision';
       els.applyPersonalLabel.textContent = 'Map a personal decision';
       els.savedPeelsTitle.textContent = 'Your saved ripple chains';
+    } else if (isFP2) {
+      els.applyHeading.textContent = 'Build your One-Page Breakdown';
+      els.applyLead.textContent =
+        'Take one real goal you nearly gave up on. Strip the solution from your goal, mark beliefs F/R/H/G, compare costs, and design one small test.';
+      els.applyWorkLabel.textContent = 'Break down a work goal';
+      els.applyPersonalLabel.textContent = 'Break down a personal goal';
+      els.savedPeelsTitle.textContent = 'Your saved One-Page Breakdowns';
     } else {
       els.applyHeading.textContent = 'Apply to your own week';
       els.applyLead.textContent =
@@ -3152,12 +3983,15 @@
   }
 
   function renderSavedItems() {
+    const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
     const isSys = state.activeTopic === 'systems-thinking';
     const items = isSys
       ? state.savedSystems
       : isSO
       ? state.savedChains
+      : isFP2
+      ? state.savedBreakdowns
       : state.savedPeels;
 
     els.savedPeels.hidden = items.length === 0;
@@ -3191,6 +4025,8 @@
       } else if (isSO) {
         const valTag = item.val3 === '+' ? '+' : '-';
         subEl.textContent = `Row 3 (${valTag}): ${item.row3}${item.h10y ? ` · 10y: ${item.h10y}` : ''}`;
+      } else if (isFP2) {
+        subEl.textContent = `Goal: ${item.goal}${item.test ? ` · Small test: ${item.test}` : ''}`;
       } else {
         subEl.textContent = `Ground truth: ${item.fact}${item.test ? ` · Test: ${item.test}` : ''}`;
       }
@@ -3203,7 +4039,7 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'saved-copy-btn';
-      copyBtn.textContent = 'Copy';
+      copyBtn.textContent = isFP2 ? 'Copy Page' : 'Copy';
       copyBtn.setAttribute('aria-label', `Copy saved item: ${item.move}`);
       copyBtn.addEventListener('click', () => {
         const summary = isSys
@@ -3228,6 +4064,21 @@
             ]
               .filter(Boolean)
               .join(' | ')
+          : isFP2
+          ? [
+              `ONE-PAGE BREAKDOWN (${item.date || ''})`,
+              `Problem: ${item.problem}`,
+              `Goal (no solution): ${item.goal}`,
+              `Beliefs: ${(item.beliefs || []).map((b) => `[${b.tag}] ${b.text}`).join(' ; ')}`,
+              item.stdCost || item.minCost ? `Cost gap: Standard (${item.stdCost || '—'}) vs. Smallest (${item.minCost || '—'})` : '',
+              `Chosen route: ${item.move}`,
+              item.stdRight ? `What standard gets right: ${item.stdRight}` : '',
+              `Small test: ${item.test}`,
+              item.goIf ? `Go ahead if: ${item.goIf}` : '',
+              item.dropIf ? `Drop route if: ${item.dropIf}` : ''
+            ]
+              .filter(Boolean)
+              .join('\n')
           : [
               item.problem ? `Problem: ${item.problem}` : '',
               `Plain fact: ${item.fact}`,
@@ -3240,7 +4091,7 @@
           sfx.lock();
           copyBtn.textContent = 'Copied';
           window.setTimeout(() => {
-            copyBtn.textContent = 'Copy';
+            copyBtn.textContent = isFP2 ? 'Copy Page' : 'Copy';
           }, 1800);
         });
       });
@@ -3256,6 +4107,8 @@
           state.savedSystems = state.savedSystems.filter((s) => s.id !== item.id);
         } else if (isSO) {
           state.savedChains = state.savedChains.filter((c) => c.id !== item.id);
+        } else if (isFP2) {
+          state.savedBreakdowns = state.savedBreakdowns.filter((b) => b.id !== item.id);
         } else {
           state.savedPeels = state.savedPeels.filter((p) => p.id !== item.id);
         }
@@ -3278,36 +4131,52 @@
 
   const GUIDE_STAGE_BY_CAT = {
     spot: '1',
+    check: '1',
     traps: '1',
     see: '1',
     dig: '2',
+    strip: '2',
     time: '2',
     loops: '2',
     rebuild: '3',
+    test: '3',
     cases: '3',
     leverage: '3'
   };
 
   function getActiveGuideBundle() {
+    const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
     const isSys = state.activeTopic === 'systems-thinking';
     return {
-      topic: state.activeTopic,
-      topicLabel: isSys ? 'Systems Thinking' : isSO ? 'Second-Order' : 'First Principles',
+      topic: isFP2 ? 'first-principles-part-2' : state.activeTopic,
+      topicLabel: isSys
+        ? 'Systems Thinking'
+        : isSO
+        ? 'Second-Order'
+        : isFP2
+        ? 'First Principles · Part 2'
+        : 'First Principles',
       artSrc: isSys
         ? './assets/sunlit-systems-hero.jpg'
         : isSO
         ? './assets/sunlit-second-order-hero.jpg'
+        : isFP2
+        ? './assets/sunlit-fp2-hero.jpg'
         : './assets/sunlit-hero.jpg',
       filters: isSys
         ? SYS_FIELD_GUIDE_FILTERS
         : isSO
         ? SO_FIELD_GUIDE_FILTERS
+        : isFP2
+        ? FP2_FIELD_GUIDE_FILTERS
         : FP_FIELD_GUIDE_FILTERS,
       rules: isSys
         ? SYS_FIELD_GUIDE_RULES
         : isSO
         ? SO_FIELD_GUIDE_RULES
+        : isFP2
+        ? FP2_FIELD_GUIDE_RULES
         : FP_FIELD_GUIDE_RULES
     };
   }
@@ -3962,6 +4831,7 @@
   function findSessionById(sessionId) {
     return (
       FP_SESSIONS.find((s) => s.id === sessionId) ||
+      FP2_SESSIONS.find((s) => s.id === sessionId) ||
       SO_SESSIONS.find((s) => s.id === sessionId) ||
       SYS_SESSIONS.find((s) => s.id === sessionId) ||
       getActiveSessions()[0]
@@ -4001,16 +4871,28 @@
     els.sessionCloseBtn.focus();
   }
 
-  // First Principles optional mini-tools state (Stone 1 Five Whys / Stone 5 3-Gate Check)
+  // First Principles optional mini-tools state (Part 1 & Part 2 micro-toys)
   let fpWhyStep = 1;
+  let fpThereforeActive = false;
   let fpCheckedGates = new Set();
+  let fp2SolvedClaims = new Set();
+  let fp2SeenRungs = new Set();
+  let fp2ActiveRung = -1;
+  let fp2SeenBranches = new Set();
+  let fp2ActiveBranch = -1;
 
   function initFirstPrinciplesStage(session) {
     remainingBlocks = session.blocks.map((b) => ({ ...b }));
     keptFacts = [];
     peelAnimating = false;
     fpWhyStep = 1;
+    fpThereforeActive = false;
     fpCheckedGates = new Set();
+    fp2SolvedClaims = new Set();
+    fp2SeenRungs = new Set();
+    fp2ActiveRung = -1;
+    fp2SeenBranches = new Set();
+    fp2ActiveBranch = -1;
 
     els.stageContextChip.textContent = `${session.domain} · ${session.scenario}`;
     els.stageContextChip.classList.toggle('is-personal', session.domain === 'Personal');
@@ -4023,45 +4905,221 @@
 
     els.fpWhysBox.hidden = session.tool !== 'whys';
     els.fpGateBox.hidden = session.tool !== 'gates';
+    els.fp2FrhgBox.hidden = session.tool !== 'frhg';
+    els.fp2GoalBox.hidden = session.tool !== 'goal';
+    els.fp2LimitBox.hidden = session.tool !== 'limit';
+    els.fp2ChainBox.hidden = session.tool !== 'chain';
 
     if (session.tool === 'whys' && session.whys) {
+      if (els.fpWhysTraps) els.fpWhysTraps.hidden = !session.showTraps;
       renderFpWhys(session.whys);
     }
     if (session.tool === 'gates' && session.gates) {
       renderFpSessionGates(session.gates);
+    }
+    if (session.tool === 'frhg' && session.frhgClaims) {
+      renderFp2FrhgToy(session.frhgClaims);
+    }
+    if (session.tool === 'goal' && session.goalRungs) {
+      renderFp2GoalStaircase(session.goalRungs);
+    }
+    if (session.tool === 'limit' && session.limitBranches) {
+      renderFp2LimitTree(session.limitBranches);
+    }
+    if (session.tool === 'chain') {
+      if (els.fp2ChainSlider) els.fp2ChainSlider.value = '10';
+      updateFp2ChainSlider(10);
     }
 
     renderClayStack();
     renderBedrockTray();
   }
 
+  function renderFp2FrhgToy(claims) {
+    els.fp2FrhgList.innerHTML = '';
+    claims.forEach((c) => {
+      const solved = fp2SolvedClaims.has(c.id);
+      const li = document.createElement('li');
+      li.className = `frhg-item${solved ? ' is-solved' : ''}`;
+
+      const text = document.createElement('span');
+      text.className = 'frhg-claim';
+      text.textContent = c.text;
+
+      const group = document.createElement('div');
+      group.className = 'frhg-toggle';
+
+      ['F', 'R', 'H', 'G'].forEach((tag) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `frhg-pill${solved && c.answer === tag ? ' is-right' : ''}`;
+        btn.dataset.tag = tag;
+        btn.textContent = tag;
+        btn.disabled = solved;
+        btn.addEventListener('click', () => {
+          if (tag === c.answer) {
+            fp2SolvedClaims.add(c.id);
+            sfx.lock();
+            els.fp2FrhgNote.textContent = c.note;
+            renderFp2FrhgToy(claims);
+          } else {
+            sfx.wobble();
+            btn.classList.add('is-wrong');
+            els.fp2FrhgNote.textContent =
+              tag === 'F'
+                ? 'Be strict with F! Only mark F if you verified the source or nature fixes it.'
+                : `Not quite ${tag}—check whether the person verified the source, read the actual rule, or just heard it.`;
+            window.setTimeout(() => btn.classList.remove('is-wrong'), 500);
+          }
+        });
+        group.appendChild(btn);
+      });
+
+      li.append(text, group);
+      els.fp2FrhgList.appendChild(li);
+    });
+
+    const allDone = fp2SolvedClaims.size >= claims.length;
+    els.fp2FrhgCount.textContent = allDone ? '4 / 4 tagged ✓' : `${fp2SolvedClaims.size} / ${claims.length} tagged`;
+    els.fp2FrhgCount.classList.toggle('is-explored', allDone);
+  }
+
+  function renderFp2GoalStaircase(rungs) {
+    els.fp2GoalStairs.innerHTML = '';
+    rungs.forEach((r, idx) => {
+      const seen = fp2SeenRungs.has(r.id);
+      const active = fp2ActiveRung === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `goal-rung${r.sweetSpot ? ' is-sweet-spot' : ''}${seen ? ' is-seen' : ''}${active ? ' is-active' : ''}`;
+      btn.dataset.rung = String(idx);
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(active));
+
+      const tag = document.createElement('span');
+      tag.className = 'goal-rung-tag';
+      tag.textContent = seen ? r.tag : `Round ${idx + 1}`;
+
+      const txt = document.createElement('span');
+      txt.className = 'goal-rung-text';
+      txt.textContent = r.text;
+
+      btn.append(tag, txt);
+      btn.addEventListener('click', () => {
+        fp2SeenRungs.add(r.id);
+        fp2ActiveRung = idx;
+        if (r.sweetSpot) sfx.lock();
+        else sfx.click();
+        els.fp2GoalNote.textContent = r.note;
+        renderFp2GoalStaircase(rungs);
+      });
+      els.fp2GoalStairs.appendChild(btn);
+    });
+
+    const allSeen = fp2SeenRungs.size >= rungs.length;
+    els.fp2GoalCount.textContent = allSeen ? 'Real goal spotted ✓' : `${fp2SeenRungs.size} / ${rungs.length} explored`;
+    els.fp2GoalCount.classList.toggle('is-explored', allSeen);
+  }
+
+  function renderFp2LimitTree(branches) {
+    els.fp2LimitTree.innerHTML = '';
+    branches.forEach((b, idx) => {
+      const active = fp2ActiveBranch === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `limit-branch${active ? ' is-active' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+
+      const cond = document.createElement('span');
+      cond.className = 'limit-branch-cond';
+      cond.textContent = b.cond;
+
+      const act = document.createElement('span');
+      act.className = 'limit-branch-act';
+      act.textContent = b.action;
+
+      btn.append(cond, act);
+      btn.addEventListener('click', () => {
+        fp2SeenBranches.add(b.id);
+        fp2ActiveBranch = idx;
+        sfx.lock();
+        els.fp2LimitNote.textContent = b.note;
+        renderFp2LimitTree(branches);
+      });
+      els.fp2LimitTree.appendChild(btn);
+    });
+
+    const allSeen = fp2SeenBranches.size >= branches.length;
+    els.fp2LimitCount.textContent = allSeen ? '3 / 3 explored ✓' : `${fp2SeenBranches.size} / ${branches.length} explored`;
+    els.fp2LimitCount.classList.toggle('is-explored', allSeen);
+  }
+
+  function updateFp2ChainSlider(steps) {
+    const n = Math.max(1, Math.min(10, Number(steps) || 10));
+    const pct = Math.round(Math.pow(0.9, n) * 100);
+    const isSafe = n <= 3;
+    els.fp2ChainStepsPill.textContent = `${n} ${n === 1 ? 'step' : 'steps'}`;
+    els.fp2ChainStepsPill.classList.toggle('is-explored', isSafe);
+    els.fp2ChainPct.textContent = `${pct}%`;
+    els.fp2ChainPct.classList.toggle('is-safe', isSafe);
+    els.fp2ChainFill.style.width = `${pct}%`;
+    els.fp2ChainFill.classList.toggle('is-safe', isSafe);
+    els.fp2ChainSub.textContent = `chance the whole ${n}-step plan works (0.9^${n})`;
+    els.fp2ChainNote.textContent = isSafe
+      ? `Short chain (${pct}% odds)! Fewer steps protect you far better than worrying harder about ten.`
+      : `At ${n} steps, even 90% confidence per step drops total odds to ${pct}%. Slide left to see the power of cutting steps.`;
+  }
+
   function renderFpWhys(whys) {
     els.fpWhysTrail.innerHTML = '';
     const visible = whys.slice(0, fpWhyStep);
     const done = fpWhyStep >= whys.length;
+    const hasTherefore = Boolean(activeSession && activeSession.thereforeChain);
 
-    visible.forEach((step, idx) => {
-      const li = document.createElement('li');
-      const isRoot = done && idx === whys.length - 1;
-      li.className = `why-step ${isRoot ? 'is-root' : ''}`;
+    if (fpThereforeActive && hasTherefore) {
+      activeSession.thereforeChain.forEach((line, idx) => {
+        const li = document.createElement('li');
+        li.className = `why-step ${idx === activeSession.thereforeChain.length - 1 ? 'is-root' : ''}`;
+        const badge = document.createElement('span');
+        badge.className = 'why-badge';
+        badge.textContent = idx === 0 ? 'Root' : 'Therefore';
+        const text = document.createElement('span');
+        text.textContent = line;
+        li.append(badge, text);
+        els.fpWhysTrail.appendChild(li);
+      });
+    } else {
+      visible.forEach((step, idx) => {
+        const li = document.createElement('li');
+        const isRoot = done && idx === whys.length - 1;
+        li.className = `why-step ${isRoot ? 'is-root' : ''}`;
 
-      const badge = document.createElement('span');
-      badge.className = 'why-badge';
-      badge.textContent = step.tag;
+        const badge = document.createElement('span');
+        badge.className = 'why-badge';
+        badge.textContent = step.tag;
 
-      const text = document.createElement('span');
-      text.textContent = step.text;
+        const text = document.createElement('span');
+        text.textContent = step.text;
 
-      li.append(badge, text);
-      els.fpWhysTrail.appendChild(li);
-    });
+        li.append(badge, text);
+        els.fpWhysTrail.appendChild(li);
+      });
+    }
 
-    els.fpWhysCount.textContent = done
+    els.fpWhysCount.textContent = fpThereforeActive
+      ? 'Chain verified backwards ✓'
+      : done
       ? 'Root cause found ✓'
       : `Step ${fpWhyStep} of ${whys.length}`;
-    els.fpWhysCount.classList.toggle('is-explored', done);
+    els.fpWhysCount.classList.toggle('is-explored', done || fpThereforeActive);
     els.btnFpAskWhy.hidden = done;
     els.btnFpAskWhyLabel.textContent = fpWhyStep === whys.length - 1 ? 'Ask why one more time' : 'Ask why?';
+    if (els.btnFpTherefore) {
+      els.btnFpTherefore.hidden = !(done && hasTherefore);
+      els.btnFpThereforeLabel.textContent = fpThereforeActive
+        ? 'Show forward "Why?" chain'
+        : 'Check backwards ("Therefore")';
+    }
   }
 
   function renderFpSessionGates(gates) {
@@ -4821,6 +5879,12 @@
         saveState();
         renderAll();
       }
+    } else if (activeSession.module === 'first-principles-part-2') {
+      if (!state.completedFp2Ids.includes(activeSession.id)) {
+        state.completedFp2Ids.push(activeSession.id);
+        saveState();
+        renderAll();
+      }
     } else if (!state.completedIds.includes(activeSession.id)) {
       state.completedIds.push(activeSession.id);
       saveState();
@@ -4843,11 +5907,14 @@
 
     const isSys = activeSession.module === 'systems-thinking';
     const isSO = activeSession.module === 'second-order';
-    const list = isSys ? SYS_SESSIONS : isSO ? SO_SESSIONS : FP_SESSIONS;
+    const isFP2 = activeSession.module === 'first-principles-part-2';
+    const list = isSys ? SYS_SESSIONS : isSO ? SO_SESSIONS : isFP2 ? FP2_SESSIONS : FP_SESSIONS;
     const done = isSys
       ? state.completedSystemsIds
       : isSO
       ? state.completedSecondOrderIds
+      : isFP2
+      ? state.completedFp2Ids
       : state.completedIds;
     const allDone = done.length >= list.length;
 
@@ -4877,12 +5944,25 @@
       els.shareCardImg.src = './assets/sunlit-second-order-hero.jpg';
       els.shareCardImg.alt =
         'Floating warm coral, butter-gold, and emerald matte clay dominoes rippling above concentric emerald clay rings';
+    } else if (isFP2) {
+      els.celebrateTitle.textContent = allDone
+        ? 'All 5 Part 2 Mastery stones complete'
+        : `Mastery stone ${activeSession.step} locked in`;
+      els.celebrateSub.textContent = allDone
+        ? 'You completed First Principles Part 2! Try the One-Page Breakdown or jump to Second-Order Thinking.'
+        : 'Your Daily Habit Ring moved forward. Keep or share this takeaway.';
+      els.shareCardPill.textContent = `First Principles II · ${activeSession.step} of ${list.length}`;
+      els.shareCardCanvasArt.hidden = true;
+      els.shareCardImg.hidden = false;
+      els.shareCardImg.src = './assets/sunlit-fp2-hero.jpg';
+      els.shareCardImg.alt =
+        'A floating coral matte-clay glider soaring above three stacked emerald, sage, and butter-gold foundational clay layers';
     } else {
       els.celebrateTitle.textContent = allDone
-        ? 'All 5 First Principles stones complete'
+        ? 'All 5 Part 1 stones complete'
         : `Stone ${activeSession.step} locked in`;
       els.celebrateSub.textContent = allDone
-        ? 'You unlocked Second-Order Thinking at the bottom of your path!'
+        ? 'You unlocked First Principles Part 2 & Second-Order Thinking!'
         : 'Your Daily Habit Ring moved forward. Keep or share this takeaway.';
       els.shareCardPill.textContent = `First Principles · ${activeSession.step} of ${list.length}`;
 
@@ -4943,8 +6023,9 @@
     if (!activeSession) return;
     const isSys = activeSession.module === 'systems-thinking';
     const isSO = activeSession.module === 'second-order';
-    const total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : FP_SESSIONS.length;
-    const tag = isSys ? 'Systems Thinking' : isSO ? 'Second-Order Thinking' : 'First Principles';
+    const isFP2 = activeSession.module === 'first-principles-part-2';
+    const total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : isFP2 ? FP2_SESSIONS.length : FP_SESSIONS.length;
+    const tag = isSys ? 'Systems Thinking' : isSO ? 'Second-Order Thinking' : isFP2 ? 'First Principles Part 2' : 'First Principles';
     const text = `Ground Truth (${activeSession.scenario}): "${activeSession.takeaway}" — ${tag} ${activeSession.step}/${total}`;
 
     copyPlainText(text, () => {
@@ -5149,7 +6230,8 @@
 
     const isSys = activeSession.module === 'systems-thinking';
     const isSO = activeSession.module === 'second-order';
-    const total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : FP_SESSIONS.length;
+    const isFP2 = activeSession.module === 'first-principles-part-2';
+    const total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : isFP2 ? FP2_SESSIONS.length : FP_SESSIONS.length;
 
     ctx.fillStyle = '#FFF8F0';
     ctx.fillRect(0, 0, W, H);
@@ -5197,7 +6279,7 @@
       drawFallbackClayArt(ctx, pad, pad, cardW, artH);
     }
 
-    const pillText = `${isSys ? 'Systems Thinking' : isSO ? 'Second-Order' : 'First Principles'} · ${activeSession.step} of ${total}`;
+    const pillText = `${isSys ? 'Systems Thinking' : isSO ? 'Second-Order' : isFP2 ? 'First Principles II' : 'First Principles'} · ${activeSession.step} of ${total}`;
     ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
     const pillW = ctx.measureText(pillText).width + 44;
     ctx.fillStyle = 'rgba(255, 248, 240, 0.94)';
@@ -5331,6 +6413,10 @@
     }
     if (state.activeTopic === 'second-order') {
       openApplySoModal(mode, triggerEl, prefillRule);
+      return;
+    }
+    if (isFpPart2Active()) {
+      openApplyFp2Modal(mode, triggerEl, prefillRule);
       return;
     }
 
@@ -5758,6 +6844,177 @@
     }
   }
 
+  // =========================================================================
+  // First Principles Part 2: One-Page Breakdown Workbench Modal
+  // =========================================================================
+
+  let applyFp2Mode = 'work';
+  let applyFp2Step = 1;
+  let applyFp2Tags = { 1: 'F', 2: 'H', 3: 'G' };
+
+  function syncFp2BeliefTags() {
+    if (!els.applyFp2BeliefRows) return;
+    els.applyFp2BeliefRows.querySelectorAll('.fp2-belief-row').forEach((row) => {
+      const r = Number(row.dataset.row);
+      const selected = applyFp2Tags[r] || 'G';
+      row.querySelectorAll('.frhg-pill').forEach((pill) => {
+        const active = pill.dataset.tag === selected;
+        pill.classList.toggle('is-selected', active);
+        pill.setAttribute('aria-pressed', String(active));
+      });
+    });
+  }
+
+  function openApplyFp2Modal(mode, triggerEl, prefillRule = null) {
+    applyFp2Mode = mode === 'personal' ? 'personal' : 'work';
+    applyFp2Step = 1;
+    applyFp2Tags = { 1: 'F', 2: 'H', 3: 'G' };
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+
+    syncApplyRuleBanner(els.applyFp2RuleBanner, els.applyFp2RuleEyebrow, els.applyFp2RuleQuote, prefillRule);
+
+    els.applyFp2ModeChip.textContent = applyFp2Mode === 'personal' ? 'Personal' : 'Work';
+    els.applyFp2ModeChip.classList.toggle('is-personal', applyFp2Mode === 'personal');
+
+    els.applyFp2Problem.value = '';
+    els.applyFp2Goal.value = '';
+    els.applyFp2B1.value = '';
+    els.applyFp2B2.value = '';
+    els.applyFp2B3.value = '';
+    els.applyFp2StdCost.value = '';
+    els.applyFp2MinCost.value = '';
+    els.applyFp2Route.value = '';
+    els.applyFp2StdRight.value = '';
+    els.applyFp2Test.value = '';
+    els.applyFp2Go.value = '';
+    els.applyFp2Drop.value = '';
+
+    els.applyFp2Error1.hidden = true;
+    els.applyFp2Error2.hidden = true;
+    els.applyFp2Error3.hidden = true;
+    syncFp2BeliefTags();
+
+    els.applyFp2Starters.innerHTML = '';
+    APPLY_FP2_STARTERS[applyFp2Mode].forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'starter-chip';
+      btn.textContent = s.label;
+      btn.addEventListener('click', () => {
+        sfx.click();
+        els.applyFp2Problem.value = s.problem;
+        els.applyFp2Goal.value = s.goal;
+        els.applyFp2B1.value = s.b1;
+        els.applyFp2B2.value = s.b2;
+        els.applyFp2B3.value = s.b3;
+        applyFp2Tags = { 1: s.t1, 2: s.t2, 3: s.t3 };
+        syncFp2BeliefTags();
+        els.applyFp2StdCost.value = s.stdCost;
+        els.applyFp2MinCost.value = s.minCost;
+        els.applyFp2Route.value = s.route;
+        els.applyFp2StdRight.value = s.stdRight;
+        els.applyFp2Test.value = s.test;
+        els.applyFp2Go.value = s.goIf;
+        els.applyFp2Drop.value = s.dropIf;
+        els.applyFp2Error1.hidden = true;
+        els.applyFp2Starters.querySelectorAll('.starter-chip').forEach((c) => c.classList.remove('is-picked'));
+        btn.classList.add('is-picked');
+      });
+      els.applyFp2Starters.appendChild(btn);
+    });
+
+    renderApplyFp2Step();
+    els.applyFp2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.applyFp2Problem.focus();
+  }
+
+  function closeApplyFp2Modal() {
+    els.applyFp2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function renderApplyFp2Step() {
+    els.applyFp2Step1.hidden = applyFp2Step !== 1;
+    els.applyFp2Step2.hidden = applyFp2Step !== 2;
+    els.applyFp2Step3.hidden = applyFp2Step !== 3;
+    const dots = Array.from(els.applyFp2StepDots.querySelectorAll('.step-dot'));
+    dots.forEach((dot, idx) => {
+      const n = idx + 1;
+      dot.classList.toggle('is-current', n === applyFp2Step);
+      dot.classList.toggle('is-done', n < applyFp2Step);
+    });
+  }
+
+  function saveUserBreakdown() {
+    const problem = els.applyFp2Problem.value.trim();
+    const goal = els.applyFp2Goal.value.trim();
+    const beliefs = [
+      { text: els.applyFp2B1.value.trim(), tag: applyFp2Tags[1] },
+      { text: els.applyFp2B2.value.trim(), tag: applyFp2Tags[2] },
+      { text: els.applyFp2B3.value.trim(), tag: applyFp2Tags[3] }
+    ].filter((b) => b.text);
+    const stdCost = els.applyFp2StdCost.value.trim();
+    const minCost = els.applyFp2MinCost.value.trim();
+    const move = els.applyFp2Route.value.trim();
+    const stdRight = els.applyFp2StdRight.value.trim();
+    const test = els.applyFp2Test.value.trim();
+    const goIf = els.applyFp2Go.value.trim();
+    const dropIf = els.applyFp2Drop.value.trim();
+
+    if (!move || !test) {
+      els.applyFp2Error3.hidden = false;
+      sfx.wobble();
+      return;
+    }
+
+    const entry = {
+      id: `bd-${Date.now()}`,
+      mode: applyFp2Mode,
+      date: new Date().toISOString().slice(0, 10),
+      problem,
+      goal,
+      beliefs,
+      stdCost,
+      minCost,
+      move,
+      stdRight,
+      test,
+      goIf,
+      dropIf
+    };
+
+    state.savedBreakdowns.unshift(entry);
+    if (state.savedBreakdowns.length > 8) state.savedBreakdowns = state.savedBreakdowns.slice(0, 8);
+    saveState();
+    renderSavedItems();
+
+    sfx.celebrate();
+    closeApplyFp2Modal();
+  }
+
+  function openFp2TeaserModal(triggerEl) {
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+    const fpDone = state.completedIds.length;
+    els.fp2ProgressNote.textContent = `${fpDone} / ${FP_SESSIONS.length} Part 1 stones done`;
+    els.fp2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.unlockFp2EarlyBtn.focus();
+  }
+
+  function closeFp2TeaserModal() {
+    els.fp2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
   function openSecondOrderTeaserModal(triggerEl) {
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
@@ -5876,9 +7133,52 @@
     openSession(target.dataset.sessionId, target);
   });
 
+  // First Principles Part 1 / Part 2 segmented toggle
+  if (els.fpPart1Tab) {
+    els.fpPart1Tab.addEventListener('click', () => switchFpPart(1));
+  }
+  if (els.fpPart2Tab) {
+    els.fpPart2Tab.addEventListener('click', () => switchFpPart(2));
+  }
+
+  // First Principles Part 2 Teaser Modal buttons
+  if (els.fp2ModalCloseBtn) els.fp2ModalCloseBtn.addEventListener('click', closeFp2TeaserModal);
+  if (els.fp2BackP1Btn) els.fp2BackP1Btn.addEventListener('click', closeFp2TeaserModal);
+  if (els.fp2Modal) {
+    els.fp2Modal.addEventListener('click', (e) => {
+      if (e.target === els.fp2Modal) closeFp2TeaserModal();
+    });
+  }
+  if (els.unlockFp2EarlyBtn) {
+    els.unlockFp2EarlyBtn.addEventListener('click', () => {
+      state.fp2UnlockedEarly = true;
+      state.activeTopic = 'first-principles';
+      state.activeFpPart = 2;
+      activeGuideFilter = 'all';
+      guideSearchQuery = '';
+      guideExpanded = false;
+      guideSpotlightRevealed = false;
+      saveState();
+      closeFp2TeaserModal();
+      if (els.heroArtFrame) {
+        els.heroArtFrame.setAttribute('data-scene-mode', 'first-principles-part-2');
+      }
+      sfx.celebrate();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
+
   // Bottom Portal Stone click
   els.portalBtn.addEventListener('click', () => {
-    if (state.activeTopic === 'first-principles') {
+    if (state.activeTopic === 'first-principles' && !isFpPart2Active()) {
+      if (isFp2Unlocked()) {
+        switchFpPart(2, { playChime: true });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      } else {
+        openFp2TeaserModal(els.portalBtn);
+      }
+    } else if (state.activeTopic === 'first-principles' && isFpPart2Active()) {
       if (isSecondOrderUnlocked()) {
         switchTopic('second-order', { playChime: true });
         window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -5964,6 +7264,84 @@
       renderFpWhys(activeSession.whys);
     }
   });
+  if (els.btnFpTherefore) {
+    els.btnFpTherefore.addEventListener('click', () => {
+      if (!activeSession || !activeSession.whys) return;
+      fpThereforeActive = !fpThereforeActive;
+      sfx.lock();
+      renderFpWhys(activeSession.whys);
+    });
+  }
+  if (els.fp2ChainSlider) {
+    els.fp2ChainSlider.addEventListener('input', () => {
+      updateFp2ChainSlider(els.fp2ChainSlider.value);
+    });
+  }
+
+  // First Principles Part 2 One-Page Breakdown Modal controls
+  if (els.applyFp2CloseBtn) els.applyFp2CloseBtn.addEventListener('click', closeApplyFp2Modal);
+  if (els.applyFp2Modal) {
+    els.applyFp2Modal.addEventListener('click', (e) => {
+      if (e.target === els.applyFp2Modal) closeApplyFp2Modal();
+    });
+  }
+  if (els.applyFp2Next1) {
+    els.applyFp2Next1.addEventListener('click', () => {
+      if (!els.applyFp2Problem.value.trim() || !els.applyFp2Goal.value.trim()) {
+        els.applyFp2Error1.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applyFp2Error1.hidden = true;
+      sfx.click();
+      applyFp2Step = 2;
+      renderApplyFp2Step();
+      els.applyFp2B1.focus();
+    });
+  }
+  if (els.applyFp2Back2) {
+    els.applyFp2Back2.addEventListener('click', () => {
+      sfx.click();
+      applyFp2Step = 1;
+      renderApplyFp2Step();
+    });
+  }
+  if (els.applyFp2Next2) {
+    els.applyFp2Next2.addEventListener('click', () => {
+      const filled = [els.applyFp2B1.value.trim(), els.applyFp2B2.value.trim(), els.applyFp2B3.value.trim()].filter(Boolean).length;
+      if (filled < 2) {
+        els.applyFp2Error2.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applyFp2Error2.hidden = true;
+      sfx.click();
+      applyFp2Step = 3;
+      renderApplyFp2Step();
+      els.applyFp2Route.focus();
+    });
+  }
+  if (els.applyFp2Back3) {
+    els.applyFp2Back3.addEventListener('click', () => {
+      sfx.click();
+      applyFp2Step = 2;
+      renderApplyFp2Step();
+    });
+  }
+  if (els.applyFp2BeliefRows) {
+    els.applyFp2BeliefRows.addEventListener('click', (e) => {
+      const pill = e.target.closest('.frhg-pill');
+      if (!pill) return;
+      const row = pill.closest('.fp2-belief-row');
+      if (!row) return;
+      applyFp2Tags[Number(row.dataset.row)] = pill.dataset.tag;
+      sfx.click();
+      syncFp2BeliefTags();
+    });
+  }
+  if (els.applyFp2SaveBtn) {
+    els.applyFp2SaveBtn.addEventListener('click', saveUserBreakdown);
+  }
   els.btnReadBottomRow.addEventListener('click', handleBottomRowLensClick);
   els.btnZoomLeverage.addEventListener('click', handleZoomLeverageClick);
   els.copyShareBtn.addEventListener('click', copyShareTakeaway);
@@ -6292,6 +7670,10 @@
         closeSessionModal();
       } else if (!els.applyModal.hidden) {
         closeApplyModal();
+      } else if (els.applyFp2Modal && !els.applyFp2Modal.hidden) {
+        closeApplyFp2Modal();
+      } else if (els.fp2Modal && !els.fp2Modal.hidden) {
+        closeFp2TeaserModal();
       } else if (!els.applySoModal.hidden) {
         closeApplySoModal();
       } else if (!els.applySysModal.hidden) {
