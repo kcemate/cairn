@@ -1457,6 +1457,681 @@
   ];
 
   // =========================================================================
+  // Module 2B Curriculum — Second-Order Part 2: Mastery (5 Iconic Stones)
+  // =========================================================================
+
+  const SO2_SESSIONS = [
+    {
+      id: 'so2-haifa-daycare',
+      module: 'second-order-part-2',
+      step: 1,
+      title: 'Price Signals Crowd Out Goodwill',
+      scenario: 'The Haifa Daycare Late-Pickup Fine',
+      domain: 'Work',
+      hook: 'Charging a small fine for late parents doubled lateness—and removing it never brought goodwill back.',
+      icon: 'target',
+      story:
+        'In a famous study of ten daycares in Haifa, teachers stayed late waiting for tardy parents. Six centers added a small 10-shekel fine for being more than ten minutes late—expecting lateness to vanish.',
+      decision: 'Add a small 10-shekel fine whenever parents arrive late for pickup',
+      tool: 'incentive',
+      incentiveLenses: [
+        {
+          id: 'norm',
+          tag: 'Lens 1 · Norm Shift',
+          title: 'Moral duty → Price tag',
+          note: 'Before the fine, parents felt guilty keeping teachers late. The 10-shekel fee turned guilt into a cheap babysitting service.'
+        },
+        {
+          id: 'loophole',
+          tag: 'Lens 2 · Cheapest Shortcut',
+          title: 'Buy guilt-free overtime',
+          note: 'Busy parents happily paid 10 shekels to stay at work twenty extra minutes without apologizing.'
+        },
+        {
+          id: 'crowdout',
+          tag: 'Lens 3 · Asymmetric Undo',
+          title: 'Can you put the genie back?',
+          note: 'When the daycares removed the fine twelve weeks later, lateness stayed almost double—once a social norm breaks, it rarely snaps back.'
+        },
+        {
+          id: 'design',
+          tag: 'Lens 4 · Better Lever',
+          title: 'Protect the social contract',
+          note: 'Clear pickup handoff conversations, backup contacts, or a serious membership boundary keep goodwill intact without pricing it.'
+        }
+      ],
+      rows: [
+        {
+          label: 'Row 1 · 1st Order (Week 1)',
+          prompt: 'What looks appealing when the daycare first announces the small fine?',
+          choices: [
+            {
+              text: 'A clear written fee looks fair, businesslike, and easy to enforce at the front desk',
+              valence: '+',
+              correct: true,
+              aha: 'First-order economics assumes adding a price always lowers demand—ignoring what social norm it replaces.'
+            },
+            {
+              text: 'Every parent starts arriving fifteen minutes early the very next afternoon',
+              valence: '+',
+              correct: false,
+              nudge: 'A small fee actually removed the guilt that kept most parents rushing to arrive on time.'
+            },
+            {
+              text: 'Parents immediately pull their children out of the daycare in protest',
+              valence: '-',
+              correct: false,
+              nudge: 'The fine was small—parents did not leave; they quietly recalculated that paying for overtime was a bargain.'
+            }
+          ]
+        },
+        {
+          label: 'Row 2 · 2nd Order (Month 1)',
+          prompt: 'And then what? How do parents reframe lateness once it has a small price?',
+          choices: [
+            {
+              text: 'Lateness drops to zero because nobody likes paying extra fees',
+              valence: '+',
+              correct: false,
+              nudge: 'In the actual Haifa study (Gneezy & Rustichini, 2000), late pickups did the exact opposite—they nearly doubled!'
+            },
+            {
+              text: 'Parents treat the fine as cheap overtime babysitting—late pickups nearly double',
+              valence: '-',
+              correct: true,
+              aha: 'A small fine crowded out an internal moral duty ("do not burden teachers") and replaced it with a market transaction.'
+            },
+            {
+              text: 'Only the parents who were already punctual change their schedule',
+              valence: '-',
+              correct: false,
+              nudge: 'Previously punctual parents were the exact ones who felt freed from guilt once lateness had a modest price.'
+            }
+          ]
+        },
+        {
+          label: 'Row 3 · 3rd Order (After removing the fine)',
+          prompt: 'And then what? Twelve weeks later, the daycare cancels the fine. What happens?',
+          choices: [
+            {
+              text: 'The old guilt instantly returns and lateness drops straight back to baseline',
+              valence: '+',
+              correct: false,
+              nudge: 'Some second-order shifts are irreversible—once people learn a norm is just a price, removing the price does not restore the norm.'
+            },
+            {
+              text: 'Teachers receive higher salaries funded by the extra fees',
+              valence: '+',
+              correct: false,
+              nudge: 'The fine was canceled because lateness got worse, leaving teachers exhausted and frustrated.'
+            },
+            {
+              text: 'Lateness stays permanently higher—the goodwill norm never comes back',
+              valence: '-',
+              correct: true,
+              aha: 'The deepest second-order lesson: you can break a social norm in a week and fail to rebuild it in a year.'
+            }
+          ]
+        }
+      ],
+      bottomInsight:
+        'Row 1 looked like a neat deterrent (+). Row 3 reveals a broken moral norm that stayed broken even after canceling the fine (-).',
+      moves: [
+        {
+          id: 'a',
+          title: 'Keep the fine and quietly nudge it from 10 shekels to 15 shekels next month',
+          sub: 'Stay inside the transactional frame.',
+          correct: false,
+          feedback: 'A slightly higher small fee still frames teachers’ time as cheap on-demand overtime.'
+        },
+        {
+          id: 'b',
+          title: 'Never price a moral norm lightly—hold direct pickup conversations, require a backup contact, and set a clear membership rule for repeat breaches',
+          sub: 'Preserves goodwill while addressing genuine repeat lateness directly.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Remove the fine and send an angry mass email reminding parents to feel guilty again',
+          sub: 'Try to lecture back a broken norm.',
+          correct: false,
+          feedback: 'Guilt cannot be switched back on by memo once a price tag replaced it.'
+        }
+      ],
+      takeaway:
+        'Never put a small price tag on goodwill—price signals crowd out social norms, and once broken, goodwill rarely snaps back.'
+    },
+    {
+      id: 'so2-goodhart-wells',
+      module: 'second-order-part-2',
+      step: 2,
+      title: 'When a Measure Becomes a Target',
+      scenario: "Goodhart's Law & The 8-Account Quota",
+      domain: 'Work',
+      hook: 'Tying pay to "eight products per household" turned a helpful benchmark into millions of fake accounts.',
+      icon: 'scale',
+      story:
+        'Leadership notices that loyal banking customers happen to hold around eight accounts. So they roll out a daily quota rewarding branch staff purely for opening eight products per customer.',
+      decision: 'Tie branch bonuses and job security strictly to hitting 8 accounts per customer',
+      tool: 'goodhart',
+      goodhartDesigns: [
+        {
+          id: 'raw',
+          cond: 'Unguarded Target',
+          action: 'Raw Accounts Opened',
+          note: 'Goodhart’s Law in full force: under intense daily quota pressure, staff split tiny balances or open unwanted accounts just to hit the number.'
+        },
+        {
+          id: 'paired',
+          cond: 'Counter-Metric Pair',
+          action: 'Active 90-Day Usage + Opt-In',
+          note: 'Strong! Pairing growth with verified 90-day active use and customer consent makes phantom accounts worthless to game.'
+        },
+        {
+          id: 'audit',
+          cond: 'Long-Term Guardrail',
+          action: 'Retention + Zero Complaint Floor',
+          note: 'Best defense: claw back bonuses on closed/unused accounts and track customer trust alongside revenue.'
+        }
+      ],
+      rows: [
+        {
+          label: 'Row 1 · 1st Order (Quarter 1)',
+          prompt: 'What appears on executive dashboards right after the 8-account quota launches?',
+          choices: [
+            {
+              text: 'Cross-sell numbers surge and leadership celebrates record accounts per household',
+              valence: '+',
+              correct: true,
+              aha: 'Charles Goodhart: "When a measure becomes a target, it ceases to be a good measure." Week-one charts always look glorious.'
+            },
+            {
+              text: 'Branches instantly refuse to report any account numbers',
+              valence: '-',
+              correct: false,
+              nudge: 'Teams almost always deliver the exact number leadership ties to bonuses and job security.'
+            },
+            {
+              text: 'Customer satisfaction mysteriously doubles in thirty days',
+              valence: '+',
+              correct: false,
+              nudge: 'Aggressive daily quotas rarely delight customers—even before the scandal breaks.'
+            }
+          ]
+        },
+        {
+          label: 'Row 2 · 2nd Order (Year 1)',
+          prompt: 'And then what? What happens inside branches when honest demand cannot fill daily quotas?',
+          choices: [
+            {
+              text: 'Honest veterans burn out or quit while desperate staff open unwanted accounts to survive',
+              valence: '-',
+              correct: true,
+              aha: 'Second-order selection effect: bad incentives do not just warp behavior—they drive away your most principled people.'
+            },
+            {
+              text: 'Customers gladly invent eight brand-new banking needs to help tellers hit goals',
+              valence: '+',
+              correct: false,
+              nudge: 'Real customer needs do not multiply overnight just because a corporate slogan rhymes.'
+            },
+            {
+              text: 'Managers quietly notice the issue and cancel quotas before any harm occurs',
+              valence: '+',
+              correct: false,
+              nudge: 'When managers are paid on the exact same dashboard, nobody wants to be the first to show red numbers.'
+            }
+          ]
+        },
+        {
+          label: 'Row 3 · 3rd Order (Year 3)',
+          prompt: 'And then what? Look at the third-order consequence once regulators and customers notice.',
+          choices: [
+            {
+              text: 'A minor PR apology clears the air within one news cycle',
+              valence: '+',
+              correct: false,
+              nudge: 'Millions of unauthorized accounts destroyed decades of customer trust.'
+            },
+            {
+              text: 'Billions in fines, regulatory growth caps, executive exits, and lasting brand collapse',
+              valence: '-',
+              correct: true,
+              aha: 'Confusing a correlation ("happy clients have 8 products") with a causal quota turned a healthy metric into a company-wide disaster.'
+            },
+            {
+              text: 'Rival banks copy the exact same quota because revenue looked higher in Year 1',
+              valence: '-',
+              correct: false,
+              nudge: 'The scandal became a textbook warning across every industry on why unguarded targets fail.'
+            }
+          ]
+        }
+      ],
+      bottomInsight:
+        'Row 1 showed surging cross-sell charts (+). Row 3 reveals billion-dollar fines and destroyed trust (-). Never reward a single number without a counter-metric.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Keep the 8-account quota, but add a 10-minute annual ethics video telling staff not to cheat',
+          sub: 'Pit a compliance video against daily paycheck pressure.',
+          correct: false,
+          feedback: 'When pay and firing depend on an unguarded quota, a reminder video never beats the incentive.'
+        },
+        {
+          id: 'b',
+          title: 'Replace raw account quotas with a paired counter-metric: verified customer opt-in plus active 90-day usage and retention',
+          sub: 'Makes gaming impossible because fake accounts earn zero reward.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Lower the quota from eight accounts to six accounts per household',
+          sub: 'Shrink the number while keeping the exact same unguarded structure.',
+          correct: false,
+          feedback: 'Any unguarded volume target still rewards pushing unneeded products when real demand slows.'
+        }
+      ],
+      takeaway:
+        'When a measure becomes a target, it breaks. Always pair every growth metric with a hard counter-metric that protects real quality.'
+    },
+    {
+      id: 'so2-two-way-door',
+      module: 'second-order-part-2',
+      step: 3,
+      title: 'Reversible vs. Irreversible Doors',
+      scenario: 'The Non-Refundable Lease vs. The 30-Day Trial',
+      domain: 'Personal',
+      hook: 'Convert a locked one-way door into a cheap two-way trial before signing away two years.',
+      icon: 'door',
+      story:
+        'After one sunny holiday weekend in a new coastal city, you find a gorgeous apartment offering a 10% discount if you sign a non-refundable 24-month lease before Monday.',
+      decision: 'Sign the non-refundable 24-month lease immediately to lock in the 10% discount',
+      tool: 'door',
+      doorItems: [
+        {
+          id: 'd1',
+          text: 'Signing a non-refundable 24-month lease in a city you visited once',
+          answer: 'T1',
+          note: 'Type 1 (One-Way Door)! High break penalty and relocation lock-in—slow down and map 3 rows.'
+        },
+        {
+          id: 'd2',
+          text: 'Booking a furnished 30-day sublet in that neighborhood to test real Tuesdays',
+          answer: 'T2',
+          note: 'Type 2 (Two-Way Door)! Reversible in 30 days—moves fast and buys real ground truth.'
+        },
+        {
+          id: 'd3',
+          text: 'Testing a new Friday newsletter format for three weeks with your readers',
+          answer: 'T2',
+          note: 'Type 2 (Two-Way Door)! Easy to reverse next month—never waste weeks debating a two-way door.'
+        },
+        {
+          id: 'd4',
+          text: 'Selling your only home to invest 100% into an illiquid private partnership',
+          answer: 'T1',
+          note: 'Type 1 (One-Way Door)! Nearly impossible to unwind—requires strict second-order and pre-mortem checks.'
+        }
+      ],
+      rows: [
+        {
+          label: 'Row 1 · 1st Order (Month 1)',
+          prompt: 'What feels great in week one if you grab the 24-month discount?',
+          choices: [
+            {
+              text: 'You feel decisive, save 10% on headline rent, and skip moving twice',
+              valence: '+',
+              correct: true,
+              aha: 'A small upfront discount creates false urgency—nudging you to sprint through a one-way door.'
+            },
+            {
+              text: 'You instantly know how lonely or lively the neighborhood feels in winter',
+              valence: '+',
+              correct: false,
+              nudge: 'One sunny tourist weekend tells you almost nothing about rainy Tuesday mornings.'
+            },
+            {
+              text: 'The landlord automatically offers to waive the break fee whenever you ask',
+              valence: '+',
+              correct: false,
+              nudge: 'Non-refundable contracts exist precisely to lock in that penalty.'
+            }
+          ]
+        },
+        {
+          label: 'Row 2 · 2nd Order (Month 5)',
+          prompt: 'And then what? Winter arrives and the neighborhood feels quiet and far from friends.',
+          choices: [
+            {
+              text: 'Breaking the lease costs four months of rent, turning the 10% discount into a heavy trap',
+              valence: '-',
+              correct: true,
+              aha: 'Option value has a real dollar price: giving up your exit door for a 10% discount is a terrible trade.'
+            },
+            {
+              text: 'Living there automatically creates a tight-knit community without effort',
+              valence: '+',
+              correct: false,
+              nudge: 'When commute friction and isolation hit, a locked lease amplifies stress instead of curing it.'
+            },
+            {
+              text: 'The 10% rent discount easily covers flying home every weekend',
+              valence: '+',
+              correct: false,
+              nudge: 'Frequent flights and extra commuting quickly dwarf a 10% monthly rent savings.'
+            }
+          ]
+        },
+        {
+          label: 'Row 3 · 3rd Order (Year 2)',
+          prompt: 'And then what? Look at how a locked Type 1 door narrows your future choices.',
+          choices: [
+            {
+              text: 'You gain maximum flexibility to jump on surprise career offers anywhere',
+              valence: '+',
+              correct: false,
+              nudge: 'Heavy fixed penalties quietly bias you toward saying no to better opportunities.'
+            },
+            {
+              text: 'Sunk-cost rent lock-in makes you pass on a stronger opportunity in another city',
+              valence: '-',
+              correct: true,
+              aha: 'Irreversible commitments quietly tax every future option you do not yet know will appear.'
+            },
+            {
+              text: 'After two years you forget the friction and never pay any opportunity cost',
+              valence: '+',
+              correct: false,
+              nudge: 'Two years of misplaced energy and skipped opportunities compound just like money.'
+            }
+          ]
+        }
+      ],
+      bottomInsight:
+        'Row 1 saved 10% upfront (+). Row 3 reveals passing on better life options to avoid a lease penalty (-). Turn Type 1 doors into Type 2 trials first.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Sign the 24-month lease Monday morning before another renter takes the 10% discount',
+          sub: 'Optimize for upfront savings on a one-way door.',
+          correct: false,
+          feedback: 'A 10% discount is tiny compared to the cost of being locked into the wrong city for two years.'
+        },
+        {
+          id: 'b',
+          title: 'Convert the Type 1 door into a Type 2 trial: rent a furnished 30-day sublet, live real Tuesdays there, then sign long-term if it fits',
+          sub: 'Pays a small option fee to buy genuine ground truth before locking in.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Spend nine months reading neighborhood forums from home without ever visiting again',
+          sub: 'Treat research paralysis as safety.',
+          correct: false,
+          feedback: 'Reading forums never replicates living a real workweek—a 30-day reversible trial answers the question directly.'
+        }
+      ],
+      takeaway:
+        'Move fast on two-way doors, slow down on one-way doors—and whenever possible, pay a small trial cost to turn a one-way door into a reversible test.'
+    },
+    {
+      id: 'so2-chesterton-fence',
+      module: 'second-order-part-2',
+      step: 4,
+      title: 'Read the Ripples Before Removing a Rule',
+      scenario: "Chesterton's Fence & The Friday Freeze",
+      domain: 'Work',
+      hook: 'Deleting an "outdated" Friday deploy freeze sped up Monday—and broke billing for 40,000 customers.',
+      icon: 'shield',
+      story:
+        'A fast-moving new engineering lead spots a company rule banning Friday afternoon deployments. Nobody on her squad remembers why it started, so she proposes deleting it immediately to boost shipping velocity.',
+      decision: 'Delete the company-wide Friday deploy freeze immediately to ship faster',
+      tool: 'stakeholder',
+      stakeholders: [
+        {
+          id: 'squad',
+          tag: 'Actor 1 · Product Squad',
+          title: 'Ships 2 days sooner',
+          note: 'Wins the Row 1 headline—features land Friday at 4 PM instead of waiting until Monday morning.'
+        },
+        {
+          id: 'finance',
+          tag: 'Actor 2 · Billing & Finance',
+          title: 'Friday night batch run',
+          note: 'Hidden reason for the fence! Legacy invoice batch jobs run Friday at 11 PM and depend on a stable database schema.'
+        },
+        {
+          id: 'oncall',
+          tag: 'Actor 3 · On-Call Engineers',
+          title: 'Weekend wake-up pages',
+          note: 'When a Friday release collides with billing, a skeleton weekend crew burns 14 hours doing emergency rollbacks.'
+        },
+        {
+          id: 'customers',
+          tag: 'Actor 4 · 40,000 Customers',
+          title: 'Double-charged invoices',
+          note: 'Row 3 fallout: billing errors flood support Monday morning and erode hard-won enterprise trust.'
+        }
+      ],
+      rows: [
+        {
+          label: 'Row 1 · 1st Order (Week 1)',
+          prompt: 'What happens the first week you delete the "slow" Friday freeze?',
+          choices: [
+            {
+              text: 'Teams ship two days sooner and celebrate cutting pointless bureaucracy',
+              valence: '+',
+              correct: true,
+              aha: 'Deleting an old rule always feels sleek on Day 1—which is why Chesterton warned: never tear down a fence until you know why it was built.'
+            },
+            {
+              text: 'Every legacy billing script rewrites itself safely overnight',
+              valence: '+',
+              correct: false,
+              nudge: 'Removing a rule never fixes the hidden dependency the rule was quietly shielding.'
+            },
+            {
+              text: 'Engineers immediately refuse to deploy anything on Fridays anyway',
+              valence: '-',
+              correct: false,
+              nudge: 'Under sprint deadlines, teams eagerly push Friday afternoon releases the moment the guardrail lifts.'
+            }
+          ]
+        },
+        {
+          label: 'Row 2 · 2nd Order (Month 1)',
+          prompt: 'And then what? How do other systems and teams react when Friday deploys collide with night batch jobs?',
+          choices: [
+            {
+              text: 'Finance quietly adjusts its billing schedule without telling anyone',
+              valence: '+',
+              correct: false,
+              nudge: 'Finance only discovers the schema change after corrupted invoices fire at midnight.'
+            },
+            {
+              text: 'Friday releases break weekend billing batches, waking on-call engineers and corrupting invoices',
+              valence: '-',
+              correct: true,
+              aha: 'Second-order stakeholders rarely sit in your sprint standup—their pain arrives two hops downstream.'
+            },
+            {
+              text: 'Velocity doubles permanently because teams learn to code faster on weekends',
+              valence: '+',
+              correct: false,
+              nudge: 'Weekend firefighting destroys Monday productivity and burns out your best engineers.'
+            }
+          ]
+        },
+        {
+          label: 'Row 3 · 3rd Order (Quarter 2)',
+          prompt: 'And then what? Look at total team speed and trust three months later.',
+          choices: [
+            {
+              text: 'Emergency rollbacks and a stricter new approval board make shipping slower than before',
+              valence: '-',
+              correct: true,
+              aha: 'Tearing down a fence blindly often triggers an over-reaction that leaves you with a heavier wall than the one you removed.'
+            },
+            {
+              text: 'Customers admire your startup speed even after receiving duplicate bills',
+              valence: '+',
+              correct: false,
+              nudge: 'Customers care far more about accurate billing than getting a minor UI tweak 48 hours earlier.'
+            },
+            {
+              text: 'On-call engineers volunteer for extra weekend shifts out of excitement',
+              valence: '+',
+              correct: false,
+              nudge: 'Preventable weekend pages are one of the fastest drivers of senior engineer attrition.'
+            }
+          ]
+        }
+      ],
+      bottomInsight:
+        'Row 1 looked like faster shipping (+). Row 3 reveals weekend outages, corrupted bills, and a stricter new freeze (-). Always trace who depends on the fence.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Delete the freeze across all services today and tell teams to "be extra careful on Fridays"',
+          sub: 'Replace a structural guardrail with a hope.',
+          correct: false,
+          feedback: '"Be careful" does not alert squads to hidden Friday night billing batch dependencies.'
+        },
+        {
+          id: 'b',
+          title: 'Keep the freeze forever on every service—even static marketing pages—just to be safe',
+          sub: 'Never question any inherited fence.',
+          correct: false,
+          feedback: 'Chesterton’s Fence does not mean never remove a rule—it means understand its reason first, then narrow or replace it safely.'
+        },
+        {
+          id: 'c',
+          title: 'Ask why the fence exists first, keep the freeze on billing-coupled services, and lift it only for isolated services with automated rollbacks',
+          sub: 'Respects the real risk while unlocking safe velocity everywhere else.',
+          correct: true
+        }
+      ],
+      takeaway:
+        'Before tearing down a slow rule, map every stakeholder who depends on it. Understand why the fence stands—then upgrade it cleanly instead of swinging a sledgehammer.'
+    },
+    {
+      id: 'so2-premortem-compound',
+      module: 'second-order-part-2',
+      step: 5,
+      title: 'Run a Pre-Mortem & Check Compounding',
+      scenario: "Gary Klein's Pre-Mortem & The 2% Weekly Drift",
+      domain: 'Personal',
+      hook: 'Imagine it is a year from now and your plan failed—then fix the tiny weekly leak before it compounds.',
+      icon: 'pulse',
+      story:
+        'Your calendar is already full, yet two exciting recurring commitments land in your inbox—each asking for "just two hours a week." Saying yes feels generous and totally manageable tonight.',
+      decision: 'Say yes to both recurring commitments without cutting anything else from your week',
+      tool: 'compound',
+      rows: [
+        {
+          label: 'Row 1 · 1st Order (Month 1)',
+          prompt: 'How does saying yes to two small recurring favors feel in the first few weeks?',
+          choices: [
+            {
+              text: 'Generous, energizing, and completely manageable by trimming a tiny bit of sleep and downtime',
+              valence: '+',
+              correct: true,
+              aha: 'In Week 1, a 2% weekly energy leak looks invisible—optimism whispers that you will simply "stay organized."'
+            },
+            {
+              text: 'You collapse from total burnout on Day 2',
+              valence: '-',
+              correct: false,
+              nudge: 'If leaks hurt immediately on Day 2, nobody would fall for them—the danger is precisely how fine Week 1 feels.'
+            },
+            {
+              text: 'Saying yes automatically clears four other hours from your calendar',
+              valence: '+',
+              correct: false,
+              nudge: 'Time is a fixed 168-hour container—every new recurring yes silently steals from something else.'
+            }
+          ]
+        },
+        {
+          label: 'Row 2 · 2nd Order (Month 6)',
+          prompt: 'And then what? Fast-forward six months of tiny weekly leaks compounding.',
+          choices: [
+            {
+              text: 'Recovery buffer vanishes, sleep slips 45 minutes a night, and deep work fragments into reactive scraps',
+              valence: '-',
+              correct: true,
+              aha: 'Compounding works in reverse too: losing just 2% of your sharpness each week drops you to 0.35× capacity over a year.'
+            },
+            {
+              text: 'Your body adapts to permanently needing two fewer hours of sleep with zero quality loss',
+              valence: '+',
+              correct: false,
+              nudge: 'Cumulative sleep debt quietly degrades judgment even while you convince yourself you feel fine.'
+            },
+            {
+              text: 'Every extra commitment starts running itself in ten minutes a week',
+              valence: '+',
+              correct: false,
+              nudge: 'Recurring commitments tend to expand in coordination overhead, not shrink.'
+            }
+          ]
+        },
+        {
+          label: 'Row 3 · 3rd Order (Month 12 Pre-Mortem)',
+          prompt: 'Run Gary Klein’s Pre-Mortem: it is 12 months later and your flagship goal failed. Why?',
+          choices: [
+            {
+              text: 'You simply lacked enough raw ambition at the start of the year',
+              valence: '-',
+              correct: false,
+              nudge: 'Ambition was never missing—unbounded recurring yeses silently starved the work that mattered most.'
+            },
+            {
+              text: 'A stack of "tiny" yeses crowded out your flagship project, forcing a messy burnout reset',
+              valence: '-',
+              correct: true,
+              aha: 'Gary Klein’s Pre-Mortem works because assuming failure already happened breaks optimism bias and exposes the real leak early.'
+            },
+            {
+              text: 'Every single commitment finished ahead of schedule with energy to spare',
+              valence: '+',
+              correct: false,
+              nudge: 'Hoping everything fits without a tradeoff is classic first-order optimism.'
+            }
+          ]
+        }
+      ],
+      bottomInsight:
+        'Row 1 felt generous and easy (+). Row 3 reveals a 12-month pre-mortem failure caused by tiny compounding leaks (-). Set a pre-committed tripwire now.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Say yes to both and vow to "be more disciplined" with evenings and weekends',
+          sub: 'Bet on willpower against 52 weeks of compounding drain.',
+          correct: false,
+          feedback: 'Adding commitments while cutting recovery creates a negative compounding curve.'
+        },
+        {
+          id: 'b',
+          title: 'Run a 5-minute pre-mortem, enforce a one-in-one-out rule on recurring hours, and set a calendar tripwire before saying yes',
+          sub: 'Protects compounding focus and names your stop-loss upfront.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Say no to every single collaboration for the entire year so nothing can ever interrupt you',
+          sub: 'Eliminate all upside to avoid risk.',
+          correct: false,
+          feedback: 'The goal is not isolation—it is trading intentionally and setting clear tripwires before commitments compound.'
+        }
+      ],
+      takeaway:
+        'Before committing, imagine it is a year later and the plan failed. Name the tiny weekly leak that would kill it, and set a tripwire before it compounds.'
+    }
+  ];
+
+  // =========================================================================
   // Module 3 Curriculum — Systems Thinking (5 Crisp Single-Story PDF Stones)
   // =========================================================================
 
@@ -2064,6 +2739,687 @@
   ];
 
   // =========================================================================
+  // Module 3B Curriculum — Systems Thinking Part 2: Mastery (5 Iconic Stones)
+  // =========================================================================
+
+  const SYS2_SESSIONS = [
+    {
+      id: 'sys2-yellowstone-wolves',
+      module: 'systems-thinking-part-2',
+      step: 1,
+      title: 'Find the Keystone Connection',
+      scenario: "Yellowstone's 14 Wolves & Moving Rivers",
+      domain: 'Personal',
+      hook: 'Changing one keystone link reshaped elk grazing, regrew willow forests, and even narrowed winding rivers.',
+      icon: 'graph',
+      story:
+        'For seventy years after wolves disappeared from Yellowstone, riverbank willow trees vanished, beavers left, and riverbanks eroded—even when park rangers tried replanting saplings by hand.',
+      systemLabel: 'Valley ecosystem: Wolves ↔ Elk grazing ↔ Riverbank willows ↔ Beavers ↔ River channels',
+      tool: 'keystone',
+      keystoneNodes: [
+        {
+          id: 'river',
+          tag: '1 outgoing arrow',
+          title: 'River channels',
+          isKeystone: false,
+          note: 'River erosion is a downstream symptom—stabilizing banks by hand fights the water without restoring tree roots.'
+        },
+        {
+          id: 'willows',
+          tag: '2 outgoing arrows',
+          title: 'Riverbank willows',
+          isKeystone: false,
+          note: 'Willows hold soil and feed beavers—but planting new saplings failed because elk ate them as fast as rangers planted them.'
+        },
+        {
+          id: 'elk',
+          tag: '2 outgoing arrows',
+          title: 'Elk herd grazing',
+          isKeystone: false,
+          note: 'Elk camped permanently on open valleys only because nothing made them keep moving.'
+        },
+        {
+          id: 'wolves',
+          tag: '4 outgoing arrows · Keystone ✓',
+          title: '14 Wolves (Keystone link)',
+          isKeystone: true,
+          note: 'Keystone found ✓! Reintroducing 14 wolves changed elk behavior first—freeing willows to regrow, bringing back beavers, and stabilizing whole rivers.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Layer 1 · Surface Event',
+          prompt: 'First, spot the visible surface symptom rangers tried to patch for decades.',
+          choices: [
+            {
+              text: 'Riverbanks erode, willow saplings vanish, and beaver ponds disappear across the valley',
+              tag: 'Surface event',
+              correct: true,
+              aha: 'Eroding banks and bare valleys are real—but they sit at the very top of the iceberg.'
+            },
+            {
+              text: 'Yellowstone suddenly stopped receiving enough rain to grow trees',
+              tag: 'Wrong cause',
+              correct: false,
+              nudge: 'Rainfall had not vanished—young saplings sprouted every spring and were eaten immediately.'
+            },
+            {
+              text: 'The park simply needed prettier trail signs near the river',
+              tag: 'Distraction',
+              correct: false,
+              nudge: 'Look at the biological feedback chain shaping the valley, not visitor signage.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 2 · Hidden Loop / Structure',
+          prompt: 'Dive below the waterline. Why did hand-planting new trees keep failing?',
+          choices: [
+            {
+              text: 'Park rangers did not plant saplings quickly enough each spring',
+              tag: 'Amounts trap',
+              correct: false,
+              nudge: 'Planting more saplings into the exact same grazing loop just feeds the elk a bigger buffet.'
+            },
+            {
+              text: 'Missing top-down feedback: with zero predators, elk camped permanently on riverbanks and ate every sapling before roots could hold soil',
+              tag: 'Broken feedback link',
+              correct: true,
+              aha: 'In a real system, the connections matter more than any single part—removing one feedback link rewired the whole valley.'
+            },
+            {
+              text: 'Beavers randomly decided to migrate to another mountain range',
+              tag: 'Surface guess',
+              correct: false,
+              nudge: 'Beavers vanished because the willow trees they depended on for food and dams were gone.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 3 · Leverage Point',
+          prompt: 'Hit the bottom of the iceberg. Where did one small structural push reshape the whole landscape?',
+          choices: [
+            {
+              text: 'Pour concrete walls along every eroding riverbank in the park',
+              tag: 'Fighting symptoms',
+              correct: false,
+              nudge: 'Concrete fights the river directly while leaving the overgrazed valley completely unchanged.'
+            },
+            {
+              text: 'Restore the keystone feedback link (14 wolves)—elk kept moving, willows quintupled, beavers returned, and rivers narrowed naturally',
+              tag: 'Keystone leverage',
+              correct: true,
+              aha: 'Circle the piece on your one-page map with the most arrows leaving it—one small keystone change cascades across the entire system.'
+            },
+            {
+              text: 'Hire ten times more seasonal workers to guard individual willow bushes all summer',
+              tag: 'Daily effort',
+              correct: false,
+              nudge: 'Constant manual effort stops the moment budgets run out; a restored feedback loop works on its own.'
+            }
+          ]
+        }
+      ],
+      leverageInsight:
+        'Event: bare eroding riverbanks. Structure: missing predator feedback let elk camp on saplings. Leverage: restore the keystone node with the most outgoing arrows.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Triple the annual budget for hand-planting willow saplings and reinforcing banks with rock walls',
+          sub: 'Pour more effort into downstream symptoms.',
+          correct: false,
+          feedback: 'As long as elk camp unchallenged on the riverbanks, new saplings keep disappearing.'
+        },
+        {
+          id: 'b',
+          title: 'Restore the keystone feedback connection (reintroduce wolves) so elk movement, willows, beavers, and riverbanks recover as a self-sustaining loop',
+          sub: 'Pushes at the single node with the most outgoing causal arrows.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Truck in twenty new beavers right away before any trees have regrown',
+          sub: 'Replace one downstream part while everything around it stays the same.',
+          correct: false,
+          feedback: 'Replacing one part without fixing the surrounding connections means the new part fails just like the old one.'
+        }
+      ],
+      takeaway:
+        'Draw the connections first and circle the piece with the most arrows leaving it. Restoring one keystone link beats endlessly patching downstream symptoms.'
+    },
+    {
+      id: 'sys2-beer-game',
+      module: 'systems-thinking-part-2',
+      step: 2,
+      title: 'Tame Delays & The Bullwhip Effect',
+      scenario: "MIT's Beer Distribution Game",
+      domain: 'Work',
+      hook: 'A tiny 10% retail bump caused wild 400% factory crashes—because managers ignored orders already in transit.',
+      icon: 'pulse',
+      story:
+        'In MIT’s classic supply-chain simulation, customer demand rises just once from 4 cases to 8 cases a week and stays flat. Yet four weeks of shipping and order delays make every manager panic—triggering huge shortages followed by overflowing warehouses.',
+      systemLabel: '4-stage chain with 4-week lag: Retailer → Wholesaler → Distributor → Factory',
+      tool: 'delay-sim',
+      delayModes: [
+        {
+          id: 'panic',
+          label: 'Panic Ordering (Ignore Pipeline)',
+          pill: '400% swing',
+          bars: [22, 48, 96, 30, 88, 18],
+          note: 'Panic mode: because orders take 4 weeks to arrive, you keep ordering every week shelves look empty—then get buried in a tidal wave of delayed stock.'
+        },
+        {
+          id: 'damped',
+          label: 'Count In-Transit + Share Demand',
+          pill: '15% calm band ✓',
+          bars: [36, 46, 52, 50, 49, 50],
+          note: 'Damped mode ✓! Counting orders already in transit and sharing live retail sales shrinks the wild bullwhip wave into a smooth, steady line.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Layer 1 · Surface Event',
+          prompt: 'What does every manager along the chain experience over twelve weeks?',
+          choices: [
+            {
+              text: 'Painful stockouts followed suddenly by massive overflowing warehouses nobody can clear',
+              tag: 'Boom-bust swing',
+              correct: true,
+              aha: 'Wild oscillation—swinging from empty to flooded—is the unmistakable signature of reacting too hard inside a delay.'
+            },
+            {
+              text: 'Customer demand wildly zig-zagging up and down every single Friday',
+              tag: 'Wrong blame',
+              correct: false,
+              nudge: 'The shocking twist of MIT’s Beer Game: actual customer demand jumped just ONCE and stayed completely flat!'
+            },
+            {
+              text: 'Smooth, effortless inventory levels across all four stages',
+              tag: 'Unrealistic',
+              correct: false,
+              nudge: 'Without seeing the pipeline, almost every human team—including senior executives—creates massive swings.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 2 · Hidden Loop / Structure',
+          prompt: 'Dive below the waterline. Why did a single small demand step create a 400% factory rollercoaster?',
+          choices: [
+            {
+              text: 'The factory manager was uniquely incompetent compared to the retailer',
+              tag: 'Blame people',
+              correct: false,
+              nudge: 'Put completely different people in the exact same seats and the exact same bullwhip wave returns—the structure produces the behavior.'
+            },
+            {
+              text: 'Hidden pipeline delays: each stage double-ordered while earlier shipments were still in transit, magnifying small changes up the chain',
+              tag: 'Delay + Amplification',
+              correct: true,
+              aha: 'Just like cranking a slow shower tap hotter, ignoring what is already traveling through the pipe guarantees a scalding overshoot.'
+            },
+            {
+              text: 'Shipping trucks moved too quickly for warehouses to unload',
+              tag: 'Wrong cause',
+              correct: false,
+              nudge: 'Long lag times—not fast delivery—created the blind panic.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 3 · Leverage Point',
+          prompt: 'Hit the bottom of the iceberg. How do you stop the bullwhip wave permanently?',
+          choices: [
+            {
+              text: 'Fire the current warehouse managers and hire tougher negotiators',
+              tag: 'Swap parts',
+              correct: false,
+              nudge: 'Replacing people without fixing the information delay reproduces the exact same swings next quarter.'
+            },
+            {
+              text: 'Share real end-customer demand across every stage and enforce a rule to count in-transit orders before ordering more',
+              tag: 'Shorten info delay',
+              correct: true,
+              aha: 'Changing Information Flows—letting the factory see real retail sales directly—collapses the bullwhip without spending a fortune.'
+            },
+            {
+              text: 'Triple every warehouse’s storage space so giant inventory piles fit inside',
+              tag: 'Bigger buffer',
+              correct: false,
+              nudge: 'Bigger warehouses pay to store the mess instead of removing the delay that creates it.'
+            }
+          ]
+        }
+      ],
+      leverageInsight:
+        'Event: empty shelves then flooded warehouses. Structure: 4-week delays + blind local ordering. Leverage: share real customer demand and count orders already in transit.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Replace the distributor team and tell everyone to double order sizes faster when shelves dip',
+          sub: 'Swap people and turn the shower tap even harder.',
+          correct: false,
+          feedback: 'Bigger panic orders inside a 4-week delay double the boom-and-bust crash.'
+        },
+        {
+          id: 'b',
+          title: 'Expose live end-customer demand to every stage and require every order to subtract stock already in transit',
+          sub: 'Fixes the information delay and damps the oscillation at the source.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Rent double the emergency warehouse space so overshoots feel less visible',
+          sub: 'Add expensive buffers without fixing the feedback loop.',
+          correct: false,
+          feedback: 'Extra space hides cash trapped in unsold inventory while the bullwhip keeps swinging.'
+        }
+      ],
+      takeaway:
+        'When a system swings between shortage and flood, stop blaming people. Count what is already in the pipeline and shorten the information delay.'
+    },
+    {
+      id: 'sys2-shifting-burden',
+      module: 'systems-thinking-part-2',
+      step: 3,
+      title: 'Escape "Shifting the Burden"',
+      scenario: 'Heroic Firefighting vs. Root Capability',
+      domain: 'Work',
+      hook: 'Celebrating midnight bug-fix heroes quietly starves the preventive engineering that ends outages.',
+      icon: 'bolt',
+      story:
+        'Every few weeks a critical service crashes on Thursday night. Senior engineers jump in, pull an all-nighter patch, earn company-wide praise on Friday—and push off reliability cleanup for another sprint.',
+      systemLabel: 'Two competing loops: Quick Hero Patch (fast relief) vs. Preventive Reliability (slow cure)',
+      tool: 'archetype',
+      archetypeLoops: [
+        {
+          id: 'symptomatic',
+          cond: 'Loop 1 · Fast Relief',
+          action: 'Heroic Quick Patch',
+          note: 'Gets the site back up by Friday morning and earns loud Slack applause—making firefighting feel urgent and heroic.'
+        },
+        {
+          id: 'fundamental',
+          cond: 'Loop 2 · Slow Cure',
+          action: 'Preventive Reliability',
+          note: 'Automated tests and clean architecture take weeks to pay off (a delay), so they are the first thing cut during crunch.'
+        },
+        {
+          id: 'erosion',
+          cond: 'Loop 3 · Hidden Side Effect',
+          action: 'Capability Erosion',
+          note: 'Every quick patch adds brittle code and exhausts seniors—making next month’s outage bigger and deepening addiction to heroes!'
+        }
+      ],
+      layers: [
+        {
+          label: 'Layer 1 · Surface Event',
+          prompt: 'What repeats every month on the team’s calendar?',
+          choices: [
+            {
+              text: 'Urgent late-night outages saved by exhausted heroes who get applauded Friday morning',
+              tag: 'Surface event',
+              correct: true,
+              aha: 'When the same crisis keeps coming back and the same quick fix keeps saving the day, check for Shifting the Burden.'
+            },
+            {
+              text: 'The team has completely eliminated bugs and sits around with extra time',
+              tag: 'Opposite',
+              correct: false,
+              nudge: 'Everyone is working flat-out—just spending more and more energy patching recurring fires.'
+            },
+            {
+              text: 'Outages only happen once a decade due to random lightning strikes',
+              tag: 'One-off myth',
+              correct: false,
+              nudge: 'When a "freak outage" happens every few weeks, it is a system output, not bad luck.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 2 · Hidden Loop / Structure',
+          prompt: 'Dive below the waterline. Why do outages keep getting MORE frequent even as heroes work harder?',
+          choices: [
+            {
+              text: 'Shifting the Burden: quick patches steal time from preventive work and add fragile debt, eroding the team’s real stability',
+              tag: 'Shifting the Burden',
+              correct: true,
+              aha: 'Peter Senge’s classic archetype: the symptomatic fix relieves pressure today while quietly weakening the fundamental solution.'
+            },
+            {
+              text: 'Senior engineers simply need louder pager alerts so they wake up faster',
+              tag: 'Symptom focus',
+              correct: false,
+              nudge: 'Faster waking speeds up firefighting while leaving the eroding reliability loop untouched.'
+            },
+            {
+              text: 'Preventive engineering never actually prevents outages in software',
+              tag: 'False myth',
+              correct: false,
+              nudge: 'Preventive work has a delay—it feels invisible in week one and transforms reliability by quarter two.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 3 · Leverage Point',
+          prompt: 'Hit the bottom of the iceberg. How do you break addiction to firefighting?',
+          choices: [
+            {
+              text: 'Give bigger spot bonuses every time an engineer pulls a midnight rescue',
+              tag: 'Feeds the trap',
+              correct: false,
+              nudge: 'Paying extra for midnight rescues accidentally rewards keeping fires alive.'
+            },
+            {
+              text: 'Ring-fence 25% of every sprint for preventive reliability (Rule) and celebrate boring zero-incident months (Shift the Aim)',
+              tag: 'Rule + Aim shift',
+              correct: true,
+              aha: 'Protecting the fundamental loop with a hard capacity rule and shifting rewards from rescues to stability breaks the addiction.'
+            },
+            {
+              text: 'Ban engineers from fixing live outages until the rewrite finishes next year',
+              tag: 'Reckless',
+              correct: false,
+              nudge: 'You still stabilize live users when needed—the mastery move is using temporary patches ONLY while strengthening the fundamental cure.'
+            }
+          ]
+        }
+      ],
+      leverageInsight:
+        'Event: monthly midnight heroics. Structure: Shifting the Burden starves preventive work. Leverage: ring-fence sprint reliability capacity and celebrate quiet stability.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Create a "Firefighter of the Month" trophy and ask seniors to keep patching outages faster',
+          sub: 'Reward the symptomatic loop directly.',
+          correct: false,
+          feedback: 'Celebrating heroic patches guarantees the team stays addicted to recurring fires.'
+        },
+        {
+          id: 'b',
+          title: 'Ring-fence 25% of every sprint strictly for root reliability work and reward zero-incident weeks over midnight rescues',
+          sub: 'Breaks Shifting the Burden by protecting the fundamental loop at the Rule and Aim levels.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Tell the team to squeeze preventive cleanup into their spare time after regular sprint work',
+          sub: 'Leave the fundamental cure unprotected.',
+          correct: false,
+          feedback: 'Unprotected preventive work always loses to urgent tickets whenever pressure rises.'
+        }
+      ],
+      takeaway:
+        'Watch for Shifting the Burden: whenever a quick heroic fix earns applause while starving the real cure, ring-fence capacity for the fundamental fix and change what you celebrate.'
+    },
+    {
+      id: 'sys2-tragedy-commons',
+      module: 'systems-thinking-part-2',
+      step: 4,
+      title: 'Govern a Shared Commons',
+      scenario: 'Everyone\'s "Quick 15-Minute Sync"',
+      domain: 'Personal',
+      hook: 'Each individual invite looks tiny and reasonable—together they shred everyone’s shared focus pool.',
+      icon: 'commons',
+      story:
+        'Across a six-person team, everyone has open access to book "quick 15-minute syncs" on each other’s calendars. Every single invite makes sense to the sender—yet by Wednesday nobody has a single two-hour focus block left.',
+      systemLabel: 'Shared pool: Team collective deep-work hours drained by unpriced individual invites',
+      tool: 'commons',
+      layers: [
+        {
+          label: 'Layer 1 · Surface Event',
+          prompt: 'What shows up on everyone’s calendar by mid-week?',
+          choices: [
+            {
+              text: 'Wall-to-wall fragmented 30-minute meetings that push real deep work into late evenings',
+              tag: 'Commons collapse',
+              correct: true,
+              aha: 'Everyone feels personally busy while collective meaningful output slows to a crawl.'
+            },
+            {
+              text: 'Teammates deliberately trying to sabotage each other’s careers',
+              tag: 'Blame people',
+              correct: false,
+              nudge: 'Nobody is malicious—every sender captures 100% of the convenience while spreading the interruption cost across five peers.'
+            },
+            {
+              text: 'Too much empty white space on everyone’s schedule',
+              tag: 'Opposite',
+              correct: false,
+              nudge: 'Open commons without boundaries almost always get over-harvested, not under-used.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 2 · Hidden Loop / Structure',
+          prompt: 'Dive below the waterline. Why does polite advice ("book fewer meetings!") always fail?',
+          choices: [
+            {
+              text: 'Tragedy of the Commons: each individual gains immediate speed by booking a sync while the focus-fragmentation cost is shared by everyone else',
+              tag: 'Tragedy of Commons',
+              correct: true,
+              aha: 'Garrett Hardin & Elinor Ostrom: when a shared resource has no boundaries or visible feedback, rational individual choices drain it dry.'
+            },
+            {
+              text: 'Calendar apps simply lack enough pastel colors to organize invites',
+              tag: 'Cosmetic',
+              correct: false,
+              nudge: 'Color-coding wall-to-wall interruptions does not restore uninterrupted two-hour maker blocks.'
+            },
+            {
+              text: 'Working from home makes 15-minute syncs completely cost-free',
+              tag: 'Hidden cost',
+              correct: false,
+              nudge: 'A single 15-minute sync dropped at 10:30 AM breaks a three-hour morning into two unusable fragments.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 3 · Leverage Point',
+          prompt: 'Hit the bottom of the iceberg. How did Elinor Ostrom show real teams protect a shared commons?',
+          choices: [
+            {
+              text: 'Send a quarterly reminder asking everyone to "please be mindful of calendars"',
+              tag: 'Weak exhortation',
+              correct: false,
+              nudge: 'Appeals to individual guilt fail in a commons—the first person who holds back just gets booked by everyone else.'
+            },
+            {
+              text: 'Set clear shared boundaries: protected no-meeting maker mornings, visible meeting-hour feedback, and 90-day auto-expiry on recurring invites',
+              tag: 'Commons governance',
+              correct: true,
+              aha: 'Clear boundaries + visible feedback + auto-expiry govern the shared pool automatically—and restore deliberate calendar slack.'
+            },
+            {
+              text: 'Require CEO sign-off for every two-person chat across the company',
+              tag: 'Heavy bottleneck',
+              correct: false,
+              nudge: 'Creating a central approval bottleneck stalls collaboration instead of building light, self-enforcing rules.'
+            }
+          ]
+        }
+      ],
+      leverageInsight:
+        'Event: shredded calendars. Structure: Tragedy of the Commons (private gain, shared cost). Leverage: clear no-meeting boundaries, visible usage, and auto-expiring recurring invites.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Post a friendly Slack message asking teammates to try harder to book fewer quick syncs',
+          sub: 'Rely on voluntary restraint inside an open commons.',
+          correct: false,
+          feedback: 'Voluntary restraint collapses within two weeks because every single new invite feels like an exception.'
+        },
+        {
+          id: 'b',
+          title: 'Establish shared commons rules: protect 9 AM–12 PM as no-meeting focus blocks, surface weekly meeting totals, and auto-expire recurring invites every 90 days',
+          sub: 'Applies Ostrom’s commons governance directly to shared attention.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Block fake "Busy" holds silently on your own calendar while continuing to book quick syncs on teammates',
+          sub: 'Protect yourself while letting the team commons collapse.',
+          correct: false,
+          feedback: 'Private workarounds still leave your collaborators fragmented and slow down shared projects.'
+        }
+      ],
+      takeaway:
+        'Whenever rational individual choices drain a shared pool—like team calendars or shared queues—stop preaching restraint. Set clear boundaries, visible feedback, and automatic expiry rules.'
+    },
+    {
+      id: 'sys2-meadows-leverage',
+      module: 'systems-thinking-part-2',
+      step: 5,
+      title: "Climb Meadows's Full Leverage Ladder",
+      scenario: 'The Hospital ER Discharge Bottleneck',
+      domain: 'Work',
+      hook: 'Spending millions on extra ER beds failed twice—fixing 9 AM discharge info unlocked 30% capacity.',
+      icon: 'ladder',
+      story:
+        'A city hospital’s emergency room stays jammed every afternoon. Leadership already spent millions adding 20 new beds—yet within six months wait times climbed right back to four hours.',
+      systemLabel: 'Patient flow: ER Intake → Inpatient Ward → Afternoon Discharge Batch → Housekeeping → Clean Bed',
+      tool: 'meadows',
+      meadowsRungs: [
+        {
+          num: '1 · Weakest',
+          label: 'Numbers / Buffers',
+          high: false,
+          note: 'Adding 20 more ER beds cost millions and got absorbed inside six months without fixing afternoon discharge jams.'
+        },
+        {
+          num: '2 · Low',
+          label: 'Material Delays',
+          high: false,
+          note: 'Asking cleaners to scrub beds 10% faster barely helps when they are not told a room is empty for 90 minutes.'
+        },
+        {
+          num: '3 · Medium',
+          label: 'Balancing Loops',
+          high: false,
+          note: 'Overflow diversion alerts fire only after the waiting room is already packed—always reacting too late.'
+        },
+        {
+          num: '4 · High ✓',
+          label: 'Information Flows',
+          high: true,
+          note: 'Huge cheap lever ✓! Automatically alerting transport and housekeeping the second a doctor signs discharge cuts turnaround in half.'
+        },
+        {
+          num: '5 · Higher ✓',
+          label: 'Rules & Timing',
+          high: true,
+          note: 'Huge lever ✓! Shifting discharge rounds to 9 AM instead of 3 PM clears inpatient beds BEFORE afternoon ER peaks hit.'
+        },
+        {
+          num: '6 · Strongest ✓',
+          label: 'System Aim',
+          high: true,
+          note: 'Strongest lever ✓! Measuring the whole hospital on safe, smooth door-to-home flow aligns wards, ER, and housekeeping toward one shared goal.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Layer 1 · Surface Event',
+          prompt: 'What problem kept coming back even after the hospital built 20 extra ER beds?',
+          choices: [
+            {
+              text: 'Afternoon ER waiting rooms stay jammed for four hours with admitted patients waiting on inpatient beds',
+              tag: 'Repeating jam',
+              correct: true,
+              aha: 'When adding capacity (Numbers/Buffers) fails twice, stop buying more of the same—climb Meadows’s leverage ladder.'
+            },
+            {
+              text: 'Doctors completely forgot how to diagnose emergency injuries',
+              tag: 'Wrong blame',
+              correct: false,
+              nudge: 'Clinicians are diagnosing quickly—patients are stuck waiting for clean upstairs beds.'
+            },
+            {
+              text: 'The waiting room chairs were arranged in the wrong color scheme',
+              tag: 'Cosmetic',
+              correct: false,
+              nudge: 'Look at patient flow and timing across departments, not lobby decor.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 2 · Hidden Loop / Structure',
+          prompt: 'Dive below the waterline. Why were upstairs beds empty only at 5 PM while ER arrivals peaked at 1 PM?',
+          choices: [
+            {
+              text: 'Batched 3 PM discharges + blind handoffs: housekeeping and transport only learned a bed was free hours after paperwork piled up',
+              tag: 'Timing + Info gap',
+              correct: true,
+              aha: 'Donella Meadows highlighted Information Flows as one of the highest-return, lowest-cost leverage points in any organization.'
+            },
+            {
+              text: 'The hospital simply needed 60 more concrete ER bays to ever catch up',
+              tag: 'Numbers trap',
+              correct: false,
+              nudge: 'More ER bays without fixing upstairs discharge timing just creates a bigger parking lot for waiting patients.'
+            },
+            {
+              text: 'Patients refused to leave the hospital before dinner time',
+              tag: 'Assumption',
+              correct: false,
+              nudge: 'Most recovering patients want to go home earlier—they were waiting on afternoon rounds and transport handoffs.'
+            }
+          ]
+        },
+        {
+          label: 'Layer 3 · Leverage Point',
+          prompt: 'Hit the bottom of the iceberg. Which high-rung Meadows intervention unlocks 30% capacity without building a single wall?',
+          choices: [
+            {
+              text: 'Build another $12M emergency wing with 25 more waiting bays',
+              tag: 'Rung 1 · Weak',
+              correct: false,
+              nudge: 'Spending millions on Rung 1 (Buffers) failed before and will get absorbed again.'
+            },
+            {
+              text: 'Climb to Information Flows & Rules: run discharge rounds at 9 AM and trigger automatic housekeeping/transport alerts the instant a bed clears',
+              tag: 'Rungs 4–6 · Mastery',
+              correct: true,
+              aha: 'Aligning Information Flows (who sees what when), Rules (9 AM discharge timing), and System Aim (whole-hospital flow) outperforms brute-force spending.'
+            },
+            {
+              text: 'Put up posters urging ER nurses to walk 15% faster between bays',
+              tag: 'Willpower push',
+              correct: false,
+              nudge: 'Faster ER nurses cannot teleport patients into uncleaned upstairs rooms.'
+            }
+          ]
+        }
+      ],
+      leverageInsight:
+        'Event: jammed ER despite 20 new beds. Structure: 3 PM discharge batching + blind housekeeping handoffs. Leverage: climb Meadows’s ladder to Information Flows & 9 AM Rules.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Approve a $12M expansion to add 25 more ER bays and hire more intake clerks',
+          sub: 'Keep pushing on Rung 1 (Buffers & Numbers).',
+          correct: false,
+          feedback: 'Adding upstream bays while upstairs discharges jam at 4 PM only stores more waiting patients.'
+        },
+        {
+          id: 'b',
+          title: 'Move discharge rounds to 9 AM, auto-notify housekeeping and transport the instant discharge is confirmed, and measure whole-hospital flow',
+          sub: 'Uses Meadows’s high-leverage rungs: Information Flows, Rules, and System Aim.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Tell housekeeping staff to check every floor manually every 20 minutes looking for empty rooms',
+          sub: 'Replace a missing information link with extra legwork.',
+          correct: false,
+          feedback: 'Manual room hunting wastes staff energy when one instant status signal solves the handoff cleanly.'
+        }
+      ],
+      takeaway:
+        'When adding more money, hours, or space fails twice, climb Meadows’s ladder—changing Information Flows, Rules, and the System Aim costs almost nothing and transforms the whole machine.'
+    }
+  ];
+
+  // =========================================================================
   // Field Guides — 17 First Principles, 15 Second-Order, 17 Systems Thinking
   // =========================================================================
 
@@ -2612,6 +3968,350 @@
     }
   ];
 
+  // Second-Order Thinking Part 2 — 14-Rule Mastery Field Guide
+  const SO2_FIELD_GUIDE_FILTERS = [
+    { id: 'all', label: 'All 14' },
+    { id: 'incentives', label: 'Incentives & Norms' },
+    { id: 'doors', label: 'Doors & Reactions' },
+    { id: 'horizon', label: 'Pre-Mortem & Drift' }
+  ];
+
+  const SO2_FIELD_GUIDE_RULES = [
+    {
+      num: '01',
+      cat: 'incentives',
+      catLabel: 'Incentives & Norms',
+      title: 'Price Signals Crowd Out Goodwill (Haifa Daycare)',
+      example: 'Charging late parents a small 10-shekel fee turned guilt into cheap overtime babysitting—nearly doubling lateness.',
+      rule: 'Never slap a small price tag on a social or moral norm. Once people switch from duty to transaction, goodwill rarely comes back.'
+    },
+    {
+      num: '02',
+      cat: 'incentives',
+      catLabel: 'Incentives & Norms',
+      title: 'Goodhart’s Law (Measures vs. Targets)',
+      example: 'Happy banking clients held ~8 accounts, so tying branch pay to an 8-account quota produced millions of fake accounts.',
+      rule: 'When a helpful measure becomes a high-stakes target, people optimize the number instead of the reality behind it.'
+    },
+    {
+      num: '03',
+      cat: 'incentives',
+      catLabel: 'Incentives & Norms',
+      title: 'Always Pair Every Metric With a Counter-Metric',
+      example: 'Pair new signups with 90-day active retention, or ticket speed with zero 14-day reopenings.',
+      rule: 'Never roll out a growth or speed reward alone—pair it with a hard quality or retention guardrail that makes shortcuts worthless.'
+    },
+    {
+      num: '04',
+      cat: 'incentives',
+      catLabel: 'Incentives & Norms',
+      title: 'Incentives Shape Who Stays (Selection Effects)',
+      example: 'Impossible sales quotas do not just bend behavior—they quietly drive away your most honest veterans first.',
+      rule: 'Before launching a rule or bonus, ask what kind of person will thrive under it—and who will quietly quit in six months.'
+    },
+    {
+      num: '05',
+      cat: 'incentives',
+      catLabel: 'Incentives & Norms',
+      title: 'Asymmetric Norm Reversal',
+      example: 'Removing the Haifa daycare fine after 12 weeks never restored punctual pickups—the moral framing stayed broken.',
+      rule: 'Treat trust and social norms as one-way doors: they take years to build, days to price away, and almost never snap back on command.'
+    },
+    {
+      num: '06',
+      cat: 'doors',
+      catLabel: 'Doors & Reactions',
+      title: 'Type 1 (One-Way) vs. Type 2 (Two-Way) Doors',
+      example: 'A non-refundable 24-month lease is a Type 1 door; testing a newsletter format for 3 weeks is a Type 2 door.',
+      rule: 'Decide Type 2 (reversible) doors fast with lightweight tests. Reserve deep second-order mapping for Type 1 (hard-to-undo) doors.'
+    },
+    {
+      num: '07',
+      cat: 'doors',
+      catLabel: 'Doors & Reactions',
+      title: 'Convert One-Way Doors Into Reversible Trials',
+      example: 'Instead of signing a 24-month lease for a 10% discount, rent a furnished 30-day sublet and live real Tuesdays first.',
+      rule: 'Whenever a big choice feels irreversible, ask what small fee buys a 30-day reversible test before you lock yourself in.'
+    },
+    {
+      num: '08',
+      cat: 'doors',
+      catLabel: 'Doors & Reactions',
+      title: 'Price the Hidden Cost of Giving Up Option Value',
+      example: 'A 10% rent discount feels smart in Month 1 until a 4-month break penalty forces you to pass on a better career move in Year 2.',
+      rule: 'Keeping an exit door open has real value. Never trade away years of flexibility for a small upfront discount.'
+    },
+    {
+      num: '09',
+      cat: 'doors',
+      catLabel: 'Doors & Reactions',
+      title: 'Chesterton’s Fence',
+      example: 'Deleting an "outdated" Friday deploy freeze sped up Monday—and broke Friday night billing batches for 40,000 customers.',
+      rule: 'Never tear down a slow rule until you can explain clearly why it was built and who still depends on it.'
+    },
+    {
+      num: '10',
+      cat: 'doors',
+      catLabel: 'Doors & Reactions',
+      title: 'Map Second-Hop Stakeholders Before Shipping',
+      example: 'Product squads win Row 1 velocity while Finance, On-Call engineers, and customers absorb the Row 2 and Row 3 fallout.',
+      rule: 'List the three groups furthest from your meeting room who will feel your change—and trace how each one will adapt.'
+    },
+    {
+      num: '11',
+      cat: 'horizon',
+      catLabel: 'Pre-Mortem & Drift',
+      title: 'Run Gary Klein’s 5-Minute Pre-Mortem',
+      example: 'Instead of asking "Could this fail?", tell the room: "It is 12 months later and this plan failed completely—write down why."',
+      rule: 'Assuming failure already happened breaks optimism bias and surfaces hidden second-order traps while they are still cheap to fix.'
+    },
+    {
+      num: '12',
+      cat: 'horizon',
+      catLabel: 'Pre-Mortem & Drift',
+      title: 'Check Negative Compounding (-2%/wk = 0.35×/yr)',
+      example: 'Two "tiny" extra recurring commitments steal 45 minutes of sleep a night—leaving you at a fraction of your sharp capacity by Year 1.',
+      rule: 'Tiny weekly energy or budget leaks stay invisible in Week 1 and compound relentlessly by Week 52. Multiply every recurring yes by 52.'
+    },
+    {
+      num: '13',
+      cat: 'horizon',
+      catLabel: 'Pre-Mortem & Drift',
+      title: 'Set Pre-Committed Tripwires Upfront',
+      example: 'Write before launching: "If 60-day churn climbs past 8% or support load jumps 20%, we pause and revert automatically."',
+      rule: 'Decide in advance which concrete warning signal forces a pause—otherwise sunk-cost bias will talk you into riding a bad wave.'
+    },
+    {
+      num: '14',
+      cat: 'horizon',
+      catLabel: 'Pre-Mortem & Drift',
+      title: 'Beware Over-Correcting After a First Failure',
+      example: 'One Friday billing outage caused by removing a freeze often triggers a rigid company-wide approval board slower than the original rule.',
+      rule: 'After a surprise side effect hits, fix the exact broken link cleanly instead of swinging the pendulum into a heavier new trap.'
+    }
+  ];
+
+  // Systems Thinking Part 2 — 14-Rule Mastery Field Guide
+  const SYS2_FIELD_GUIDE_FILTERS = [
+    { id: 'all', label: 'All 14' },
+    { id: 'archetypes', label: 'System Archetypes' },
+    { id: 'dynamics', label: 'Delays & Commons' },
+    { id: 'meadows', label: 'Meadows Leverage' }
+  ];
+
+  const SYS2_FIELD_GUIDE_RULES = [
+    {
+      num: '01',
+      cat: 'archetypes',
+      catLabel: 'System Archetypes',
+      title: 'Circle the Keystone Node (Yellowstone)',
+      example: 'Reintroducing 14 wolves reshaped elk grazing, regrew willow forests, brought back beavers, and narrowed winding rivers.',
+      rule: 'On any one-page system map, circle the node with the most outgoing causal arrows—one keystone connection beats patching ten downstream symptoms.'
+    },
+    {
+      num: '02',
+      cat: 'archetypes',
+      catLabel: 'System Archetypes',
+      title: 'Shifting the Burden (Addiction to Quick Patches)',
+      example: 'Applause for midnight outage heroes feels vital on Friday while starving the preventive engineering that ends outages.',
+      rule: 'Whenever a symptomatic quick fix steals time or attention from the fundamental cure, ring-fence capacity for the real cure immediately.'
+    },
+    {
+      num: '03',
+      cat: 'archetypes',
+      catLabel: 'System Archetypes',
+      title: 'Eroding Goals (Lowering the Bar to Ease Tension)',
+      example: 'When a team misses reliability targets twice and simply redefines "normal" downward, quality quietly ratchets lower every quarter.',
+      rule: 'Hold your core standard steady while fixing the process—never erase the gap by quietly lowering what "good" means.'
+    },
+    {
+      num: '04',
+      cat: 'archetypes',
+      catLabel: 'System Archetypes',
+      title: 'Escalation Loops (Matching Moves Upward)',
+      example: 'Two teams or rivals keep matching each other’s louder alerts, discounts, or scope—draining both while neither gains share.',
+      rule: 'Spot mutual escalation early and change the game unilaterally (shift value, speed, or loyalty) instead of pouring fuel into an arms race.'
+    },
+    {
+      num: '05',
+      cat: 'archetypes',
+      catLabel: 'System Archetypes',
+      title: 'Success to the Successful',
+      example: 'Giving every visible project and mentor to the same early star compounds their lead while starving equally capable teammates.',
+      rule: 'Notice when winning once automatically captures all future resources—rebalance access intentionally if you want a resilient whole.'
+    },
+    {
+      num: '06',
+      cat: 'dynamics',
+      catLabel: 'Delays & Commons',
+      title: 'Count What Is Already in the Pipeline (Beer Game)',
+      example: 'In MIT’s Beer Game, a single flat demand bump triggered 400% factory swings because managers forgot orders already in transit.',
+      rule: 'Before adjusting any system with a delay, always subtract what is already moving through the pipe—otherwise you will overshoot violently.'
+    },
+    {
+      num: '07',
+      cat: 'dynamics',
+      catLabel: 'Delays & Commons',
+      title: 'Shorten Information Delays Before Buying Capacity',
+      example: 'Sharing live retail sales directly with the factory collapsed the bullwhip wave far cheaper than tripling warehouse space.',
+      rule: 'When boom-and-bust swings appear, expose live end-user reality across every stage before paying for bigger buffers.'
+    },
+    {
+      num: '08',
+      cat: 'dynamics',
+      catLabel: 'Delays & Commons',
+      title: 'Govern a Shared Commons (Ostrom’s Principles)',
+      example: 'Unbounded "quick 15-min syncs" shred everyone’s deep-work calendar until shared no-meeting mornings and 90-day expiry rules restore focus.',
+      rule: 'Polite appeals to individual restraint never save a shared pool. Set clear boundaries, visible usage feedback, and automatic expiry rules.'
+    },
+    {
+      num: '09',
+      cat: 'dynamics',
+      catLabel: 'Delays & Commons',
+      title: 'Non-Linear Utilization Cliffs (Why 100% Stalls)',
+      example: 'Once a road, server, or calendar crosses ~80% utilization, wait times do not rise gently—they explode vertically.',
+      rule: 'Treat 15–20% deliberate slack as core throughput infrastructure, not wasted time—packed systems stall on the tiniest surprise.'
+    },
+    {
+      num: '10',
+      cat: 'meadows',
+      catLabel: 'Meadows Leverage',
+      title: 'Rung 1–2: Numbers & Buffers Are Weakest',
+      example: 'Spending millions on 20 extra hospital ER beds got absorbed within six months because afternoon discharge batching stayed unchanged.',
+      rule: 'Tweaking budgets, headcount, or storage space rarely changes system behavior for long. If pushing a number failed twice, climb higher.'
+    },
+    {
+      num: '11',
+      cat: 'meadows',
+      catLabel: 'Meadows Leverage',
+      title: 'Rung 4: Information Flows Are Cheap & Electric',
+      example: 'Alerting hospital housekeeping the instant a doctor signs discharge cut bed turnaround in half without building a single room.',
+      rule: 'Ask who needs a real-time signal one step earlier—adding a missing feedback link is often the cheapest high-leverage move in any system.'
+    },
+    {
+      num: '12',
+      cat: 'meadows',
+      catLabel: 'Meadows Leverage',
+      title: 'Rung 5: Rules & Timing Beat Daily Effort',
+      example: 'Moving discharge rounds from 3 PM to 9 AM cleared upstairs beds before afternoon ER arrival peaks even hit.',
+      rule: 'Change the order, timing, or default rule of the system once—and let the new rhythm carry the workload every day.'
+    },
+    {
+      num: '13',
+      cat: 'meadows',
+      catLabel: 'Meadows Leverage',
+      title: 'Rung 6: Change the System Aim to Align Every Part',
+      example: 'Measuring whole-hospital door-to-home flow—instead of isolated department speed—turned rivals into collaborators.',
+      rule: 'Look at what the whole system actually rewards. Shift the shared aim from local busyness to end-to-end finished outcomes.'
+    },
+    {
+      num: '14',
+      cat: 'meadows',
+      catLabel: 'Meadows Leverage',
+      title: 'Dance With the System (Observe Before Pushing)',
+      example: 'Donella Meadows’s parting rule: listen to how a system actually behaves over time before forcing a dramatic redesign.',
+      rule: 'Watch a system’s real history first, test structural changes small, and stay ready to adjust as loops shift after your push.'
+    }
+  ];
+
+  const APPLY_SO2_STARTERS = {
+    work: [
+      {
+        label: 'Sales Bonus Redesign (Goodhart Guard)',
+        decision: 'Reward account managers with a cash bonus for every new subscription closed',
+        door: 'Type 1 · One-Way Door',
+        reaction: 'Reps discount heavily and sign poor-fit customers who churn within 60 days',
+        gaming: 'Splitting one contract into micro-accounts or overpromising features',
+        guardrail: 'Release bonus only when the customer stays active and paid at Day 90',
+        premortem: 'Support queues exploded with unhappy low-fit buyers and net retention fell',
+        move: 'Pilot a 90-day retention-gated bonus with one pod for one quarter',
+        tripwire: 'Pause rollout if 60-day churn climbs past 7% or support tickets jump 20%'
+      },
+      {
+        label: 'Deleting a Legacy Approval Rule (Chesterton)',
+        decision: 'Remove the 48-hour legal review before publishing customer case studies',
+        door: 'Type 2 · Two-Way Door',
+        reaction: 'Marketing ships twice as fast while Legal gets blindsided by NDA breaches',
+        gaming: 'Publishing client metrics before securing written email sign-off',
+        guardrail: 'Pre-approved 1-page template + client checkbox sign-off required before publish',
+        premortem: 'An enterprise client threatened contract termination over an unapproved logo',
+        move: 'Lift the 48-hour review only for pre-approved templates with written client opt-in',
+        tripwire: 'Reinstate review immediately on any single unapproved client claim'
+      }
+    ],
+    personal: [
+      {
+        label: '24-Month Relocation Lease (Two-Way Trial)',
+        decision: 'Sign a non-refundable 24-month lease in a new city to save 10% on rent',
+        door: 'Type 1 · One-Way Door',
+        reaction: 'Winter isolation and a longer commute hit while breaking the lease costs 4 months rent',
+        gaming: 'Rationalizing away red flags during a sunny weekend visit',
+        guardrail: 'Test two full workweeks of real commutes and weekday errands first',
+        premortem: 'Locked into fixed rent, I turned down a dream role in another city a year later',
+        move: 'Book a furnished 30-day sublet first, then commit long-term only if Tuesdays feel great',
+        tripwire: 'Walk away if daily commute exceeds 35 minutes or energy drops after Week 3'
+      }
+    ]
+  };
+
+  const SO2_DOOR_HINTS = {
+    'Type 1 · One-Way Door':
+      'One-way door: map reactions, add a counter-metric, and test if you can convert it into a small reversible trial first.',
+    'Type 2 · Two-Way Door':
+      'Two-way door: keep it light—set a clear tripwire and run a fast, small trial instead of over-analyzing for weeks.'
+  };
+
+  const APPLY_SYS2_STARTERS = {
+    work: [
+      {
+        label: 'Heroic Firefighting Trap (Shifting the Burden)',
+        problem: 'Senior engineers pull midnight outage rescues every month while reliability work slips',
+        archetype: 'Shifting the Burden',
+        keystone: 'Unprotected sprint intake letting urgent requests cannibalize maintenance',
+        delay: '6-week lag between skipped cleanup and customer-facing outages',
+        infoflow: 'Weekly side-by-side dashboard of firefighting hours vs. preventive hours',
+        lever: 'Rules & Boundaries',
+        move: 'Ring-fence 25% of every sprint for reliability and celebrate zero-page weeks',
+        slack: 'Reserve 15% unscheduled sprint capacity to absorb surprise bugs cleanly'
+      },
+      {
+        label: 'Shared Calendar Collapse (Commons)',
+        problem: 'Everyone’s "quick 15-min sync" shreds the whole team’s deep-work mornings',
+        archetype: 'Tragedy of the Commons',
+        keystone: 'Open unpriced calendar access with permanent recurring invites',
+        delay: '3-week lag before fragmented schedules show up as missed project milestones',
+        infoflow: 'Auto-display weekly team meeting hours vs. uninterrupted maker blocks',
+        lever: 'Rules & Boundaries',
+        move: 'Protect 9 AM–12 PM as team no-meeting maker time and auto-expire recurring invites at 90 days',
+        slack: 'Keep Friday afternoons unbooked for catch-up, reflection, and surprise handoffs'
+      }
+    ],
+    personal: [
+      {
+        label: 'Energy Boom-Bust Cycle (Delay Oscillation)',
+        problem: 'Overworking for two weeks then crashing into total exhaustion every month',
+        archetype: 'Bullwhip Delay',
+        keystone: 'Evening shutdown rule and daily sleep boundary',
+        delay: '4-day delay before accumulated sleep debt hits focus and mood',
+        infoflow: 'Track 7-day rolling sleep average instead of judging energy on one caffeinated morning',
+        lever: 'Information Flow',
+        move: 'Set a hard 10:30 PM wind-down alarm and cap deep work at 4 focused hours daily',
+        slack: 'Leave Sunday afternoon completely unscheduled so one busy week never snowballs'
+      }
+    ]
+  };
+
+  const SYS2_ARCHETYPE_HINTS = {
+    'Shifting the Burden':
+      'Shifting the Burden: quick symptomatic patches feel urgent while quietly starving the fundamental capability.',
+    'Bullwhip Delay':
+      'Bullwhip Delay: reacting too hard inside a lag turns tiny shifts into wild boom-and-bust swings.',
+    'Tragedy of the Commons':
+      'Tragedy of the Commons: rational individual grabs drain a shared pool until clear boundaries & feedback protect it.',
+    'Limits to Growth':
+      'Limits to Growth: pushing the old growth engine harder stalls once a hidden constraint caps the system.'
+  };
+
   const APPLY_FP2_STARTERS = {
     work: [
       {
@@ -2831,6 +4531,57 @@
           <path d="M6 25h5.5v-5.5H17V14h5.5V8.5H26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M22.5 8.5H26V12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`;
+      case 'stack':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="6" y="7" width="20" height="5" rx="2.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3"/>
+          <rect x="6" y="14" width="20" height="5" rx="2.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.3"/>
+          <rect x="6" y="21" width="20" height="5" rx="2.2" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="2.3"/>
+        </svg>`;
+      case 'spark':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6L16 5z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>`;
+      case 'rocket':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 5c4.5 2.4 6.5 7 6.5 12l-3.8 3.2h-5.4L9.5 17c0-5 2-9.6 6.5-12z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="16" cy="13.5" r="2.2" fill="currentColor"/>
+          <path d="M12.5 23.5l3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      case 'target':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="10.5" stroke="currentColor" stroke-width="2.4"/>
+          <circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="2.3"/>
+          <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+        </svg>`;
+      case 'door':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M8.5 26V13a7.5 7.5 0 0 1 15 0v13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M6 26h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M13 18.5h6M16.5 15.5l2.8 3-2.8 3" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      case 'pulse':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4.5 17h5l3-8 5 14 3.5-9 2.5 3h4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      case 'graph':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="3.4" fill="currentColor"/>
+          <circle cx="8" cy="9" r="2.6" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="24" cy="9" r="2.6" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="8" cy="23" r="2.6" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="24" cy="23" r="2.6" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M13.5 13.8L10 10.8M18.5 13.8L22 10.8M13.5 18.2L10 21.2M18.5 18.2L22 21.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>`;
+      case 'commons':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="12.5" cy="14" r="6.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.3"/>
+          <circle cx="19.5" cy="14" r="6.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.3"/>
+          <circle cx="16" cy="20" r="6.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.3"/>
+        </svg>`;
+      case 'ladder':
+        return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M10.5 6v20M21.5 6v20M10.5 10.5h11M10.5 16h11M10.5 21.5h11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
       case 'sun':
       default:
         return `<svg class="stone-glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -2856,18 +4607,26 @@
     const fallback = {
       activeTopic: 'first-principles',
       activeFpPart: 1,
+      activeSoPart: 1,
+      activeSysPart: 1,
       completedIds: [],
       completedFp2Ids: [],
       completedSecondOrderIds: [],
+      completedSo2Ids: [],
       completedSystemsIds: [],
+      completedSys2Ids: [],
       fp2UnlockedEarly: false,
+      so2UnlockedEarly: false,
+      sys2UnlockedEarly: false,
       secondOrderUnlockedEarly: false,
       systemsUnlockedEarly: false,
       soundOn: true,
       savedPeels: [],
       savedBreakdowns: [],
       savedChains: [],
+      savedSo2Maps: [],
       savedSystems: [],
+      savedSys2Blueprints: [],
       savedRules: [],
       usedRules: [],
       day: 1
@@ -2883,36 +4642,38 @@
       const validFpIds = new Set(FP_SESSIONS.map((s) => s.id));
       const validFp2Ids = new Set(FP2_SESSIONS.map((s) => s.id));
       const validSoIds = new Set(SO_SESSIONS.map((s) => s.id));
+      const validSo2Ids = new Set(SO2_SESSIONS.map((s) => s.id));
       const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
+      const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
+      const sanitizeIds = (arr, validSet) =>
+        Array.isArray(arr) ? Array.from(new Set(arr.filter((id) => validSet.has(id)))) : [];
+      const sanitizeStringList = (arr) =>
+        Array.isArray(arr) ? Array.from(new Set(arr.filter((k) => typeof k === 'string'))) : [];
       return {
         activeTopic: validTopic,
         activeFpPart: parsed.activeFpPart === 2 ? 2 : 1,
-        completedIds: Array.isArray(parsed.completedIds)
-          ? parsed.completedIds.filter((id) => validFpIds.has(id))
-          : [],
-        completedFp2Ids: Array.isArray(parsed.completedFp2Ids)
-          ? parsed.completedFp2Ids.filter((id) => validFp2Ids.has(id))
-          : [],
-        completedSecondOrderIds: Array.isArray(parsed.completedSecondOrderIds)
-          ? parsed.completedSecondOrderIds.filter((id) => validSoIds.has(id))
-          : [],
-        completedSystemsIds: Array.isArray(parsed.completedSystemsIds)
-          ? parsed.completedSystemsIds.filter((id) => validSysIds.has(id))
-          : [],
+        activeSoPart: parsed.activeSoPart === 2 ? 2 : 1,
+        activeSysPart: parsed.activeSysPart === 2 ? 2 : 1,
+        completedIds: sanitizeIds(parsed.completedIds, validFpIds),
+        completedFp2Ids: sanitizeIds(parsed.completedFp2Ids, validFp2Ids),
+        completedSecondOrderIds: sanitizeIds(parsed.completedSecondOrderIds, validSoIds),
+        completedSo2Ids: sanitizeIds(parsed.completedSo2Ids, validSo2Ids),
+        completedSystemsIds: sanitizeIds(parsed.completedSystemsIds, validSysIds),
+        completedSys2Ids: sanitizeIds(parsed.completedSys2Ids, validSys2Ids),
         fp2UnlockedEarly: Boolean(parsed.fp2UnlockedEarly),
+        so2UnlockedEarly: Boolean(parsed.so2UnlockedEarly),
+        sys2UnlockedEarly: Boolean(parsed.sys2UnlockedEarly),
         secondOrderUnlockedEarly: Boolean(parsed.secondOrderUnlockedEarly),
         systemsUnlockedEarly: Boolean(parsed.systemsUnlockedEarly),
         soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
         savedPeels: Array.isArray(parsed.savedPeels) ? parsed.savedPeels : [],
         savedBreakdowns: Array.isArray(parsed.savedBreakdowns) ? parsed.savedBreakdowns : [],
         savedChains: Array.isArray(parsed.savedChains) ? parsed.savedChains : [],
+        savedSo2Maps: Array.isArray(parsed.savedSo2Maps) ? parsed.savedSo2Maps : [],
         savedSystems: Array.isArray(parsed.savedSystems) ? parsed.savedSystems : [],
-        savedRules: Array.isArray(parsed.savedRules)
-          ? parsed.savedRules.filter((k) => typeof k === 'string')
-          : [],
-        usedRules: Array.isArray(parsed.usedRules)
-          ? parsed.usedRules.filter((k) => typeof k === 'string')
-          : [],
+        savedSys2Blueprints: Array.isArray(parsed.savedSys2Blueprints) ? parsed.savedSys2Blueprints : [],
+        savedRules: sanitizeStringList(parsed.savedRules),
+        usedRules: sanitizeStringList(parsed.usedRules),
         day: typeof parsed.day === 'number' && parsed.day >= 1 ? parsed.day : 1
       };
     } catch (_err) {
@@ -2948,6 +4709,17 @@
     );
   }
 
+  function isSo2Unlocked() {
+    return (
+      state.completedSecondOrderIds.length >= SO_SESSIONS.length ||
+      state.so2UnlockedEarly === true
+    );
+  }
+
+  function isSoPart2Active() {
+    return state.activeTopic === 'second-order' && state.activeSoPart === 2 && isSo2Unlocked();
+  }
+
   function isSystemsUnlocked() {
     return (
       state.completedSecondOrderIds.length >= SO_SESSIONS.length ||
@@ -2955,9 +4727,45 @@
     );
   }
 
-  // Ensure activeTopic never stays on a locked module
+  function isSys2Unlocked() {
+    return (
+      state.completedSystemsIds.length >= SYS_SESSIONS.length ||
+      state.sys2UnlockedEarly === true
+    );
+  }
+
+  function isSysPart2Active() {
+    return state.activeTopic === 'systems-thinking' && state.activeSysPart === 2 && isSys2Unlocked();
+  }
+
+  function isFirstPrinciplesModule(mod) {
+    return mod === 'first-principles' || mod === 'first-principles-part-2';
+  }
+
+  function isSecondOrderModule(mod) {
+    return mod === 'second-order' || mod === 'second-order-part-2';
+  }
+
+  function isSystemsModule(mod) {
+    return mod === 'systems-thinking' || mod === 'systems-thinking-part-2';
+  }
+
+  function getHeroSceneMode() {
+    if (isSysPart2Active()) return 'systems-thinking-part-2';
+    if (isSoPart2Active()) return 'second-order-part-2';
+    if (isFpPart2Active()) return 'first-principles-part-2';
+    return state.activeTopic;
+  }
+
+  // Ensure activeTopic & active parts never stay on a locked module
   if (state.activeFpPart === 2 && !isFp2Unlocked()) {
     state.activeFpPart = 1;
+  }
+  if (state.activeSoPart === 2 && !isSo2Unlocked()) {
+    state.activeSoPart = 1;
+  }
+  if (state.activeSysPart === 2 && !isSys2Unlocked()) {
+    state.activeSysPart = 1;
   }
   if (state.activeTopic === 'second-order' && !isSecondOrderUnlocked()) {
     state.activeTopic = 'first-principles';
@@ -2967,15 +4775,23 @@
   }
 
   function getActiveSessions() {
-    if (state.activeTopic === 'systems-thinking') return SYS_SESSIONS;
-    if (state.activeTopic === 'second-order') return SO_SESSIONS;
+    if (state.activeTopic === 'systems-thinking') {
+      return isSysPart2Active() ? SYS2_SESSIONS : SYS_SESSIONS;
+    }
+    if (state.activeTopic === 'second-order') {
+      return isSoPart2Active() ? SO2_SESSIONS : SO_SESSIONS;
+    }
     if (isFpPart2Active()) return FP2_SESSIONS;
     return FP_SESSIONS;
   }
 
   function getCompletedList() {
-    if (state.activeTopic === 'systems-thinking') return state.completedSystemsIds;
-    if (state.activeTopic === 'second-order') return state.completedSecondOrderIds;
+    if (state.activeTopic === 'systems-thinking') {
+      return isSysPart2Active() ? state.completedSys2Ids : state.completedSystemsIds;
+    }
+    if (state.activeTopic === 'second-order') {
+      return isSoPart2Active() ? state.completedSo2Ids : state.completedSecondOrderIds;
+    }
     if (isFpPart2Active()) return state.completedFp2Ids;
     return state.completedIds;
   }
@@ -3324,6 +5140,29 @@
     soHorizonDial: document.getElementById('so-horizon-dial'),
     soHorizonValence: document.getElementById('so-horizon-valence'),
     soHorizonText: document.getElementById('so-horizon-text'),
+    so2IncentiveBox: document.getElementById('so2-incentive-box'),
+    so2IncentiveCount: document.getElementById('so2-incentive-count'),
+    so2IncentiveGrid: document.getElementById('so2-incentive-grid'),
+    so2IncentiveNote: document.getElementById('so2-incentive-note'),
+    so2GoodhartBox: document.getElementById('so2-goodhart-box'),
+    so2GoodhartCount: document.getElementById('so2-goodhart-count'),
+    so2GoodhartCards: document.getElementById('so2-goodhart-cards'),
+    so2GoodhartNote: document.getElementById('so2-goodhart-note'),
+    so2DoorBox: document.getElementById('so2-door-box'),
+    so2DoorCount: document.getElementById('so2-door-count'),
+    so2DoorList: document.getElementById('so2-door-list'),
+    so2DoorNote: document.getElementById('so2-door-note'),
+    so2StakeholderBox: document.getElementById('so2-stakeholder-box'),
+    so2StakeholderCount: document.getElementById('so2-stakeholder-count'),
+    so2StakeholderGrid: document.getElementById('so2-stakeholder-grid'),
+    so2StakeholderNote: document.getElementById('so2-stakeholder-note'),
+    so2CompoundBox: document.getElementById('so2-compound-box'),
+    so2CompoundPill: document.getElementById('so2-compound-pill'),
+    so2CompoundVal: document.getElementById('so2-compound-val'),
+    so2CompoundSub: document.getElementById('so2-compound-sub'),
+    so2CompoundFill: document.getElementById('so2-compound-fill'),
+    so2CompoundSlider: document.getElementById('so2-compound-slider'),
+    so2CompoundNote: document.getElementById('so2-compound-note'),
     dominoRippleBar: document.getElementById('domino-ripple-bar'),
     dominoTrackFill: document.getElementById('domino-track-fill'),
     chainPrompt: document.getElementById('chain-prompt'),
@@ -3350,6 +5189,31 @@
     sysStaircaseCount: document.getElementById('sys-staircase-count'),
     sysLeverageStairs: document.getElementById('sys-leverage-stairs'),
     sysStaircaseNote: document.getElementById('sys-staircase-note'),
+    sys2KeystoneBox: document.getElementById('sys2-keystone-box'),
+    sys2KeystoneCount: document.getElementById('sys2-keystone-count'),
+    sys2KeystoneGrid: document.getElementById('sys2-keystone-grid'),
+    sys2KeystoneNote: document.getElementById('sys2-keystone-note'),
+    sys2DelayBox: document.getElementById('sys2-delay-box'),
+    sys2DelayPill: document.getElementById('sys2-delay-pill'),
+    sys2DelayModes: document.getElementById('sys2-delay-modes'),
+    sys2DelayBars: document.getElementById('sys2-delay-bars'),
+    sys2DelayNote: document.getElementById('sys2-delay-note'),
+    sys2ArchetypeBox: document.getElementById('sys2-archetype-box'),
+    sys2ArchetypeCount: document.getElementById('sys2-archetype-count'),
+    sys2ArchetypeCards: document.getElementById('sys2-archetype-cards'),
+    sys2ArchetypeNote: document.getElementById('sys2-archetype-note'),
+    sys2CommonsBox: document.getElementById('sys2-commons-box'),
+    sys2CommonsPill: document.getElementById('sys2-commons-pill'),
+    sys2CommonsPct: document.getElementById('sys2-commons-pct'),
+    sys2CommonsSub: document.getElementById('sys2-commons-sub'),
+    sys2CommonsFill: document.getElementById('sys2-commons-fill'),
+    btnSys2AddSync: document.getElementById('btn-sys2-add-sync'),
+    btnSys2CommonsRule: document.getElementById('btn-sys2-commons-rule'),
+    sys2CommonsNote: document.getElementById('sys2-commons-note'),
+    sys2MeadowsBox: document.getElementById('sys2-meadows-box'),
+    sys2MeadowsCount: document.getElementById('sys2-meadows-count'),
+    sys2MeadowsRungs: document.getElementById('sys2-meadows-rungs'),
+    sys2MeadowsNote: document.getElementById('sys2-meadows-note'),
     icebergBar: document.getElementById('iceberg-bar'),
     sysPrompt: document.getElementById('sys-prompt'),
     sysStepPill: document.getElementById('sys-step-pill'),
@@ -3519,6 +5383,80 @@
     fp2BackP1Btn: document.getElementById('fp2-back-p1-btn'),
     unlockFp2EarlyBtn: document.getElementById('unlock-fp2-early-btn'),
 
+    // Second-Order Part 2 Decision Brief Modal
+    applySo2Modal: document.getElementById('apply-so2-modal'),
+    applySo2CloseBtn: document.getElementById('apply-so2-close-btn'),
+    applySo2ModeChip: document.getElementById('apply-so2-mode-chip'),
+    applySo2StepDots: document.getElementById('apply-so2-step-dots'),
+    applySo2Step1: document.getElementById('apply-so2-step-1'),
+    applySo2Step2: document.getElementById('apply-so2-step-2'),
+    applySo2Step3: document.getElementById('apply-so2-step-3'),
+    applySo2RuleBanner: document.getElementById('apply-so2-rule-banner'),
+    applySo2RuleEyebrow: document.getElementById('apply-so2-rule-eyebrow'),
+    applySo2RuleQuote: document.getElementById('apply-so2-rule-quote'),
+    applySo2Starters: document.getElementById('apply-so2-starters'),
+    applySo2Decision: document.getElementById('apply-so2-decision'),
+    applySo2DoorPills: document.getElementById('apply-so2-door-pills'),
+    applySo2DoorHint: document.getElementById('apply-so2-door-hint'),
+    applySo2Reaction: document.getElementById('apply-so2-reaction'),
+    applySo2Gaming: document.getElementById('apply-so2-gaming'),
+    applySo2Guardrail: document.getElementById('apply-so2-guardrail'),
+    applySo2Premortem: document.getElementById('apply-so2-premortem'),
+    applySo2Move: document.getElementById('apply-so2-move'),
+    applySo2Tripwire: document.getElementById('apply-so2-tripwire'),
+    applySo2Error1: document.getElementById('apply-so2-error-1'),
+    applySo2Error2: document.getElementById('apply-so2-error-2'),
+    applySo2Error3: document.getElementById('apply-so2-error-3'),
+    applySo2Next1: document.getElementById('apply-so2-next-1'),
+    applySo2Back2: document.getElementById('apply-so2-back-2'),
+    applySo2Next2: document.getElementById('apply-so2-next-2'),
+    applySo2Back3: document.getElementById('apply-so2-back-3'),
+    applySo2SaveBtn: document.getElementById('apply-so2-save-btn'),
+
+    // Systems Thinking Part 2 Architecture Blueprint Modal
+    applySys2Modal: document.getElementById('apply-sys2-modal'),
+    applySys2CloseBtn: document.getElementById('apply-sys2-close-btn'),
+    applySys2ModeChip: document.getElementById('apply-sys2-mode-chip'),
+    applySys2StepDots: document.getElementById('apply-sys2-step-dots'),
+    applySys2Step1: document.getElementById('apply-sys2-step-1'),
+    applySys2Step2: document.getElementById('apply-sys2-step-2'),
+    applySys2Step3: document.getElementById('apply-sys2-step-3'),
+    applySys2RuleBanner: document.getElementById('apply-sys2-rule-banner'),
+    applySys2RuleEyebrow: document.getElementById('apply-sys2-rule-eyebrow'),
+    applySys2RuleQuote: document.getElementById('apply-sys2-rule-quote'),
+    applySys2Starters: document.getElementById('apply-sys2-starters'),
+    applySys2Problem: document.getElementById('apply-sys2-problem'),
+    applySys2ArchetypePills: document.getElementById('apply-sys2-archetype-pills'),
+    applySys2ArchetypeHint: document.getElementById('apply-sys2-archetype-hint'),
+    applySys2Keystone: document.getElementById('apply-sys2-keystone'),
+    applySys2Delay: document.getElementById('apply-sys2-delay'),
+    applySys2Infoflow: document.getElementById('apply-sys2-infoflow'),
+    applySys2Levers: document.getElementById('apply-sys2-levers'),
+    applySys2Move: document.getElementById('apply-sys2-move'),
+    applySys2Slack: document.getElementById('apply-sys2-slack'),
+    applySys2Error1: document.getElementById('apply-sys2-error-1'),
+    applySys2Error2: document.getElementById('apply-sys2-error-2'),
+    applySys2Error3: document.getElementById('apply-sys2-error-3'),
+    applySys2Next1: document.getElementById('apply-sys2-next-1'),
+    applySys2Back2: document.getElementById('apply-sys2-back-2'),
+    applySys2Next2: document.getElementById('apply-sys2-next-2'),
+    applySys2Back3: document.getElementById('apply-sys2-back-3'),
+    applySys2SaveBtn: document.getElementById('apply-sys2-save-btn'),
+
+    // Second-Order Part 2 Teaser Modal
+    so2Modal: document.getElementById('so2-modal'),
+    so2ModalCloseBtn: document.getElementById('so2-modal-close-btn'),
+    so2ProgressNote: document.getElementById('so2-progress-note'),
+    so2BackP1Btn: document.getElementById('so2-back-p1-btn'),
+    unlockSo2EarlyBtn: document.getElementById('unlock-so2-early-btn'),
+
+    // Systems Thinking Part 2 Teaser Modal
+    sys2Modal: document.getElementById('sys2-modal'),
+    sys2ModalCloseBtn: document.getElementById('sys2-modal-close-btn'),
+    sys2ProgressNote: document.getElementById('sys2-progress-note'),
+    sys2BackP1Btn: document.getElementById('sys2-back-p1-btn'),
+    unlockSys2EarlyBtn: document.getElementById('unlock-sys2-early-btn'),
+
     // Systems Thinking Teaser Modal
     systemsModal: document.getElementById('systems-modal'),
     sysModalCloseBtn: document.getElementById('sys-modal-close-btn'),
@@ -3545,6 +5483,24 @@
   // Topic Switching & Full Home Rendering
   // =========================================================================
 
+  function resetFieldGuideUiState() {
+    activeGuideFilter = 'all';
+    guideSearchQuery = '';
+    guideExpanded = false;
+    guideSpotlightRevealed = false;
+    if (els.guideSearchInput) els.guideSearchInput.value = '';
+    if (els.guideSearchClear) els.guideSearchClear.hidden = true;
+  }
+
+  function resetToolNote(el) {
+    if (!el) return;
+    if (typeof el.dataset.defaultNote !== 'string') {
+      el.dataset.defaultNote = el.textContent;
+    } else {
+      el.textContent = el.dataset.defaultNote;
+    }
+  }
+
   function switchTopic(topic, { playChime = false } = {}) {
     if (topic === 'second-order' && !isSecondOrderUnlocked()) {
       openSecondOrderTeaserModal();
@@ -3558,16 +5514,11 @@
       topic === 'second-order' || topic === 'systems-thinking'
         ? topic
         : 'first-principles';
-    activeGuideFilter = 'all';
-    guideSearchQuery = '';
-    guideExpanded = false;
-    guideSpotlightRevealed = false;
-    if (els.guideSearchInput) els.guideSearchInput.value = '';
-    if (els.guideSearchClear) els.guideSearchClear.hidden = true;
+    resetFieldGuideUiState();
     saveState();
 
     // Flip live 3D Three.js clay scene seamlessly
-    const heroSceneMode = isFpPart2Active() ? 'first-principles-part-2' : state.activeTopic;
+    const heroSceneMode = getHeroSceneMode();
     if (els.heroArtFrame) {
       els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
     }
@@ -3578,28 +5529,44 @@
     renderAll();
   }
 
-  function switchFpPart(part, { playChime = false } = {}) {
-    if (part === 2 && !isFp2Unlocked()) {
-      openFp2TeaserModal(els.fpPart2Tab);
-      return;
+  function switchModulePart(part, { playChime = false } = {}) {
+    const targetPart = part === 2 ? 2 : 1;
+    if (state.activeTopic === 'second-order') {
+      if (targetPart === 2 && !isSo2Unlocked()) {
+        openSo2TeaserModal(els.fpPart2Tab);
+        return;
+      }
+      state.activeSoPart = targetPart;
+    } else if (state.activeTopic === 'systems-thinking') {
+      if (targetPart === 2 && !isSys2Unlocked()) {
+        openSys2TeaserModal(els.fpPart2Tab);
+        return;
+      }
+      state.activeSysPart = targetPart;
+    } else {
+      if (targetPart === 2 && !isFp2Unlocked()) {
+        openFp2TeaserModal(els.fpPart2Tab);
+        return;
+      }
+      state.activeTopic = 'first-principles';
+      state.activeFpPart = targetPart;
     }
-    state.activeTopic = 'first-principles';
-    state.activeFpPart = part === 2 ? 2 : 1;
-    activeGuideFilter = 'all';
-    guideSearchQuery = '';
-    guideExpanded = false;
-    guideSpotlightRevealed = false;
-    if (els.guideSearchInput) els.guideSearchInput.value = '';
-    if (els.guideSearchClear) els.guideSearchClear.hidden = true;
+
+    resetFieldGuideUiState();
     saveState();
 
-    const heroSceneMode = isFpPart2Active() ? 'first-principles-part-2' : 'first-principles';
+    const heroSceneMode = getHeroSceneMode();
     if (els.heroArtFrame) {
       els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
     }
     if (playChime) sfx.celebrate();
     else sfx.click();
     renderAll();
+  }
+
+  function switchFpPart(part, opts) {
+    state.activeTopic = 'first-principles';
+    switchModulePart(part, opts);
   }
 
   function syncSoundButtons() {
@@ -3618,14 +5585,20 @@
     const isFP = state.activeTopic === 'first-principles';
     const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
+    const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
+    const isSys2 = isSysPart2Active();
     const fp2Unlocked = isFp2Unlocked();
     const soUnlocked = isSecondOrderUnlocked();
+    const so2Unlocked = isSo2Unlocked();
     const sysUnlocked = isSystemsUnlocked();
+    const sys2Unlocked = isSys2Unlocked();
     const fpDone = state.completedIds.length;
     const fp2Done = state.completedFp2Ids.length;
     const soDone = state.completedSecondOrderIds.length;
+    const so2Done = state.completedSo2Ids.length;
     const sysDone = state.completedSystemsIds.length;
+    const sys2Done = state.completedSys2Ids.length;
 
     const sessions = getActiveSessions();
     const doneList = getCompletedList();
@@ -3634,37 +5607,50 @@
     const pct = doneCount / total;
 
     // Live 3D clay scene mode attribute
-    const heroSceneMode = isFP2 ? 'first-principles-part-2' : state.activeTopic;
+    const heroSceneMode = getHeroSceneMode();
     if (els.heroArtFrame && els.heroArtFrame.getAttribute('data-scene-mode') !== heroSceneMode) {
       els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
     }
 
-    // Part 1 / Part 2 Segmented Switch (shown inside First Principles)
+    // Part 1 / Part 2 Segmented Switch (shown inside ALL three core modules)
     if (els.fpPartSwitch) {
-      els.fpPartSwitch.hidden = !isFP;
-      if (isFP) {
-        els.fpPart1Tab.classList.toggle('is-active', !isFP2);
-        els.fpPart1Tab.setAttribute('aria-selected', String(!isFP2));
-        els.fpPart1Count.textContent = `${fpDone}/${FP_SESSIONS.length}`;
+      els.fpPartSwitch.hidden = false;
+      const isPart2 = isSys ? isSys2 : isSO ? isSO2 : isFP2;
+      const part2Unlocked = isSys ? sys2Unlocked : isSO ? so2Unlocked : fp2Unlocked;
+      const p1Done = isSys ? sysDone : isSO ? soDone : fpDone;
+      const p1Total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : FP_SESSIONS.length;
+      const p2Done = isSys ? sys2Done : isSO ? so2Done : fp2Done;
+      const p2Total = isSys ? SYS2_SESSIONS.length : isSO ? SO2_SESSIONS.length : FP2_SESSIONS.length;
 
-        els.fpPart2Tab.classList.toggle('is-active', isFP2);
-        els.fpPart2Tab.setAttribute('aria-selected', String(isFP2));
-        els.fpPart2Lock.style.display = fp2Unlocked ? 'none' : '';
-        els.fpPart2Dot.hidden = !fp2Unlocked;
-        els.fpPart2Count.textContent = fp2Unlocked ? `${fp2Done}/${FP2_SESSIONS.length}` : 'Preview';
-      }
+      els.fpPart1Tab.classList.toggle('is-active', !isPart2);
+      els.fpPart1Tab.setAttribute('aria-selected', String(!isPart2));
+      els.fpPart1Count.textContent = `${p1Done}/${p1Total}`;
+
+      els.fpPart2Tab.classList.toggle('is-active', isPart2);
+      els.fpPart2Tab.setAttribute('aria-selected', String(isPart2));
+      els.fpPart2Lock.style.display = part2Unlocked ? 'none' : '';
+      els.fpPart2Dot.hidden = !part2Unlocked;
+      els.fpPart2Count.textContent = part2Unlocked ? `${p2Done}/${p2Total}` : 'Preview';
     }
 
     // Topic Switcher Pill (full label on desktop/a11y, crisp single-line label on <= 520px)
-    const fullTopicName = isSys
+    const fullTopicName = isSys2
+      ? 'Systems · Part 2'
+      : isSys
       ? 'Systems Thinking'
+      : isSO2
+      ? 'Second-Order · Part 2'
       : isSO
       ? 'Second-Order Thinking'
       : isFP2
       ? 'First Principles · Part 2'
       : 'First Principles';
-    const compactTopicName = isSys
+    const compactTopicName = isSys2
+      ? 'Sys · Part 2'
+      : isSys
       ? 'Systems'
+      : isSO2
+      ? 'SO · Part 2'
       : isSO
       ? 'Second-Order'
       : isFP2
@@ -3690,7 +5676,7 @@
     els.topicSoIcon.className = `topic-option-icon ${soUnlocked ? 'is-emerald' : 'is-gold'}`;
 
     if (soUnlocked) {
-      els.topicSoMeta.textContent = `${isSO ? 'Active · ' : ''}${soDone}/${SO_SESSIONS.length} sessions`;
+      els.topicSoMeta.textContent = `${isSO ? 'Active · ' : ''}P1 ${soDone}/${SO_SESSIONS.length} · P2 ${so2Done}/${SO2_SESSIONS.length}`;
       els.topicSoBadge.textContent = isSO ? 'Now' : 'Open';
       els.topicSoBadge.className = `topic-badge ${isSO ? 'is-live' : 'is-next'}`;
     } else {
@@ -3708,7 +5694,7 @@
     els.topicSysIcon.className = `topic-option-icon ${sysUnlocked ? 'is-emerald' : 'is-gold'}`;
 
     if (sysUnlocked) {
-      els.topicSysMeta.textContent = `${isSys ? 'Active · ' : ''}${sysDone}/${SYS_SESSIONS.length} sessions`;
+      els.topicSysMeta.textContent = `${isSys ? 'Active · ' : ''}P1 ${sysDone}/${SYS_SESSIONS.length} · P2 ${sys2Done}/${SYS2_SESSIONS.length}`;
       els.topicSysBadge.textContent = isSys ? 'Now' : 'Open';
       els.topicSysBadge.className = `topic-badge ${isSys ? 'is-live' : 'is-next'}`;
     } else {
@@ -3725,10 +5711,18 @@
 
     // Hero Card Copy
     const nextSession = getNextUnfinishedSession();
-    if (isSys) {
+    if (isSys2) {
+      els.heroHeading.textContent = 'Systems Thinking · Mastery';
+      els.heroLead.textContent =
+        'Find keystone connections, tame bullwhip delays, escape Shifting the Burden, govern shared commons, and climb Meadows’s full leverage ladder.';
+    } else if (isSys) {
       els.heroHeading.textContent = 'Systems Thinking';
       els.heroLead.textContent =
         'When the same problem keeps coming back, stop fixing the surface. Find the hidden loop or bottleneck—and change it once.';
+    } else if (isSO2) {
+      els.heroHeading.textContent = 'Second-Order · Mastery';
+      els.heroLead.textContent =
+        'Spot incentive crowd-out, defeat Goodhart’s Law, separate one-way from two-way doors, respect Chesterton’s Fence, and run pre-mortems.';
     } else if (isSO) {
       els.heroHeading.textContent = 'Second-Order Thinking';
       els.heroLead.textContent =
@@ -3748,15 +5742,23 @@
     els.heroNextName.textContent = `${nextSession.step}. ${nextSession.title} — ${nextSession.scenario}`;
 
     if (doneCount === 0) {
-      els.startTodayLabel.textContent = isSys
+      els.startTodayLabel.textContent = isSys2
+        ? 'Start mastery session'
+        : isSys
         ? 'Start systems session'
+        : isSO2
+        ? 'Start mastery session'
         : isSO
         ? 'Start ripple session'
         : isFP2
         ? 'Start mastery session'
         : "Start today's session";
-      els.heroMetaNote.textContent = isSys
+      els.heroMetaNote.textContent = isSys2
+        ? '2 min · Keystone, Bullwhip, Commons & Meadows'
+        : isSys
         ? '2 min · Iceberg, Bottlenecks & Leverage'
+        : isSO2
+        ? '2 min · Goodhart, Type 1/2 Doors & Pre-Mortem'
         : isSO
         ? '2 min · 3-Row Chain & 10-10-10'
         : isFP2
@@ -3764,8 +5766,12 @@
         : '2 min · Interactive clay blocks';
     } else if (doneCount < total) {
       els.startTodayLabel.textContent = `Continue stone ${nextSession.step}`;
-      els.heroMetaNote.textContent = isSys
+      els.heroMetaNote.textContent = isSys2
+        ? `${doneCount} of ${total} complete · Systems Part 2 Mastery`
+        : isSys
         ? `${doneCount} of ${total} complete · Iceberg, Bottlenecks & Leverage`
+        : isSO2
+        ? `${doneCount} of ${total} complete · Second-Order Part 2 Mastery`
         : isSO
         ? `${doneCount} of ${total} complete · 3-Row Chain & 10-10-10`
         : isFP2
@@ -3773,12 +5779,16 @@
         : `${doneCount} of ${total} complete · 2 min`;
     } else {
       els.startTodayLabel.textContent = 'Replay any session';
-      els.heroMetaNote.textContent = isSys
-        ? 'All 5 Systems Thinking stones complete'
+      els.heroMetaNote.textContent = isSys2
+        ? 'All 5 Systems Mastery stones complete'
+        : isSys
+        ? 'All 5 Systems Part 1 stones complete'
+        : isSO2
+        ? 'All 5 Second-Order Mastery stones complete'
         : isSO
-        ? 'All 5 Second-Order stones complete'
+        ? 'All 5 Second-Order Part 1 stones complete'
         : isFP2
-        ? 'All 5 Part 2 Mastery stones complete'
+        ? 'All 5 First Principles Mastery stones complete'
         : 'All 5 Part 1 stones unlocked';
     }
   }
@@ -3787,21 +5797,31 @@
     const isFP = state.activeTopic === 'first-principles';
     const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
+    const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
+    const isSys2 = isSysPart2Active();
     const sessions = getActiveSessions();
     const doneList = getCompletedList();
     const activeSession = getNextUnfinishedSession();
     const allDone = doneList.length >= sessions.length;
 
-    els.pathHeading.textContent = isSys
+    els.pathHeading.textContent = isSys2
+      ? 'Systems Thinking · Part 2 Path'
+      : isSys
       ? 'Systems Thinking Path'
+      : isSO2
+      ? 'Second-Order · Part 2 Path'
       : isSO
       ? 'Second-Order Thinking Path'
       : isFP2
       ? 'First Principles · Part 2 Path'
       : 'First Principles Path';
-    els.pathSub.textContent = isSys
+    els.pathSub.textContent = isSys2
+      ? 'Five iconic systems dynamics classics—from Yellowstone’s wolves and MIT’s Beer Game to Shared Commons and Meadows’s Leverage Ladder.'
+      : isSys
       ? 'Five repeating patterns from work and home. Tap a stone to dive below the surface and find the leverage point.'
+      : isSO2
+      ? 'Five deep second-order traps—Haifa’s daycare fine, Goodhart’s quota, Type 1 vs. Type 2 doors, Chesterton’s Fence, and Gary Klein’s Pre-Mortem.'
       : isSO
       ? 'Five real choices from work and home. Tap a stone to map the 1st, 2nd, and 3rd ripples.'
       : isFP2
@@ -3877,7 +5897,17 @@
         ? 'Unlocked — trace 2nd and 3rd ripples across 5 stones'
         : `Unlocks after all ${FP_SESSIONS.length} First Principles stones — or preview now`;
       els.portalPill.textContent = unlocked ? 'Open' : `${state.completedIds.length} / ${FP_SESSIONS.length}`;
-    } else if (isSO) {
+    } else if (isSO && !isSO2) {
+      const unlocked = isSo2Unlocked();
+      els.portalTitle.textContent = 'Second-Order · Part 2: Mastery';
+      els.portalBtn.classList.toggle('is-unlocked', unlocked);
+      els.portalLockIcon.hidden = unlocked;
+      els.portalStarIcon.hidden = !unlocked;
+      els.portalDesc.textContent = unlocked
+        ? 'Unlocked — Haifa fine, Goodhart’s Law, Type 1/2 Doors, Chesterton’s Fence & Pre-Mortems'
+        : `Unlocks after all ${SO_SESSIONS.length} Part 1 stones — or preview now`;
+      els.portalPill.textContent = unlocked ? 'Open' : `${state.completedSecondOrderIds.length} / ${SO_SESSIONS.length}`;
+    } else if (isSO2) {
       const unlocked = isSystemsUnlocked();
       els.portalTitle.textContent = 'Systems Thinking';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
@@ -3887,6 +5917,16 @@
         ? 'Unlocked — spot hidden loops, bottlenecks, and leverage points'
         : `Unlocks after all ${SO_SESSIONS.length} Second-Order stones — or preview now`;
       els.portalPill.textContent = unlocked ? 'Open' : `${state.completedSecondOrderIds.length} / ${SO_SESSIONS.length}`;
+    } else if (isSys && !isSys2) {
+      const unlocked = isSys2Unlocked();
+      els.portalTitle.textContent = 'Systems Thinking · Part 2: Mastery';
+      els.portalBtn.classList.toggle('is-unlocked', unlocked);
+      els.portalLockIcon.hidden = unlocked;
+      els.portalStarIcon.hidden = !unlocked;
+      els.portalDesc.textContent = unlocked
+        ? 'Unlocked — Yellowstone wolves, Beer Game bullwhip, Shifting the Burden, Commons & Meadows'
+        : `Unlocks after all ${SYS_SESSIONS.length} Part 1 stones — or preview now`;
+      els.portalPill.textContent = unlocked ? 'Open' : `${state.completedSystemsIds.length} / ${SYS_SESSIONS.length}`;
     } else {
       els.portalTitle.textContent = 'Inversion';
       els.portalBtn.classList.toggle('is-unlocked', allDone);
@@ -3894,8 +5934,8 @@
       els.portalStarIcon.hidden = !allDone;
       els.portalDesc.textContent = allDone
         ? 'Ready to preview — flip hard problems backwards'
-        : `Unlocks after all ${SYS_SESSIONS.length} Systems Thinking stones`;
-      els.portalPill.textContent = allDone ? 'Unlocked' : `${state.completedSystemsIds.length} / ${SYS_SESSIONS.length}`;
+        : `Unlocks after all ${SYS2_SESSIONS.length} Systems Mastery stones`;
+      els.portalPill.textContent = allDone ? 'Unlocked' : `${state.completedSys2Ids.length} / ${SYS2_SESSIONS.length}`;
     }
 
     requestAnimationFrame(drawWindingCurve);
@@ -3948,14 +5988,30 @@
   function renderApplySection() {
     const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
+    const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
-    if (isSys) {
+    const isSys2 = isSysPart2Active();
+    if (isSys2) {
+      els.applyHeading.textContent = 'Build a System Architecture Blueprint';
+      els.applyLead.textContent =
+        'Diagnose a chronic repeating archetype, locate its keystone node and hidden delay, pick a high Meadows lever, and lock in deliberate slack.';
+      els.applyWorkLabel.textContent = 'Blueprint a work system';
+      els.applyPersonalLabel.textContent = 'Blueprint a personal system';
+      els.savedPeelsTitle.textContent = 'Your saved System Blueprints';
+    } else if (isSys) {
       els.applyHeading.textContent = 'Redesign a repeating system';
       els.applyLead.textContent =
         'Bring one problem that keeps coming back at work or home. Map its inflows, outflows, and bottleneck—then pick a stronger leverage level.';
       els.applyWorkLabel.textContent = 'Fix a work system';
       els.applyPersonalLabel.textContent = 'Fix a personal system';
       els.savedPeelsTitle.textContent = 'Your saved system redesigns';
+    } else if (isSO2) {
+      els.applyHeading.textContent = 'Build a Decision Pre-Mortem Brief';
+      els.applyLead.textContent =
+        'Classify your decision’s door reversibility, map stakeholder reactions and Goodhart counter-metrics, and write a 12-month pre-mortem with a tripwire.';
+      els.applyWorkLabel.textContent = 'Stress-test a work decision';
+      els.applyPersonalLabel.textContent = 'Stress-test a personal decision';
+      els.savedPeelsTitle.textContent = 'Your saved Decision Briefs';
     } else if (isSO) {
       els.applyHeading.textContent = 'Map your own decision';
       els.applyLead.textContent =
@@ -3985,9 +6041,15 @@
   function renderSavedItems() {
     const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
+    const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
-    const items = isSys
+    const isSys2 = isSysPart2Active();
+    const items = isSys2
+      ? state.savedSys2Blueprints
+      : isSys
       ? state.savedSystems
+      : isSO2
+      ? state.savedSo2Maps
       : isSO
       ? state.savedChains
       : isFP2
@@ -4020,8 +6082,12 @@
 
       const subEl = document.createElement('span');
       subEl.className = 'saved-item-fact';
-      if (isSys) {
+      if (isSys2) {
+        subEl.textContent = `${item.archetype} · Lever: ${item.lever}${item.slack ? ` · Slack: ${item.slack}` : ''}`;
+      } else if (isSys) {
         subEl.textContent = `${item.level} · Stock: ${item.stock} · Stuck at: ${item.bottleneck}`;
+      } else if (isSO2) {
+        subEl.textContent = `${item.door}${item.tripwire ? ` · Tripwire: ${item.tripwire}` : ''}`;
       } else if (isSO) {
         const valTag = item.val3 === '+' ? '+' : '-';
         subEl.textContent = `Row 3 (${valTag}): ${item.row3}${item.h10y ? ` · 10y: ${item.h10y}` : ''}`;
@@ -4036,13 +6102,33 @@
       const actions = document.createElement('div');
       actions.className = 'saved-item-actions';
 
+      const copyLabel = isSys2
+        ? 'Copy Blueprint'
+        : isSO2
+        ? 'Copy Brief'
+        : isFP2
+        ? 'Copy Page'
+        : 'Copy';
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'saved-copy-btn';
-      copyBtn.textContent = isFP2 ? 'Copy Page' : 'Copy';
+      copyBtn.textContent = copyLabel;
       copyBtn.setAttribute('aria-label', `Copy saved item: ${item.move}`);
       copyBtn.addEventListener('click', () => {
-        const summary = isSys
+        const summary = isSys2
+          ? [
+              `SYSTEM ARCHITECTURE BLUEPRINT (${item.date || ''})`,
+              `Repeating pattern: ${item.problem}`,
+              `Archetype: ${item.archetype}`,
+              `Keystone node: ${item.keystone}`,
+              item.delay ? `Hidden delay: ${item.delay}` : '',
+              `Missing info flow: ${item.infoflow}`,
+              `Meadows lever (${item.lever}): ${item.move}`,
+              `Deliberate slack: ${item.slack}`
+            ]
+              .filter(Boolean)
+              .join('\n')
+          : isSys
           ? [
               `Repeating problem: ${item.problem}`,
               `Stock: ${item.stock}`,
@@ -4053,6 +6139,20 @@
             ]
               .filter(Boolean)
               .join(' | ')
+          : isSO2
+          ? [
+              `DECISION PRE-MORTEM BRIEF (${item.date || ''})`,
+              `Decision: ${item.decision}`,
+              `Reversibility: ${item.door}`,
+              `Row 2 reaction: ${item.reaction}`,
+              item.gaming ? `Gaming / norm risk: ${item.gaming}` : '',
+              `Counter-metric guardrail: ${item.guardrail}`,
+              item.premortem ? `12-month pre-mortem: ${item.premortem}` : '',
+              `Upgraded move / trial: ${item.move}`,
+              `Pre-committed tripwire: ${item.tripwire}`
+            ]
+              .filter(Boolean)
+              .join('\n')
           : isSO
           ? [
               `Decision: ${item.decision}`,
@@ -4091,7 +6191,7 @@
           sfx.lock();
           copyBtn.textContent = 'Copied';
           window.setTimeout(() => {
-            copyBtn.textContent = isFP2 ? 'Copy Page' : 'Copy';
+            copyBtn.textContent = copyLabel;
           }, 1800);
         });
       });
@@ -4103,8 +6203,12 @@
       delBtn.textContent = 'Remove';
       delBtn.setAttribute('aria-label', `Remove saved item: ${item.move}`);
       delBtn.addEventListener('click', () => {
-        if (isSys) {
+        if (isSys2) {
+          state.savedSys2Blueprints = state.savedSys2Blueprints.filter((b) => b.id !== item.id);
+        } else if (isSys) {
           state.savedSystems = state.savedSystems.filter((s) => s.id !== item.id);
+        } else if (isSO2) {
+          state.savedSo2Maps = state.savedSo2Maps.filter((m) => m.id !== item.id);
         } else if (isSO) {
           state.savedChains = state.savedChains.filter((c) => c.id !== item.id);
         } else if (isFP2) {
@@ -4133,46 +6237,76 @@
     spot: '1',
     check: '1',
     traps: '1',
+    incentives: '1',
     see: '1',
+    archetypes: '1',
     dig: '2',
     strip: '2',
     time: '2',
+    doors: '2',
     loops: '2',
+    dynamics: '2',
     rebuild: '3',
     test: '3',
     cases: '3',
-    leverage: '3'
+    horizon: '3',
+    leverage: '3',
+    meadows: '3'
   };
 
   function getActiveGuideBundle() {
     const isFP2 = isFpPart2Active();
     const isSO = state.activeTopic === 'second-order';
+    const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
+    const isSys2 = isSysPart2Active();
     return {
-      topic: isFP2 ? 'first-principles-part-2' : state.activeTopic,
-      topicLabel: isSys
+      topic: isSys2
+        ? 'systems-thinking-part-2'
+        : isSO2
+        ? 'second-order-part-2'
+        : isFP2
+        ? 'first-principles-part-2'
+        : state.activeTopic,
+      topicLabel: isSys2
+        ? 'Systems · Part 2'
+        : isSys
         ? 'Systems Thinking'
+        : isSO2
+        ? 'Second-Order · Part 2'
         : isSO
         ? 'Second-Order'
         : isFP2
         ? 'First Principles · Part 2'
         : 'First Principles',
-      artSrc: isSys
+      artSrc: isSys2
+        ? './assets/sunlit-sys2-hero.jpg'
+        : isSys
         ? './assets/sunlit-systems-hero.jpg'
+        : isSO2
+        ? './assets/sunlit-so2-hero.jpg'
         : isSO
         ? './assets/sunlit-second-order-hero.jpg'
         : isFP2
         ? './assets/sunlit-fp2-hero.jpg'
         : './assets/sunlit-hero.jpg',
-      filters: isSys
+      filters: isSys2
+        ? SYS2_FIELD_GUIDE_FILTERS
+        : isSys
         ? SYS_FIELD_GUIDE_FILTERS
+        : isSO2
+        ? SO2_FIELD_GUIDE_FILTERS
         : isSO
         ? SO_FIELD_GUIDE_FILTERS
         : isFP2
         ? FP2_FIELD_GUIDE_FILTERS
         : FP_FIELD_GUIDE_FILTERS,
-      rules: isSys
+      rules: isSys2
+        ? SYS2_FIELD_GUIDE_RULES
+        : isSys
         ? SYS_FIELD_GUIDE_RULES
+        : isSO2
+        ? SO2_FIELD_GUIDE_RULES
         : isSO
         ? SO_FIELD_GUIDE_RULES
         : isFP2
@@ -4350,9 +6484,9 @@
           sy = (loadedImg.naturalHeight - sh) * 0.54;
         }
         ctx.drawImage(loadedImg, sx, sy, sw, sh, pad, pad, cardW, artH);
-      } else if (bundle.topic === 'systems-thinking') {
+      } else if (isSystemsModule(bundle.topic)) {
         drawSystemsLoopArt(ctx, pad, pad, cardW, artH);
-      } else if (bundle.topic === 'second-order') {
+      } else if (isSecondOrderModule(bundle.topic)) {
         drawSecondOrderDominoArt(ctx, pad, pad, cardW, artH);
       } else {
         drawFallbackClayArt(ctx, pad, pad, cardW, artH);
@@ -4465,10 +6599,16 @@
 
     els.guideHeading.textContent = `${rules.length}-Rule Field Guide`;
     els.guideSub.textContent =
-      topic === 'systems-thinking'
+      topic === 'systems-thinking-part-2'
+        ? 'Mastery cards for system archetypes, bullwhip delays, shared commons, and Meadows’s full leverage ladder.'
+        : topic === 'systems-thinking'
         ? 'Draw one card when a problem repeats, flip any card to test yourself, or pin your go-to leverage rules.'
+        : topic === 'second-order-part-2'
+        ? 'Mastery cards for incentive crowd-out, Goodhart’s Law, Type 1/2 doors, Chesterton’s Fence, and pre-mortems.'
         : topic === 'second-order'
         ? 'Draw one card before a big call, flip any card to test yourself, or pin your favorite second-order checks.'
+        : topic === 'first-principles-part-2'
+        ? 'Mastery cards for F/R/H/G source checks, solution-free goals, real limits, and short step chains.'
         : 'Draw one card before a tough call, flip any card to test yourself, or pin your favorites to your pocket.';
 
     renderGuideSpotlight(bundle);
@@ -4833,7 +6973,9 @@
       FP_SESSIONS.find((s) => s.id === sessionId) ||
       FP2_SESSIONS.find((s) => s.id === sessionId) ||
       SO_SESSIONS.find((s) => s.id === sessionId) ||
+      SO2_SESSIONS.find((s) => s.id === sessionId) ||
       SYS_SESSIONS.find((s) => s.id === sessionId) ||
+      SYS2_SESSIONS.find((s) => s.id === sessionId) ||
       getActiveSessions()[0]
     );
   }
@@ -4848,12 +6990,12 @@
     els.viewShare.hidden = true;
     els.moveFeedback.hidden = true;
 
-    if (session.module === 'systems-thinking') {
+    if (isSystemsModule(session.module)) {
       els.viewPeel.hidden = true;
       els.viewChain.hidden = true;
       els.viewSystem.hidden = false;
       initSystemsStage(session);
-    } else if (session.module === 'second-order') {
+    } else if (isSecondOrderModule(session.module)) {
       els.viewPeel.hidden = true;
       els.viewSystem.hidden = true;
       els.viewChain.hidden = false;
@@ -4915,15 +7057,19 @@
       renderFpWhys(session.whys);
     }
     if (session.tool === 'gates' && session.gates) {
+      resetToolNote(els.fpGateNote);
       renderFpSessionGates(session.gates);
     }
     if (session.tool === 'frhg' && session.frhgClaims) {
+      resetToolNote(els.fp2FrhgNote);
       renderFp2FrhgToy(session.frhgClaims);
     }
     if (session.tool === 'goal' && session.goalRungs) {
+      resetToolNote(els.fp2GoalNote);
       renderFp2GoalStaircase(session.goalRungs);
     }
     if (session.tool === 'limit' && session.limitBranches) {
+      resetToolNote(els.fp2LimitNote);
       renderFp2LimitTree(session.limitBranches);
     }
     if (session.tool === 'chain') {
@@ -5155,6 +7301,15 @@
     }
   }
 
+  // Second-Order Part 2 interactive micro-toy state
+  let so2SeenLenses = new Set();
+  let so2ActiveLens = -1;
+  let so2SeenGoodhart = new Set();
+  let so2ActiveGoodhart = -1;
+  let so2SolvedDoors = new Set();
+  let so2SeenStakeholders = new Set();
+  let so2ActiveStakeholder = -1;
+
   function initSecondOrderStage(session) {
     soRowIndex = 0;
     soMappedRows = [];
@@ -5162,6 +7317,13 @@
     soCheckedGates = new Set();
     soSeenHorizons = new Set(['10m']);
     soCurrentHorizonIdx = 0;
+    so2SeenLenses = new Set();
+    so2ActiveLens = -1;
+    so2SeenGoodhart = new Set();
+    so2ActiveGoodhart = -1;
+    so2SolvedDoors = new Set();
+    so2SeenStakeholders = new Set();
+    so2ActiveStakeholder = -1;
 
     els.soStageContextChip.textContent = `${session.domain} · ${session.scenario}`;
     els.soStageContextChip.classList.toggle('is-personal', session.domain === 'Personal');
@@ -5172,18 +7334,218 @@
     els.soBottomBar.hidden = true;
     els.chainBoard.classList.remove('is-bottom-lens');
 
-    // Optional interactive tool (Stone 3 Dial / Stone 5 Gates)
+    // Optional interactive tools (Part 1 & Part 2 micro-toys)
     els.soDialBox.hidden = session.tool !== 'dial';
     els.soGateBox.hidden = session.tool !== 'gates';
+    if (els.so2IncentiveBox) els.so2IncentiveBox.hidden = session.tool !== 'incentive';
+    if (els.so2GoodhartBox) els.so2GoodhartBox.hidden = session.tool !== 'goodhart';
+    if (els.so2DoorBox) els.so2DoorBox.hidden = session.tool !== 'door';
+    if (els.so2StakeholderBox) els.so2StakeholderBox.hidden = session.tool !== 'stakeholder';
+    if (els.so2CompoundBox) els.so2CompoundBox.hidden = session.tool !== 'compound';
 
     if (session.tool === 'dial' && session.horizons) {
       renderHorizonDial(session.horizons);
     }
     if (session.tool === 'gates' && session.gates) {
+      resetToolNote(els.soGateNote);
       renderSessionGates(session.gates);
+    }
+    if (session.tool === 'incentive' && session.incentiveLenses) {
+      resetToolNote(els.so2IncentiveNote);
+      renderSo2IncentiveAudit(session.incentiveLenses);
+    }
+    if (session.tool === 'goodhart' && session.goodhartDesigns) {
+      resetToolNote(els.so2GoodhartNote);
+      renderSo2GoodhartCards(session.goodhartDesigns);
+    }
+    if (session.tool === 'door' && session.doorItems) {
+      resetToolNote(els.so2DoorNote);
+      renderSo2DoorClassifier(session.doorItems);
+    }
+    if (session.tool === 'stakeholder' && session.stakeholders) {
+      resetToolNote(els.so2StakeholderNote);
+      renderSo2StakeholderMap(session.stakeholders);
+    }
+    if (session.tool === 'compound') {
+      if (els.so2CompoundSlider) els.so2CompoundSlider.value = '-2';
+      updateSo2CompoundSlider(-2);
     }
 
     renderSecondOrderChain();
+  }
+
+  function renderSo2IncentiveAudit(lenses) {
+    els.so2IncentiveGrid.innerHTML = '';
+    lenses.forEach((lens, idx) => {
+      const seen = so2SeenLenses.has(lens.id);
+      const active = so2ActiveLens === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mastery-lens-btn${active ? ' is-active' : ''}${seen ? ' is-seen' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+
+      const tag = document.createElement('span');
+      tag.className = 'mastery-lens-tag';
+      tag.textContent = lens.tag;
+      const title = document.createElement('span');
+      title.className = 'mastery-lens-title';
+      title.textContent = lens.title;
+      btn.append(tag, title);
+
+      btn.addEventListener('click', () => {
+        so2SeenLenses.add(lens.id);
+        so2ActiveLens = idx;
+        sfx.lock();
+        els.so2IncentiveNote.textContent = lens.note;
+        renderSo2IncentiveAudit(lenses);
+      });
+      els.so2IncentiveGrid.appendChild(btn);
+    });
+    const allDone = so2SeenLenses.size >= lenses.length;
+    els.so2IncentiveCount.textContent = allDone
+      ? '4 / 4 checked ✓'
+      : `${so2SeenLenses.size} / ${lenses.length} checked`;
+    els.so2IncentiveCount.classList.toggle('is-explored', allDone);
+  }
+
+  function renderSo2GoodhartCards(designs) {
+    els.so2GoodhartCards.innerHTML = '';
+    designs.forEach((d, idx) => {
+      const active = so2ActiveGoodhart === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `limit-branch${active ? ' is-active' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+
+      const cond = document.createElement('span');
+      cond.className = 'limit-branch-cond';
+      cond.textContent = d.cond;
+      const act = document.createElement('span');
+      act.className = 'limit-branch-act';
+      act.textContent = d.action;
+      btn.append(cond, act);
+
+      btn.addEventListener('click', () => {
+        so2SeenGoodhart.add(d.id);
+        so2ActiveGoodhart = idx;
+        if (d.id === 'raw') sfx.wobble();
+        else sfx.lock();
+        els.so2GoodhartNote.textContent = d.note;
+        renderSo2GoodhartCards(designs);
+      });
+      els.so2GoodhartCards.appendChild(btn);
+    });
+    const allDone = so2SeenGoodhart.size >= designs.length;
+    els.so2GoodhartCount.textContent = allDone
+      ? '3 / 3 tested ✓'
+      : `${so2SeenGoodhart.size} / ${designs.length} tested`;
+    els.so2GoodhartCount.classList.toggle('is-explored', allDone);
+  }
+
+  function renderSo2DoorClassifier(items) {
+    els.so2DoorList.innerHTML = '';
+    items.forEach((item) => {
+      const solved = so2SolvedDoors.has(item.id);
+      const li = document.createElement('li');
+      li.className = `frhg-item${solved ? ' is-solved' : ''}`;
+
+      const text = document.createElement('span');
+      text.className = 'frhg-claim';
+      text.textContent = item.text;
+
+      const group = document.createElement('div');
+      group.className = 'frhg-toggle';
+
+      ['T1', 'T2'].forEach((tag) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `frhg-pill is-door-pill${solved && item.answer === tag ? ' is-right' : ''}`;
+        btn.textContent = tag;
+        btn.disabled = solved;
+        btn.addEventListener('click', () => {
+          if (tag === item.answer) {
+            so2SolvedDoors.add(item.id);
+            sfx.lock();
+            els.so2DoorNote.textContent = item.note;
+            renderSo2DoorClassifier(items);
+          } else {
+            sfx.wobble();
+            btn.classList.add('is-wrong');
+            els.so2DoorNote.textContent =
+              tag === 'T1'
+                ? 'Actually easily reversible (T2)—walk through fast and test instead of stalling!'
+                : 'Careful! That choice is hard and expensive to unwind (Type 1 One-Way Door).';
+            window.setTimeout(() => btn.classList.remove('is-wrong'), 500);
+          }
+        });
+        group.appendChild(btn);
+      });
+
+      li.append(text, group);
+      els.so2DoorList.appendChild(li);
+    });
+    const allDone = so2SolvedDoors.size >= items.length;
+    els.so2DoorCount.textContent = allDone
+      ? '4 / 4 sorted ✓'
+      : `${so2SolvedDoors.size} / ${items.length} sorted`;
+    els.so2DoorCount.classList.toggle('is-explored', allDone);
+  }
+
+  function renderSo2StakeholderMap(stakeholders) {
+    els.so2StakeholderGrid.innerHTML = '';
+    stakeholders.forEach((actor, idx) => {
+      const seen = so2SeenStakeholders.has(actor.id);
+      const active = so2ActiveStakeholder === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mastery-lens-btn${active ? ' is-active' : ''}${seen ? ' is-seen' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+
+      const tag = document.createElement('span');
+      tag.className = 'mastery-lens-tag';
+      tag.textContent = actor.tag;
+      const title = document.createElement('span');
+      title.className = 'mastery-lens-title';
+      title.textContent = actor.title;
+      btn.append(tag, title);
+
+      btn.addEventListener('click', () => {
+        so2SeenStakeholders.add(actor.id);
+        so2ActiveStakeholder = idx;
+        sfx.lock();
+        els.so2StakeholderNote.textContent = actor.note;
+        renderSo2StakeholderMap(stakeholders);
+      });
+      els.so2StakeholderGrid.appendChild(btn);
+    });
+    const allDone = so2SeenStakeholders.size >= stakeholders.length;
+    els.so2StakeholderCount.textContent = allDone
+      ? '4 / 4 traced ✓'
+      : `${so2SeenStakeholders.size} / ${stakeholders.length} traced`;
+    els.so2StakeholderCount.classList.toggle('is-explored', allDone);
+  }
+
+  function updateSo2CompoundSlider(weeklyPct) {
+    const r = Math.max(-3, Math.min(3, Number(weeklyPct) || 0));
+    const mult = Math.pow(1 + r / 100, 52);
+    const isPositive = r >= 0;
+    const barPct = Math.min(100, Math.max(6, Math.round((mult / 4.65) * 100)));
+    els.so2CompoundPill.textContent = `${r > 0 ? '+' : ''}${r}% / wk`;
+    els.so2CompoundPill.classList.toggle('is-explored', r > 0);
+    els.so2CompoundVal.textContent = `${mult.toFixed(2)}×`;
+    els.so2CompoundVal.classList.toggle('is-safe', isPositive);
+    els.so2CompoundFill.style.width = `${barPct}%`;
+    els.so2CompoundFill.classList.toggle('is-safe', isPositive);
+    if (r < 0) {
+      els.so2CompoundSub.textContent = `sharp capacity left after 52 weeks of ${r}% weekly leaks`;
+      els.so2CompoundNote.textContent = `At ${r}%/week, 52 tiny leaks leave just ${Math.round(mult * 100)}% of your energy—run a pre-mortem before saying yes.`;
+    } else if (r === 0) {
+      els.so2CompoundSub.textContent = 'flat baseline over 52 weeks (no net leak or edge)';
+      els.so2CompoundNote.textContent = 'Slide right to see positive compounding—or left to see how small recurring yeses silently drain a year.';
+    } else {
+      els.so2CompoundSub.textContent = `compounded output after 52 weeks of +${r}% protected weekly focus`;
+      els.so2CompoundNote.textContent = `Protecting just +${r}% weekly focus compounds to ${mult.toFixed(2)}× over a year—protect your core habits like gold.`;
+    }
   }
 
   function renderHorizonDial(horizons) {
@@ -5263,7 +7625,7 @@
   }
 
   function renderSecondOrderChain() {
-    if (!activeSession || activeSession.module !== 'second-order') return;
+    if (!activeSession || !isSecondOrderModule(activeSession.module)) return;
     const rows = activeSession.rows;
 
     syncDominoRippleBar();
@@ -5366,7 +7728,7 @@
   }
 
   function handleBottomRowLensClick() {
-    if (!activeSession || activeSession.module !== 'second-order') return;
+    if (!activeSession || !isSecondOrderModule(activeSession.module)) return;
 
     if (!soBottomLensActive) {
       soBottomLensActive = true;
@@ -5386,6 +7748,18 @@
   // Systems Thinking Iceberg Stage + Bottleneck Visualizer + Leverage Stairs
   // =========================================================================
 
+  // Systems Thinking Part 2 interactive micro-toy state
+  let sys2KeystoneFound = false;
+  let sys2ActiveKeystone = -1;
+  let sys2DelayModeIdx = 0;
+  let sys2SeenArchetypes = new Set();
+  let sys2ActiveArchetype = -1;
+  let sys2CommonsSyncs = 0;
+  let sys2CommonsRuleOn = false;
+  let sys2CommonsBlockedCount = 0;
+  let sys2SeenMeadows = new Set();
+  let sys2ActiveMeadows = -1;
+
   function initSystemsStage(session) {
     sysLayerIndex = 0;
     sysMappedLayers = [];
@@ -5394,6 +7768,16 @@
     sysTestedBars = new Set();
     sysExploredStairs = new Set();
     sysSelectedStairIdx = -1;
+    sys2KeystoneFound = false;
+    sys2ActiveKeystone = -1;
+    sys2DelayModeIdx = 0;
+    sys2SeenArchetypes = new Set();
+    sys2ActiveArchetype = -1;
+    sys2CommonsSyncs = 0;
+    sys2CommonsRuleOn = false;
+    sys2CommonsBlockedCount = 0;
+    sys2SeenMeadows = new Set();
+    sys2ActiveMeadows = -1;
 
     els.sysStageContextChip.textContent = `${session.domain} · ${session.scenario}`;
     els.sysStageContextChip.classList.toggle('is-personal', session.domain === 'Personal');
@@ -5406,15 +7790,233 @@
 
     els.sysBottleneckBox.hidden = session.tool !== 'bottleneck';
     els.sysStaircaseBox.hidden = session.tool !== 'staircase';
+    if (els.sys2KeystoneBox) els.sys2KeystoneBox.hidden = session.tool !== 'keystone';
+    if (els.sys2DelayBox) els.sys2DelayBox.hidden = session.tool !== 'delay-sim';
+    if (els.sys2ArchetypeBox) els.sys2ArchetypeBox.hidden = session.tool !== 'archetype';
+    if (els.sys2CommonsBox) els.sys2CommonsBox.hidden = session.tool !== 'commons';
+    if (els.sys2MeadowsBox) els.sys2MeadowsBox.hidden = session.tool !== 'meadows';
 
     if (session.tool === 'bottleneck' && session.bars) {
+      resetToolNote(els.sysBottleneckNote);
       renderBottleneckBars(session.bars);
     }
     if (session.tool === 'staircase' && session.stairs) {
+      resetToolNote(els.sysStaircaseNote);
       renderSessionStaircase(session.stairs);
+    }
+    if (session.tool === 'keystone' && session.keystoneNodes) {
+      resetToolNote(els.sys2KeystoneNote);
+      renderSys2KeystoneFinder(session.keystoneNodes);
+    }
+    if (session.tool === 'delay-sim' && session.delayModes) {
+      renderSys2DelaySim(session.delayModes);
+    }
+    if (session.tool === 'archetype' && session.archetypeLoops) {
+      resetToolNote(els.sys2ArchetypeNote);
+      renderSys2ArchetypeInspector(session.archetypeLoops);
+    }
+    if (session.tool === 'commons') {
+      renderSys2CommonsMeter();
+    }
+    if (session.tool === 'meadows' && session.meadowsRungs) {
+      resetToolNote(els.sys2MeadowsNote);
+      renderSys2MeadowsLadder(session.meadowsRungs);
     }
 
     renderSystemsIcebergStage();
+  }
+
+  function renderSys2KeystoneFinder(nodes) {
+    els.sys2KeystoneGrid.innerHTML = '';
+    nodes.forEach((node, idx) => {
+      const active = sys2ActiveKeystone === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mastery-lens-btn${node.isKeystone ? ' is-keystone' : ''}${active ? ' is-active' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+
+      const tag = document.createElement('span');
+      tag.className = 'mastery-lens-tag';
+      tag.textContent = node.tag;
+      const title = document.createElement('span');
+      title.className = 'mastery-lens-title';
+      title.textContent = node.title;
+      btn.append(tag, title);
+
+      btn.addEventListener('click', () => {
+        sys2ActiveKeystone = idx;
+        if (node.isKeystone) {
+          sys2KeystoneFound = true;
+          sfx.lock();
+        } else {
+          sfx.wobble();
+        }
+        els.sys2KeystoneNote.textContent = node.note;
+        renderSys2KeystoneFinder(nodes);
+      });
+      els.sys2KeystoneGrid.appendChild(btn);
+    });
+    els.sys2KeystoneCount.textContent = sys2KeystoneFound ? 'Keystone found ✓' : 'Find keystone';
+    els.sys2KeystoneCount.classList.toggle('is-explored', sys2KeystoneFound);
+  }
+
+  function renderSys2DelaySim(modes) {
+    els.sys2DelayModes.innerHTML = '';
+    const activeMode = modes[sys2DelayModeIdx] || modes[0];
+    modes.forEach((m, idx) => {
+      const active = idx === sys2DelayModeIdx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `delay-mode-btn ${m.id === 'damped' ? 'is-damped' : 'is-panic'}${active ? ' is-active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(active));
+      btn.textContent = m.label;
+      btn.addEventListener('click', () => {
+        sys2DelayModeIdx = idx;
+        if (m.id === 'damped') sfx.lock();
+        else sfx.wobble();
+        renderSys2DelaySim(modes);
+      });
+      els.sys2DelayModes.appendChild(btn);
+    });
+
+    els.sys2DelayBars.innerHTML = '';
+    activeMode.bars.forEach((val, idx) => {
+      const col = document.createElement('div');
+      col.className = 'delay-wave-col';
+      const bar = document.createElement('span');
+      bar.className = `delay-wave-bar${activeMode.id === 'damped' ? ' is-damped' : ''}`;
+      bar.style.height = `${Math.max(12, Math.round(val * 0.68))}px`;
+      const lbl = document.createElement('span');
+      lbl.className = 'delay-wave-lbl';
+      lbl.textContent = `W${idx * 2 + 2}`;
+      col.append(bar, lbl);
+      els.sys2DelayBars.appendChild(col);
+    });
+
+    els.sys2DelayPill.textContent = activeMode.pill;
+    els.sys2DelayPill.classList.toggle('is-explored', activeMode.id === 'damped');
+    els.sys2DelayNote.textContent = activeMode.note;
+  }
+
+  function renderSys2ArchetypeInspector(loops) {
+    els.sys2ArchetypeCards.innerHTML = '';
+    loops.forEach((loop, idx) => {
+      const active = sys2ActiveArchetype === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `limit-branch${active ? ' is-active' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+
+      const cond = document.createElement('span');
+      cond.className = 'limit-branch-cond';
+      cond.textContent = loop.cond;
+      const act = document.createElement('span');
+      act.className = 'limit-branch-act';
+      act.textContent = loop.action;
+      btn.append(cond, act);
+
+      btn.addEventListener('click', () => {
+        sys2SeenArchetypes.add(loop.id);
+        sys2ActiveArchetype = idx;
+        if (loop.id === 'fundamental') sfx.lock();
+        else sfx.click();
+        els.sys2ArchetypeNote.textContent = loop.note;
+        renderSys2ArchetypeInspector(loops);
+      });
+      els.sys2ArchetypeCards.appendChild(btn);
+    });
+    const allDone = sys2SeenArchetypes.size >= loops.length;
+    els.sys2ArchetypeCount.textContent = allDone
+      ? '3 / 3 loops ✓'
+      : `${sys2SeenArchetypes.size} / ${loops.length} loops`;
+    els.sys2ArchetypeCount.classList.toggle('is-explored', allDone);
+  }
+
+  function renderSys2CommonsMeter() {
+    const rawFocus = Math.max(8, 100 - sys2CommonsSyncs * 18);
+    const focusPct = sys2CommonsRuleOn ? Math.max(76, rawFocus) : rawFocus;
+    const isHealthy = focusPct >= 65;
+
+    els.sys2CommonsPill.textContent = sys2CommonsRuleOn
+      ? `${focusPct}% protected ✓`
+      : `${focusPct}% focus`;
+    els.sys2CommonsPill.classList.toggle('is-explored', sys2CommonsRuleOn);
+    els.sys2CommonsPct.textContent = `${focusPct}%`;
+    els.sys2CommonsPct.classList.toggle('is-safe', isHealthy);
+    els.sys2CommonsFill.style.width = `${focusPct}%`;
+    els.sys2CommonsFill.classList.toggle('is-safe', isHealthy);
+
+    if (els.btnSys2AddSync) {
+      const atUnprotectedCap = !sys2CommonsRuleOn && sys2CommonsSyncs >= 6;
+      els.btnSys2AddSync.textContent = atUnprotectedCap
+        ? 'Reset Calendar (6/6 Full)'
+        : '+ Add "Quick Sync"';
+    }
+
+    if (els.btnSys2CommonsRule) {
+      els.btnSys2CommonsRule.setAttribute('aria-pressed', String(sys2CommonsRuleOn));
+      els.btnSys2CommonsRule.textContent = sys2CommonsRuleOn
+        ? 'Commons Rule Active ✓'
+        : 'Apply Commons Rule';
+    }
+
+    if (sys2CommonsRuleOn) {
+      els.sys2CommonsSub.textContent = sys2CommonsBlockedCount > 0
+        ? `protected — ${sys2CommonsBlockedCount} extra sync ${sys2CommonsBlockedCount === 1 ? 'request' : 'requests'} batched outside maker mornings`
+        : 'protected by no-meeting mornings & 90-day invite expiry';
+      els.sys2CommonsNote.textContent = sys2CommonsBlockedCount > 0
+        ? `Even as teammates try adding quick syncs, shared no-meeting boundaries batch them into afternoon windows and hold deep-work focus at ${focusPct}%!`
+        : 'Clear shared boundaries absorb individual requests while keeping 76%+ of deep-work maker time intact!';
+    } else if (sys2CommonsSyncs === 0) {
+      els.sys2CommonsSub.textContent = 'uninterrupted maker blocks left across the team';
+      els.sys2CommonsNote.textContent =
+        'Tap "+ Add Quick Sync" a few times to watch rational individual invites fragment everyone’s shared focus pool.';
+    } else if (focusPct <= 35) {
+      els.sys2CommonsSub.textContent = `after ${sys2CommonsSyncs} "quick" invites — commons collapsed!`;
+      els.sys2CommonsNote.textContent =
+        'Tragedy of the Commons: nobody meant harm, yet zero 2-hour focus blocks remain. Tap "Apply Commons Rule" to govern the pool.';
+    } else {
+      els.sys2CommonsSub.textContent = `after ${sys2CommonsSyncs} "quick" invites across teammates`;
+      els.sys2CommonsNote.textContent =
+        `Each invite took 15 minutes from the sender—and fractured two hours across the team. Add another or apply the Commons Rule.`;
+    }
+  }
+
+  function renderSys2MeadowsLadder(rungs) {
+    els.sys2MeadowsRungs.innerHTML = '';
+    rungs.forEach((rung, idx) => {
+      const seen = sys2SeenMeadows.has(idx);
+      const active = sys2ActiveMeadows === idx;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `meadows-rung${rung.high ? ' is-high' : ''}${seen ? ' is-seen' : ''}${active ? ' is-active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(active));
+
+      const num = document.createElement('span');
+      num.className = 'meadows-rung-num';
+      num.textContent = rung.num;
+      const lbl = document.createElement('span');
+      lbl.className = 'meadows-rung-label';
+      lbl.textContent = rung.label;
+      btn.append(num, lbl);
+
+      btn.addEventListener('click', () => {
+        sys2SeenMeadows.add(idx);
+        sys2ActiveMeadows = idx;
+        if (rung.high) sfx.lock();
+        else sfx.click();
+        els.sys2MeadowsNote.textContent = rung.note;
+        renderSys2MeadowsLadder(rungs);
+      });
+      els.sys2MeadowsRungs.appendChild(btn);
+    });
+    const allDone = sys2SeenMeadows.size >= rungs.length;
+    els.sys2MeadowsCount.textContent = allDone
+      ? '6 / 6 explored ✓'
+      : `${sys2SeenMeadows.size} / ${rungs.length} explored`;
+    els.sys2MeadowsCount.classList.toggle('is-explored', allDone);
   }
 
   function renderBottleneckBars(bars) {
@@ -5508,7 +8110,7 @@
   }
 
   function renderSystemsIcebergStage() {
-    if (!activeSession || activeSession.module !== 'systems-thinking') return;
+    if (!activeSession || !isSystemsModule(activeSession.module)) return;
     const layers = activeSession.layers;
 
     syncIcebergBar();
@@ -5604,7 +8206,7 @@
   }
 
   function handleZoomLeverageClick() {
-    if (!activeSession || activeSession.module !== 'systems-thinking') return;
+    if (!activeSession || !isSystemsModule(activeSession.module)) return;
 
     if (!sysLeverageLensActive) {
       sysLeverageLensActive = true;
@@ -5632,12 +8234,12 @@
   function updateStageProgress() {
     if (!activeSession) return;
     let progress = 0.12;
-    if (activeSession.module === 'systems-thinking') {
+    if (isSystemsModule(activeSession.module)) {
       const totalSteps = activeSession.layers.length + 2;
       progress = sysLayerIndex / totalSteps;
       if (!els.viewMove.hidden) progress = (activeSession.layers.length + 1) / totalSteps;
       if (!els.viewShare.hidden) progress = 1;
-    } else if (activeSession.module === 'second-order') {
+    } else if (isSecondOrderModule(activeSession.module)) {
       const totalSteps = activeSession.rows.length + 2;
       progress = soRowIndex / totalSteps;
       if (!els.viewMove.hidden) progress = (activeSession.rows.length + 1) / totalSteps;
@@ -5694,7 +8296,7 @@
   }
 
   function handleBlockDecision(choice) {
-    if (!activeSession || activeSession.module !== 'first-principles' || peelAnimating || remainingBlocks.length === 0) return;
+    if (!activeSession || !isFirstPrinciplesModule(activeSession.module) || peelAnimating || remainingBlocks.length === 0) return;
 
     const current = remainingBlocks[0];
     const activeCardEl = els.clayStack.querySelector('.clay-block.is-active');
@@ -5778,8 +8380,11 @@
 
     els.lockedFactsBar.innerHTML = '';
 
-    if (activeSession.module === 'systems-thinking') {
-      els.moveStageHeading.textContent = 'Choose the Systems move';
+    if (isSystemsModule(activeSession.module)) {
+      els.moveStageHeading.textContent =
+        activeSession.module === 'systems-thinking-part-2'
+          ? 'Choose the Systems Mastery move'
+          : 'Choose the Systems move';
       els.moveStageStory.textContent =
         'Starting from the hidden structure and leverage point, which one-time change fixes the pattern for good?';
 
@@ -5796,8 +8401,11 @@
         row.querySelector('span').textContent = `${entry.label}: ${entry.text}`;
         els.lockedFactsBar.appendChild(row);
       });
-    } else if (activeSession.module === 'second-order') {
-      els.moveStageHeading.textContent = 'Choose the Second-Order move';
+    } else if (isSecondOrderModule(activeSession.module)) {
+      els.moveStageHeading.textContent =
+        activeSession.module === 'second-order-part-2'
+          ? 'Choose the Second-Order Mastery move'
+          : 'Choose the Second-Order move';
       els.moveStageStory.textContent =
         'Reading the bottom row first, which move sets up better 2nd- and 3rd-order ripples?';
 
@@ -5867,9 +8475,21 @@
     });
 
     // Save progress immediately
-    if (activeSession.module === 'systems-thinking') {
+    if (activeSession.module === 'systems-thinking-part-2') {
+      if (!state.completedSys2Ids.includes(activeSession.id)) {
+        state.completedSys2Ids.push(activeSession.id);
+        saveState();
+        renderAll();
+      }
+    } else if (activeSession.module === 'systems-thinking') {
       if (!state.completedSystemsIds.includes(activeSession.id)) {
         state.completedSystemsIds.push(activeSession.id);
+        saveState();
+        renderAll();
+      }
+    } else if (activeSession.module === 'second-order-part-2') {
+      if (!state.completedSo2Ids.includes(activeSession.id)) {
+        state.completedSo2Ids.push(activeSession.id);
         saveState();
         renderAll();
       }
@@ -5905,12 +8525,28 @@
     els.viewShare.hidden = false;
     updateStageProgress();
 
+    const isSys2 = activeSession.module === 'systems-thinking-part-2';
     const isSys = activeSession.module === 'systems-thinking';
+    const isSO2 = activeSession.module === 'second-order-part-2';
     const isSO = activeSession.module === 'second-order';
     const isFP2 = activeSession.module === 'first-principles-part-2';
-    const list = isSys ? SYS_SESSIONS : isSO ? SO_SESSIONS : isFP2 ? FP2_SESSIONS : FP_SESSIONS;
-    const done = isSys
+    const list = isSys2
+      ? SYS2_SESSIONS
+      : isSys
+      ? SYS_SESSIONS
+      : isSO2
+      ? SO2_SESSIONS
+      : isSO
+      ? SO_SESSIONS
+      : isFP2
+      ? FP2_SESSIONS
+      : FP_SESSIONS;
+    const done = isSys2
+      ? state.completedSys2Ids
+      : isSys
       ? state.completedSystemsIds
+      : isSO2
+      ? state.completedSo2Ids
       : isSO
       ? state.completedSecondOrderIds
       : isFP2
@@ -5918,12 +8554,25 @@
       : state.completedIds;
     const allDone = done.length >= list.length;
 
-    if (isSys) {
+    if (isSys2) {
       els.celebrateTitle.textContent = allDone
-        ? 'All 5 Systems Thinking stones complete'
+        ? 'All 5 Systems Mastery stones complete'
+        : `Systems Mastery stone ${activeSession.step} complete`;
+      els.celebrateSub.textContent = allDone
+        ? 'You mastered every Systems Part 2 case! Try the System Architecture Blueprint or preview Inversion.'
+        : 'Your Daily Habit Ring moved forward. Save or share this systems rule.';
+      els.shareCardPill.textContent = `Systems Thinking II · ${activeSession.step} of ${list.length}`;
+      els.shareCardCanvasArt.hidden = true;
+      els.shareCardImg.hidden = false;
+      els.shareCardImg.src = './assets/sunlit-sys2-hero.jpg';
+      els.shareCardImg.alt =
+        'A matte-clay emerald triangular fulcrum supporting a sage balance beam where one butter-gold leverage sphere lifts a tall stack of coral clay blocks beside four ascending pastel stepping spheres';
+    } else if (isSys) {
+      els.celebrateTitle.textContent = allDone
+        ? 'All 5 Systems Part 1 stones complete'
         : `Systems stone ${activeSession.step} complete`;
       els.celebrateSub.textContent = allDone
-        ? 'You mastered every Systems Thinking case. Save or share your takeaway.'
+        ? 'You unlocked Systems Thinking · Part 2 Mastery at the bottom of your path!'
         : 'Your Daily Habit Ring moved forward. Save or share this rule.';
       els.shareCardPill.textContent = `Systems Thinking · ${activeSession.step} of ${list.length}`;
       els.shareCardCanvasArt.hidden = true;
@@ -5931,12 +8580,25 @@
       els.shareCardImg.src = './assets/sunlit-systems-hero.jpg';
       els.shareCardImg.alt =
         'Floating coral, peach, butter-gold, and tangerine matte clay nodes linked in a glowing emerald loop';
+    } else if (isSO2) {
+      els.celebrateTitle.textContent = allDone
+        ? 'All 5 Second-Order Mastery stones complete'
+        : `Second-Order Mastery stone ${activeSession.step} complete`;
+      els.celebrateSub.textContent = allDone
+        ? 'You mastered Second-Order Part 2! Try the Decision Pre-Mortem Brief or jump to Systems Thinking.'
+        : 'Your Daily Habit Ring moved forward. Save or share this rule.';
+      els.shareCardPill.textContent = `Second-Order II · ${activeSession.step} of ${list.length}`;
+      els.shareCardCanvasArt.hidden = true;
+      els.shareCardImg.hidden = false;
+      els.shareCardImg.src = './assets/sunlit-so2-hero.jpg';
+      els.shareCardImg.alt =
+        'Sculpted coral one-way clay archway and open butter-gold reversible doorway with a glowing emerald sphere floating above concentric ripple rings';
     } else if (isSO) {
       els.celebrateTitle.textContent = allDone
-        ? 'All 5 Second-Order stones complete'
+        ? 'All 5 Second-Order Part 1 stones complete'
         : `Ripple stone ${activeSession.step} complete`;
       els.celebrateSub.textContent = allDone
-        ? 'You unlocked Systems Thinking at the bottom of your path!'
+        ? 'You unlocked Second-Order Part 2 Mastery & Systems Thinking!'
         : 'Your Daily Habit Ring moved forward. Save or share this rule.';
       els.shareCardPill.textContent = `Second-Order · ${activeSession.step} of ${list.length}`;
       els.shareCardCanvasArt.hidden = true;
@@ -6021,11 +8683,33 @@
 
   function copyShareTakeaway() {
     if (!activeSession) return;
+    const isSys2 = activeSession.module === 'systems-thinking-part-2';
     const isSys = activeSession.module === 'systems-thinking';
+    const isSO2 = activeSession.module === 'second-order-part-2';
     const isSO = activeSession.module === 'second-order';
     const isFP2 = activeSession.module === 'first-principles-part-2';
-    const total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : isFP2 ? FP2_SESSIONS.length : FP_SESSIONS.length;
-    const tag = isSys ? 'Systems Thinking' : isSO ? 'Second-Order Thinking' : isFP2 ? 'First Principles Part 2' : 'First Principles';
+    const total = isSys2
+      ? SYS2_SESSIONS.length
+      : isSys
+      ? SYS_SESSIONS.length
+      : isSO2
+      ? SO2_SESSIONS.length
+      : isSO
+      ? SO_SESSIONS.length
+      : isFP2
+      ? FP2_SESSIONS.length
+      : FP_SESSIONS.length;
+    const tag = isSys2
+      ? 'Systems Thinking Part 2'
+      : isSys
+      ? 'Systems Thinking'
+      : isSO2
+      ? 'Second-Order Part 2'
+      : isSO
+      ? 'Second-Order Thinking'
+      : isFP2
+      ? 'First Principles Part 2'
+      : 'First Principles';
     const text = `Ground Truth (${activeSession.scenario}): "${activeSession.takeaway}" — ${tag} ${activeSession.step}/${total}`;
 
     copyPlainText(text, () => {
@@ -6228,10 +8912,22 @@
     const ctx = canvas.getContext('2d');
     if (!ctx || !activeSession) return null;
 
+    const isSys2 = activeSession.module === 'systems-thinking-part-2';
     const isSys = activeSession.module === 'systems-thinking';
+    const isSO2 = activeSession.module === 'second-order-part-2';
     const isSO = activeSession.module === 'second-order';
     const isFP2 = activeSession.module === 'first-principles-part-2';
-    const total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : isFP2 ? FP2_SESSIONS.length : FP_SESSIONS.length;
+    const total = isSys2
+      ? SYS2_SESSIONS.length
+      : isSys
+      ? SYS_SESSIONS.length
+      : isSO2
+      ? SO2_SESSIONS.length
+      : isSO
+      ? SO_SESSIONS.length
+      : isFP2
+      ? FP2_SESSIONS.length
+      : FP_SESSIONS.length;
 
     ctx.fillStyle = '#FFF8F0';
     ctx.fillRect(0, 0, W, H);
@@ -6271,15 +8967,27 @@
         sy = (img.naturalHeight - sh) * 0.54;
       }
       ctx.drawImage(img, sx, sy, sw, sh, pad, pad, cardW, artH);
-    } else if (isSys) {
+    } else if (isSys || isSys2) {
       drawSystemsLoopArt(ctx, pad, pad, cardW, artH);
-    } else if (isSO) {
+    } else if (isSO || isSO2) {
       drawSecondOrderDominoArt(ctx, pad, pad, cardW, artH);
     } else {
       drawFallbackClayArt(ctx, pad, pad, cardW, artH);
     }
 
-    const pillText = `${isSys ? 'Systems Thinking' : isSO ? 'Second-Order' : isFP2 ? 'First Principles II' : 'First Principles'} · ${activeSession.step} of ${total}`;
+    const pillText = `${
+      isSys2
+        ? 'Systems Thinking II'
+        : isSys
+        ? 'Systems Thinking'
+        : isSO2
+        ? 'Second-Order II'
+        : isSO
+        ? 'Second-Order'
+        : isFP2
+        ? 'First Principles II'
+        : 'First Principles'
+    } · ${activeSession.step} of ${total}`;
     ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
     const pillW = ctx.measureText(pillText).width + 44;
     ctx.fillStyle = 'rgba(255, 248, 240, 0.94)';
@@ -6407,8 +9115,16 @@
   }
 
   function openApplyModal(mode, triggerEl, prefillRule = null) {
+    if (isSysPart2Active()) {
+      openApplySys2Modal(mode, triggerEl, prefillRule);
+      return;
+    }
     if (state.activeTopic === 'systems-thinking') {
       openApplySysModal(mode, triggerEl, prefillRule);
+      return;
+    }
+    if (isSoPart2Active()) {
+      openApplySo2Modal(mode, triggerEl, prefillRule);
       return;
     }
     if (state.activeTopic === 'second-order') {
@@ -7015,6 +9731,316 @@
     }
   }
 
+  // =========================================================================
+  // Second-Order Part 2: Decision Pre-Mortem Brief Workbench Modal
+  // =========================================================================
+
+  let applySo2Mode = 'work';
+  let applySo2Step = 1;
+  let applySo2Door = 'Type 1 · One-Way Door';
+
+  function syncApplySo2DoorPills() {
+    if (!els.applySo2DoorPills) return;
+    els.applySo2DoorPills.querySelectorAll('.gate-pill').forEach((btn) => {
+      const active = btn.dataset.door === applySo2Door;
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if (els.applySo2DoorHint) {
+      els.applySo2DoorHint.textContent = SO2_DOOR_HINTS[applySo2Door] || '';
+      els.applySo2DoorHint.classList.toggle('is-worthy', applySo2Door.startsWith('Type 1'));
+    }
+  }
+
+  function openApplySo2Modal(mode, triggerEl, prefillRule = null) {
+    applySo2Mode = mode === 'personal' ? 'personal' : 'work';
+    applySo2Step = 1;
+    applySo2Door = 'Type 1 · One-Way Door';
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+
+    syncApplyRuleBanner(els.applySo2RuleBanner, els.applySo2RuleEyebrow, els.applySo2RuleQuote, prefillRule);
+
+    els.applySo2ModeChip.textContent = applySo2Mode === 'personal' ? 'Personal' : 'Work';
+    els.applySo2ModeChip.classList.toggle('is-personal', applySo2Mode === 'personal');
+
+    els.applySo2Decision.value = '';
+    els.applySo2Reaction.value = '';
+    els.applySo2Gaming.value = '';
+    els.applySo2Guardrail.value = '';
+    els.applySo2Premortem.value = '';
+    els.applySo2Move.value = '';
+    els.applySo2Tripwire.value = '';
+    els.applySo2Error1.hidden = true;
+    els.applySo2Error2.hidden = true;
+    els.applySo2Error3.hidden = true;
+    syncApplySo2DoorPills();
+
+    els.applySo2Starters.innerHTML = '';
+    APPLY_SO2_STARTERS[applySo2Mode].forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'starter-chip';
+      btn.textContent = s.label;
+      btn.addEventListener('click', () => {
+        sfx.click();
+        els.applySo2Decision.value = s.decision;
+        applySo2Door = s.door;
+        syncApplySo2DoorPills();
+        els.applySo2Reaction.value = s.reaction;
+        els.applySo2Gaming.value = s.gaming;
+        els.applySo2Guardrail.value = s.guardrail;
+        els.applySo2Premortem.value = s.premortem;
+        els.applySo2Move.value = s.move;
+        els.applySo2Tripwire.value = s.tripwire;
+        els.applySo2Error1.hidden = true;
+        els.applySo2Starters.querySelectorAll('.starter-chip').forEach((c) => c.classList.remove('is-picked'));
+        btn.classList.add('is-picked');
+      });
+      els.applySo2Starters.appendChild(btn);
+    });
+
+    renderApplySo2Step();
+    els.applySo2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.applySo2Decision.focus();
+  }
+
+  function closeApplySo2Modal() {
+    els.applySo2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function renderApplySo2Step() {
+    els.applySo2Step1.hidden = applySo2Step !== 1;
+    els.applySo2Step2.hidden = applySo2Step !== 2;
+    els.applySo2Step3.hidden = applySo2Step !== 3;
+    const dots = Array.from(els.applySo2StepDots.querySelectorAll('.step-dot'));
+    dots.forEach((dot, idx) => {
+      const n = idx + 1;
+      dot.classList.toggle('is-current', n === applySo2Step);
+      dot.classList.toggle('is-done', n < applySo2Step);
+    });
+  }
+
+  function saveUserSo2Map() {
+    const decision = els.applySo2Decision.value.trim();
+    const reaction = els.applySo2Reaction.value.trim();
+    const gaming = els.applySo2Gaming.value.trim();
+    const guardrail = els.applySo2Guardrail.value.trim();
+    const premortem = els.applySo2Premortem.value.trim();
+    const move = els.applySo2Move.value.trim();
+    const tripwire = els.applySo2Tripwire.value.trim();
+
+    if (!move || !tripwire) {
+      els.applySo2Error3.hidden = false;
+      sfx.wobble();
+      return;
+    }
+
+    const entry = {
+      id: `so2-${Date.now()}`,
+      mode: applySo2Mode,
+      date: new Date().toISOString().slice(0, 10),
+      decision,
+      door: applySo2Door,
+      reaction,
+      gaming,
+      guardrail,
+      premortem,
+      move,
+      tripwire
+    };
+
+    state.savedSo2Maps.unshift(entry);
+    if (state.savedSo2Maps.length > 8) state.savedSo2Maps = state.savedSo2Maps.slice(0, 8);
+    saveState();
+    renderSavedItems();
+
+    sfx.celebrate();
+    closeApplySo2Modal();
+  }
+
+  // =========================================================================
+  // Systems Thinking Part 2: System Architecture Blueprint Workbench Modal
+  // =========================================================================
+
+  let applySys2Mode = 'work';
+  let applySys2Step = 1;
+  let applySys2Archetype = 'Shifting the Burden';
+  let applySys2Lever = 'Rules & Boundaries';
+
+  function syncApplySys2ArchetypePills() {
+    if (!els.applySys2ArchetypePills) return;
+    els.applySys2ArchetypePills.querySelectorAll('.gate-pill').forEach((btn) => {
+      const active = btn.dataset.archetype === applySys2Archetype;
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if (els.applySys2ArchetypeHint) {
+      els.applySys2ArchetypeHint.textContent = SYS2_ARCHETYPE_HINTS[applySys2Archetype] || '';
+    }
+  }
+
+  function syncApplySys2Levers() {
+    if (!els.applySys2Levers) return;
+    els.applySys2Levers.querySelectorAll('.stair-btn').forEach((btn) => {
+      const active = btn.dataset.lever === applySys2Lever;
+      btn.classList.toggle('is-selected', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function openApplySys2Modal(mode, triggerEl, prefillRule = null) {
+    applySys2Mode = mode === 'personal' ? 'personal' : 'work';
+    applySys2Step = 1;
+    applySys2Archetype = 'Shifting the Burden';
+    applySys2Lever = 'Rules & Boundaries';
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+
+    syncApplyRuleBanner(els.applySys2RuleBanner, els.applySys2RuleEyebrow, els.applySys2RuleQuote, prefillRule);
+
+    els.applySys2ModeChip.textContent = applySys2Mode === 'personal' ? 'Personal' : 'Work';
+    els.applySys2ModeChip.classList.toggle('is-personal', applySys2Mode === 'personal');
+
+    els.applySys2Problem.value = '';
+    els.applySys2Keystone.value = '';
+    els.applySys2Delay.value = '';
+    els.applySys2Infoflow.value = '';
+    els.applySys2Move.value = '';
+    els.applySys2Slack.value = '';
+    els.applySys2Error1.hidden = true;
+    els.applySys2Error2.hidden = true;
+    els.applySys2Error3.hidden = true;
+    syncApplySys2ArchetypePills();
+    syncApplySys2Levers();
+
+    els.applySys2Starters.innerHTML = '';
+    APPLY_SYS2_STARTERS[applySys2Mode].forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'starter-chip';
+      btn.textContent = s.label;
+      btn.addEventListener('click', () => {
+        sfx.click();
+        els.applySys2Problem.value = s.problem;
+        applySys2Archetype = s.archetype;
+        syncApplySys2ArchetypePills();
+        els.applySys2Keystone.value = s.keystone;
+        els.applySys2Delay.value = s.delay;
+        els.applySys2Infoflow.value = s.infoflow;
+        applySys2Lever = s.lever;
+        syncApplySys2Levers();
+        els.applySys2Move.value = s.move;
+        els.applySys2Slack.value = s.slack;
+        els.applySys2Error1.hidden = true;
+        els.applySys2Starters.querySelectorAll('.starter-chip').forEach((c) => c.classList.remove('is-picked'));
+        btn.classList.add('is-picked');
+      });
+      els.applySys2Starters.appendChild(btn);
+    });
+
+    renderApplySys2Step();
+    els.applySys2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.applySys2Problem.focus();
+  }
+
+  function closeApplySys2Modal() {
+    els.applySys2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function renderApplySys2Step() {
+    els.applySys2Step1.hidden = applySys2Step !== 1;
+    els.applySys2Step2.hidden = applySys2Step !== 2;
+    els.applySys2Step3.hidden = applySys2Step !== 3;
+    const dots = Array.from(els.applySys2StepDots.querySelectorAll('.step-dot'));
+    dots.forEach((dot, idx) => {
+      const n = idx + 1;
+      dot.classList.toggle('is-current', n === applySys2Step);
+      dot.classList.toggle('is-done', n < applySys2Step);
+    });
+  }
+
+  function saveUserSys2Blueprint() {
+    const problem = els.applySys2Problem.value.trim();
+    const keystone = els.applySys2Keystone.value.trim();
+    const delay = els.applySys2Delay.value.trim();
+    const infoflow = els.applySys2Infoflow.value.trim();
+    const move = els.applySys2Move.value.trim();
+    const slack = els.applySys2Slack.value.trim();
+
+    if (!move || !slack) {
+      els.applySys2Error3.hidden = false;
+      sfx.wobble();
+      return;
+    }
+
+    const entry = {
+      id: `sys2-${Date.now()}`,
+      mode: applySys2Mode,
+      date: new Date().toISOString().slice(0, 10),
+      problem,
+      archetype: applySys2Archetype,
+      keystone,
+      delay,
+      infoflow,
+      lever: applySys2Lever,
+      move,
+      slack
+    };
+
+    state.savedSys2Blueprints.unshift(entry);
+    if (state.savedSys2Blueprints.length > 8) state.savedSys2Blueprints = state.savedSys2Blueprints.slice(0, 8);
+    saveState();
+    renderSavedItems();
+
+    sfx.celebrate();
+    closeApplySys2Modal();
+  }
+
+  function openSo2TeaserModal(triggerEl) {
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+    const soDone = state.completedSecondOrderIds.length;
+    els.so2ProgressNote.textContent = `${soDone} / ${SO_SESSIONS.length} Part 1 stones done`;
+    els.so2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.unlockSo2EarlyBtn.focus();
+  }
+
+  function closeSo2TeaserModal() {
+    els.so2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function openSys2TeaserModal(triggerEl) {
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+    const sysDone = state.completedSystemsIds.length;
+    els.sys2ProgressNote.textContent = `${sysDone} / ${SYS_SESSIONS.length} Part 1 stones done`;
+    els.sys2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.unlockSys2EarlyBtn.focus();
+  }
+
+  function closeSys2TeaserModal() {
+    els.sys2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
   function openSecondOrderTeaserModal(triggerEl) {
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
@@ -7038,19 +10064,23 @@
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
 
-    const doneCount = state.completedSystemsIds.length;
-    const remaining = SYS_SESSIONS.length - doneCount;
+    const isSys2 = isSysPart2Active();
+    const doneCount = isSys2 ? state.completedSys2Ids.length : state.completedSystemsIds.length;
+    const total = isSys2 ? SYS2_SESSIONS.length : SYS_SESSIONS.length;
+    const remaining = total - doneCount;
 
     if (remaining <= 0) {
       els.invStatusChip.textContent = 'Unlocked Preview';
-      els.invProgressNote.textContent =
-        'You completed all 5 Systems Thinking stones. Inversion sessions arrive in your next pack.';
+      els.invProgressNote.textContent = isSys2
+        ? 'You completed all 5 Systems Mastery stones. Inversion sessions arrive in your next pack.'
+        : 'You completed all 5 Systems Thinking stones. Inversion sessions arrive in your next pack.';
       els.invCtaBtn.textContent = 'Back to Sunlit Studio';
     } else {
       els.invStatusChip.textContent = 'Up Next';
-      els.invProgressNote.textContent =
-        `Finish ${remaining} more Systems Thinking ${remaining === 1 ? 'stone' : 'stones'} to unlock Inversion.`;
-      els.invCtaBtn.textContent = 'Continue Systems Thinking';
+      els.invProgressNote.textContent = isSys2
+        ? `Finish ${remaining} more Systems Mastery ${remaining === 1 ? 'stone' : 'stones'} to unlock Inversion.`
+        : `Finish ${remaining} more Systems Thinking ${remaining === 1 ? 'stone' : 'stones'} to unlock Inversion.`;
+      els.invCtaBtn.textContent = isSys2 ? 'Continue Systems Mastery' : 'Continue Systems Thinking';
     }
 
     els.inversionModal.hidden = false;
@@ -7133,12 +10163,12 @@
     openSession(target.dataset.sessionId, target);
   });
 
-  // First Principles Part 1 / Part 2 segmented toggle
+  // Module Part 1 / Part 2 segmented toggle (First Principles, Second-Order & Systems)
   if (els.fpPart1Tab) {
-    els.fpPart1Tab.addEventListener('click', () => switchFpPart(1));
+    els.fpPart1Tab.addEventListener('click', () => switchModulePart(1));
   }
   if (els.fpPart2Tab) {
-    els.fpPart2Tab.addEventListener('click', () => switchFpPart(2));
+    els.fpPart2Tab.addEventListener('click', () => switchModulePart(2));
   }
 
   // First Principles Part 2 Teaser Modal buttons
@@ -7154,10 +10184,7 @@
       state.fp2UnlockedEarly = true;
       state.activeTopic = 'first-principles';
       state.activeFpPart = 2;
-      activeGuideFilter = 'all';
-      guideSearchQuery = '';
-      guideExpanded = false;
-      guideSpotlightRevealed = false;
+      resetFieldGuideUiState();
       saveState();
       closeFp2TeaserModal();
       if (els.heroArtFrame) {
@@ -7169,11 +10196,61 @@
     });
   }
 
+  // Second-Order Part 2 Teaser Modal buttons
+  if (els.so2ModalCloseBtn) els.so2ModalCloseBtn.addEventListener('click', closeSo2TeaserModal);
+  if (els.so2BackP1Btn) els.so2BackP1Btn.addEventListener('click', closeSo2TeaserModal);
+  if (els.so2Modal) {
+    els.so2Modal.addEventListener('click', (e) => {
+      if (e.target === els.so2Modal) closeSo2TeaserModal();
+    });
+  }
+  if (els.unlockSo2EarlyBtn) {
+    els.unlockSo2EarlyBtn.addEventListener('click', () => {
+      state.so2UnlockedEarly = true;
+      state.activeTopic = 'second-order';
+      state.activeSoPart = 2;
+      resetFieldGuideUiState();
+      saveState();
+      closeSo2TeaserModal();
+      if (els.heroArtFrame) {
+        els.heroArtFrame.setAttribute('data-scene-mode', 'second-order-part-2');
+      }
+      sfx.celebrate();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Systems Thinking Part 2 Teaser Modal buttons
+  if (els.sys2ModalCloseBtn) els.sys2ModalCloseBtn.addEventListener('click', closeSys2TeaserModal);
+  if (els.sys2BackP1Btn) els.sys2BackP1Btn.addEventListener('click', closeSys2TeaserModal);
+  if (els.sys2Modal) {
+    els.sys2Modal.addEventListener('click', (e) => {
+      if (e.target === els.sys2Modal) closeSys2TeaserModal();
+    });
+  }
+  if (els.unlockSys2EarlyBtn) {
+    els.unlockSys2EarlyBtn.addEventListener('click', () => {
+      state.sys2UnlockedEarly = true;
+      state.activeTopic = 'systems-thinking';
+      state.activeSysPart = 2;
+      resetFieldGuideUiState();
+      saveState();
+      closeSys2TeaserModal();
+      if (els.heroArtFrame) {
+        els.heroArtFrame.setAttribute('data-scene-mode', 'systems-thinking-part-2');
+      }
+      sfx.celebrate();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
+
   // Bottom Portal Stone click
   els.portalBtn.addEventListener('click', () => {
     if (state.activeTopic === 'first-principles' && !isFpPart2Active()) {
       if (isFp2Unlocked()) {
-        switchFpPart(2, { playChime: true });
+        switchModulePart(2, { playChime: true });
         window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       } else {
         openFp2TeaserModal(els.portalBtn);
@@ -7185,12 +10262,26 @@
       } else {
         openSecondOrderTeaserModal(els.portalBtn);
       }
-    } else if (state.activeTopic === 'second-order') {
+    } else if (state.activeTopic === 'second-order' && !isSoPart2Active()) {
+      if (isSo2Unlocked()) {
+        switchModulePart(2, { playChime: true });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      } else {
+        openSo2TeaserModal(els.portalBtn);
+      }
+    } else if (state.activeTopic === 'second-order' && isSoPart2Active()) {
       if (isSystemsUnlocked()) {
         switchTopic('systems-thinking', { playChime: true });
         window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       } else {
         openSystemsTeaserModal(els.portalBtn);
+      }
+    } else if (state.activeTopic === 'systems-thinking' && !isSysPart2Active()) {
+      if (isSys2Unlocked()) {
+        switchModulePart(2, { playChime: true });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      } else {
+        openSys2TeaserModal(els.portalBtn);
       }
     } else {
       openInversionModal(els.portalBtn);
@@ -7206,11 +10297,11 @@
   els.unlockSysEarlyBtn.addEventListener('click', () => {
     state.systemsUnlockedEarly = true;
     state.activeTopic = 'systems-thinking';
-    activeGuideFilter = 'all';
+    resetFieldGuideUiState();
     saveState();
     closeSystemsTeaserModal();
     if (els.heroArtFrame) {
-      els.heroArtFrame.setAttribute('data-scene-mode', 'systems-thinking');
+      els.heroArtFrame.setAttribute('data-scene-mode', getHeroSceneMode());
     }
     sfx.celebrate();
     renderAll();
@@ -7226,11 +10317,11 @@
   els.unlockSoEarlyBtn.addEventListener('click', () => {
     state.secondOrderUnlockedEarly = true;
     state.activeTopic = 'second-order';
-    activeGuideFilter = 'all';
+    resetFieldGuideUiState();
     saveState();
     closeSecondOrderTeaserModal();
     if (els.heroArtFrame) {
-      els.heroArtFrame.setAttribute('data-scene-mode', 'second-order');
+      els.heroArtFrame.setAttribute('data-scene-mode', getHeroSceneMode());
     }
     sfx.celebrate();
     renderAll();
@@ -7241,7 +10332,7 @@
   els.invCloseBtn.addEventListener('click', closeInversionModal);
   els.invCtaBtn.addEventListener('click', () => {
     closeInversionModal();
-    if (state.completedSystemsIds.length < SYS_SESSIONS.length) {
+    if (getCompletedList().length < getActiveSessions().length) {
       openSession(getNextUnfinishedSession().id, els.startTodayBtn);
     }
   });
@@ -7277,6 +10368,210 @@
       updateFp2ChainSlider(els.fp2ChainSlider.value);
     });
   }
+  if (els.so2CompoundSlider) {
+    els.so2CompoundSlider.addEventListener('input', () => {
+      updateSo2CompoundSlider(els.so2CompoundSlider.value);
+    });
+  }
+  if (els.btnSys2AddSync) {
+    els.btnSys2AddSync.addEventListener('click', () => {
+      if (sys2CommonsRuleOn) {
+        sys2CommonsBlockedCount += 1;
+        sfx.lock();
+      } else if (sys2CommonsSyncs >= 6) {
+        sys2CommonsSyncs = 0;
+        sfx.click();
+      } else {
+        sys2CommonsSyncs += 1;
+        sfx.wobble();
+      }
+      renderSys2CommonsMeter();
+    });
+  }
+  if (els.btnSys2CommonsRule) {
+    els.btnSys2CommonsRule.addEventListener('click', () => {
+      sys2CommonsRuleOn = !sys2CommonsRuleOn;
+      if (!sys2CommonsRuleOn) sys2CommonsBlockedCount = 0;
+      if (sys2CommonsRuleOn) sfx.lock();
+      else sfx.click();
+      renderSys2CommonsMeter();
+    });
+  }
+
+  // Second-Order Part 2 Decision Pre-Mortem Brief Modal controls
+  if (els.applySo2CloseBtn) els.applySo2CloseBtn.addEventListener('click', closeApplySo2Modal);
+  if (els.applySo2Modal) {
+    els.applySo2Modal.addEventListener('click', (e) => {
+      if (e.target === els.applySo2Modal) closeApplySo2Modal();
+    });
+  }
+  if (els.applySo2DoorPills) {
+    els.applySo2DoorPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gate-pill');
+      if (!btn) return;
+      applySo2Door = btn.dataset.door;
+      sfx.click();
+      syncApplySo2DoorPills();
+    });
+  }
+  if (els.applySo2Next1) {
+    els.applySo2Next1.addEventListener('click', () => {
+      if (!els.applySo2Decision.value.trim()) {
+        els.applySo2Error1.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applySo2Error1.hidden = true;
+      sfx.click();
+      applySo2Step = 2;
+      renderApplySo2Step();
+      els.applySo2Reaction.focus();
+    });
+  }
+  if (els.applySo2Back2) {
+    els.applySo2Back2.addEventListener('click', () => {
+      sfx.click();
+      applySo2Step = 1;
+      renderApplySo2Step();
+    });
+  }
+  if (els.applySo2Next2) {
+    els.applySo2Next2.addEventListener('click', () => {
+      if (!els.applySo2Reaction.value.trim() || !els.applySo2Guardrail.value.trim()) {
+        els.applySo2Error2.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applySo2Error2.hidden = true;
+      sfx.click();
+      applySo2Step = 3;
+      renderApplySo2Step();
+      els.applySo2Premortem.focus();
+    });
+  }
+  if (els.applySo2Back3) {
+    els.applySo2Back3.addEventListener('click', () => {
+      sfx.click();
+      applySo2Step = 2;
+      renderApplySo2Step();
+    });
+  }
+  if (els.applySo2SaveBtn) {
+    els.applySo2SaveBtn.addEventListener('click', saveUserSo2Map);
+  }
+  if (els.applySo2Decision) {
+    els.applySo2Decision.addEventListener('input', () => {
+      if (els.applySo2Decision.value.trim()) els.applySo2Error1.hidden = true;
+    });
+  }
+  [els.applySo2Reaction, els.applySo2Guardrail].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applySo2Reaction.value.trim() && els.applySo2Guardrail.value.trim()) {
+        els.applySo2Error2.hidden = true;
+      }
+    });
+  });
+  [els.applySo2Move, els.applySo2Tripwire].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applySo2Move.value.trim() && els.applySo2Tripwire.value.trim()) {
+        els.applySo2Error3.hidden = true;
+      }
+    });
+  });
+
+  // Systems Thinking Part 2 Architecture Blueprint Modal controls
+  if (els.applySys2CloseBtn) els.applySys2CloseBtn.addEventListener('click', closeApplySys2Modal);
+  if (els.applySys2Modal) {
+    els.applySys2Modal.addEventListener('click', (e) => {
+      if (e.target === els.applySys2Modal) closeApplySys2Modal();
+    });
+  }
+  if (els.applySys2ArchetypePills) {
+    els.applySys2ArchetypePills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gate-pill');
+      if (!btn) return;
+      applySys2Archetype = btn.dataset.archetype;
+      sfx.click();
+      syncApplySys2ArchetypePills();
+    });
+  }
+  if (els.applySys2Next1) {
+    els.applySys2Next1.addEventListener('click', () => {
+      if (!els.applySys2Problem.value.trim()) {
+        els.applySys2Error1.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applySys2Error1.hidden = true;
+      sfx.click();
+      applySys2Step = 2;
+      renderApplySys2Step();
+      els.applySys2Keystone.focus();
+    });
+  }
+  if (els.applySys2Back2) {
+    els.applySys2Back2.addEventListener('click', () => {
+      sfx.click();
+      applySys2Step = 1;
+      renderApplySys2Step();
+    });
+  }
+  if (els.applySys2Next2) {
+    els.applySys2Next2.addEventListener('click', () => {
+      if (!els.applySys2Keystone.value.trim() || !els.applySys2Infoflow.value.trim()) {
+        els.applySys2Error2.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applySys2Error2.hidden = true;
+      sfx.click();
+      applySys2Step = 3;
+      renderApplySys2Step();
+      els.applySys2Move.focus();
+    });
+  }
+  if (els.applySys2Back3) {
+    els.applySys2Back3.addEventListener('click', () => {
+      sfx.click();
+      applySys2Step = 2;
+      renderApplySys2Step();
+    });
+  }
+  if (els.applySys2Levers) {
+    els.applySys2Levers.addEventListener('click', (e) => {
+      const btn = e.target.closest('.stair-btn');
+      if (!btn) return;
+      applySys2Lever = btn.dataset.lever;
+      sfx.lock();
+      syncApplySys2Levers();
+    });
+  }
+  if (els.applySys2SaveBtn) {
+    els.applySys2SaveBtn.addEventListener('click', saveUserSys2Blueprint);
+  }
+  if (els.applySys2Problem) {
+    els.applySys2Problem.addEventListener('input', () => {
+      if (els.applySys2Problem.value.trim()) els.applySys2Error1.hidden = true;
+    });
+  }
+  [els.applySys2Keystone, els.applySys2Infoflow].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applySys2Keystone.value.trim() && els.applySys2Infoflow.value.trim()) {
+        els.applySys2Error2.hidden = true;
+      }
+    });
+  });
+  [els.applySys2Move, els.applySys2Slack].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applySys2Move.value.trim() && els.applySys2Slack.value.trim()) {
+        els.applySys2Error3.hidden = true;
+      }
+    });
+  });
 
   // First Principles Part 2 One-Page Breakdown Modal controls
   if (els.applyFp2CloseBtn) els.applyFp2CloseBtn.addEventListener('click', closeApplyFp2Modal);
@@ -7672,8 +10967,16 @@
         closeApplyModal();
       } else if (els.applyFp2Modal && !els.applyFp2Modal.hidden) {
         closeApplyFp2Modal();
+      } else if (els.applySo2Modal && !els.applySo2Modal.hidden) {
+        closeApplySo2Modal();
+      } else if (els.applySys2Modal && !els.applySys2Modal.hidden) {
+        closeApplySys2Modal();
       } else if (els.fp2Modal && !els.fp2Modal.hidden) {
         closeFp2TeaserModal();
+      } else if (els.so2Modal && !els.so2Modal.hidden) {
+        closeSo2TeaserModal();
+      } else if (els.sys2Modal && !els.sys2Modal.hidden) {
+        closeSys2TeaserModal();
       } else if (!els.applySoModal.hidden) {
         closeApplySoModal();
       } else if (!els.applySysModal.hidden) {

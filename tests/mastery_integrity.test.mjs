@@ -1,0 +1,170 @@
+// Structural & curriculum integrity tests for Ground Truth Sunlit Studio
+// (First Principles P1/P2, Second-Order P1/P2, Systems Thinking P1/P2)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+const publicDir = path.join(rootDir, 'public');
+
+const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+const appJs = fs.readFileSync(path.join(publicDir, 'app.js'), 'utf8');
+const swJs = fs.readFileSync(path.join(publicDir, 'sw.js'), 'utf8');
+const islandsJs = fs.readFileSync(path.join(publicDir, 'assets/react-bits-islands.js'), 'utf8');
+const wranglerToml = fs.readFileSync(path.join(rootDir, 'wrangler.toml'), 'utf8');
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed++;
+  console.log(`PASS: ${name}`);
+}
+
+test('every document.getElementById in public/app.js exists in public/index.html', () => {
+  const idMatches = [...appJs.matchAll(/document\.getElementById\(['"]([^'"]+)['"]\)/g)];
+  assert.ok(idMatches.length > 100, 'Expected >100 DOM ID lookups in app.js');
+  const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const missing = [];
+  for (const m of idMatches) {
+    if (!htmlIds.has(m[1])) missing.push(m[1]);
+  }
+  assert.deepEqual(missing, [], `Missing DOM IDs in index.html: ${missing.join(', ')}`);
+});
+
+test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
+  const assetListMatch = swJs.match(/const ASSETS = \[([\s\S]*?)\];/);
+  assert.ok(assetListMatch, 'ASSETS array missing in sw.js');
+  const paths = [...assetListMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(paths.includes('./assets/sunlit-so2-hero.jpg'), 'sunlit-so2-hero.jpg missing from sw.js');
+  assert.ok(paths.includes('./assets/sunlit-sys2-hero.jpg'), 'sunlit-sys2-hero.jpg missing from sw.js');
+
+  for (const raw of paths) {
+    if (raw === './') continue;
+    const clean = raw.split('?')[0].replace(/^\.\//, '');
+    const abs = path.join(publicDir, clean);
+    assert.ok(fs.existsSync(abs), `Asset listed in sw.js does not exist: ${clean}`);
+  }
+
+  // Verify cache-bust version matches between index.html and sw.js
+  const htmlVer = html.match(/react-bits-islands\.js\?v=(\d+)/)?.[1];
+  const swVer = swJs.match(/react-bits-islands\.js\?v=(\d+)/)?.[1];
+  assert.ok(htmlVer && swVer, 'Cache-busting query string missing');
+  assert.equal(htmlVer, swVer, 'index.html and sw.js cache-busting versions must match');
+});
+
+test('compiled react-bits-islands.js registers all Part 2 clay scenes', () => {
+  assert.match(islandsJs, /first-principles-part-2/);
+  assert.match(islandsJs, /second-order-part-2/);
+  assert.match(islandsJs, /systems-thinking-part-2/);
+  assert.match(islandsJs, /data-fallback-so2/);
+  assert.match(islandsJs, /data-fallback-sys2/);
+});
+
+test('all 6 curricula and 91 field guide rules are structurally valid', () => {
+  // Safely extract top-level data constants by evaluating only the data prefix up to getStoneIconSvg
+  const splitIdx = appJs.indexOf('function getStoneIconSvg');
+  assert.ok(splitIdx > 0, 'Could not locate getStoneIconSvg boundary');
+  const dataPrefix = appJs
+    .slice(appJs.indexOf('const FP_SESSIONS'), splitIdx)
+    .concat(
+      '\nreturn { FP_SESSIONS, FP2_SESSIONS, SO_SESSIONS, SO2_SESSIONS, SYS_SESSIONS, SYS2_SESSIONS, ' +
+        'FP_FIELD_GUIDE_RULES, FP2_FIELD_GUIDE_RULES, SO_FIELD_GUIDE_RULES, SO2_FIELD_GUIDE_RULES, ' +
+        'SYS_FIELD_GUIDE_RULES, SYS2_FIELD_GUIDE_RULES, APPLY_SO2_STARTERS, APPLY_SYS2_STARTERS };'
+    );
+  const data = new Function(dataPrefix)();
+
+  const sessionSets = [
+    ['FP_SESSIONS', data.FP_SESSIONS, 'first-principles', 'blocks'],
+    ['FP2_SESSIONS', data.FP2_SESSIONS, 'first-principles-part-2', 'blocks'],
+    ['SO_SESSIONS', data.SO_SESSIONS, 'second-order', 'rows'],
+    ['SO2_SESSIONS', data.SO2_SESSIONS, 'second-order-part-2', 'rows'],
+    ['SYS_SESSIONS', data.SYS_SESSIONS, 'systems-thinking', 'layers'],
+    ['SYS2_SESSIONS', data.SYS2_SESSIONS, 'systems-thinking-part-2', 'layers']
+  ];
+
+  const seenIds = new Set();
+  for (const [label, list, expectedModule, stepField] of sessionSets) {
+    assert.equal(list.length, 5, `${label} must have 5 stones`);
+    for (const [i, s] of list.entries()) {
+      assert.equal(s.module, expectedModule, `${s.id} has wrong module`);
+      assert.equal(s.step, i + 1, `${s.id} step mismatch`);
+      assert.ok(!seenIds.has(s.id), `Duplicate session id: ${s.id}`);
+      seenIds.add(s.id);
+      assert.ok(s.title && s.scenario && s.hook && s.story && s.takeaway, `${s.id} missing core copy`);
+      assert.ok(s.domain === 'Work' || s.domain === 'Personal', `${s.id} invalid domain`);
+
+      if (stepField === 'blocks') {
+        assert.equal(s.blocks.length, 5, `${s.id} must have 5 clay blocks`);
+        const facts = s.blocks.filter((b) => b.kind === 'fact');
+        const habits = s.blocks.filter((b) => b.kind === 'habit');
+        assert.ok(facts.length >= 2 && habits.length >= 2, `${s.id} needs both facts and habits`);
+      } else {
+        assert.equal(s[stepField].length, 3, `${s.id} must have 3 ${stepField}`);
+        for (const row of s[stepField]) {
+          assert.equal(row.choices.length, 3, `${s.id} row must have 3 choices`);
+          assert.equal(
+            row.choices.filter((c) => c.correct).length,
+            1,
+            `${s.id} row must have exactly 1 correct choice`
+          );
+        }
+      }
+
+      assert.equal(s.moves.length, 3, `${s.id} must have 3 moves`);
+      assert.equal(
+        s.moves.filter((m) => m.correct).length,
+        1,
+        `${s.id} must have exactly 1 winning move`
+      );
+    }
+  }
+
+  // Verify Part 2 Mastery tools exist on every SO2 and SYS2 stone
+  assert.deepEqual(
+    data.SO2_SESSIONS.map((s) => s.tool),
+    ['incentive', 'goodhart', 'door', 'stakeholder', 'compound']
+  );
+  assert.deepEqual(
+    data.SYS2_SESSIONS.map((s) => s.tool),
+    ['keystone', 'delay-sim', 'archetype', 'commons', 'meadows']
+  );
+
+  // Verify all 6 Field Guides total 91 rules and have valid category mappings
+  const stageMapMatch = appJs.match(/const GUIDE_STAGE_BY_CAT = \{([\s\S]*?)\};/);
+  assert.ok(stageMapMatch, 'GUIDE_STAGE_BY_CAT missing');
+  const mappedCats = new Set([...stageMapMatch[1].matchAll(/([a-z]+):/g)].map((m) => m[1]));
+
+  const ruleDecks = [
+    ['FP', data.FP_FIELD_GUIDE_RULES, 17],
+    ['FP2', data.FP2_FIELD_GUIDE_RULES, 14],
+    ['SO', data.SO_FIELD_GUIDE_RULES, 15],
+    ['SO2', data.SO2_FIELD_GUIDE_RULES, 14],
+    ['SYS', data.SYS_FIELD_GUIDE_RULES, 17],
+    ['SYS2', data.SYS2_FIELD_GUIDE_RULES, 14]
+  ];
+  let totalRules = 0;
+  for (const [label, rules, expectedLen] of ruleDecks) {
+    assert.equal(rules.length, expectedLen, `${label} field guide expected ${expectedLen} rules`);
+    totalRules += rules.length;
+    const nums = new Set();
+    for (const r of rules) {
+      assert.ok(!nums.has(r.num), `${label} duplicate rule num ${r.num}`);
+      nums.add(r.num);
+      assert.ok(mappedCats.has(r.cat), `${label} rule ${r.num} cat '${r.cat}' missing from GUIDE_STAGE_BY_CAT`);
+      assert.ok(r.title && r.example && r.rule, `${label} rule ${r.num} missing content`);
+    }
+  }
+  assert.equal(totalRules, 91, 'Expected 91 total field guide rules across all 6 paths');
+
+  // Verify Mastery workbench starters exist for both work & personal
+  assert.ok(data.APPLY_SO2_STARTERS.work.length >= 2 && data.APPLY_SO2_STARTERS.personal.length >= 1);
+  assert.ok(data.APPLY_SYS2_STARTERS.work.length >= 2 && data.APPLY_SYS2_STARTERS.personal.length >= 1);
+});
+
+test('wrangler.toml preserves placeholder KV namespace ID', () => {
+  assert.match(wranglerToml, /id\s*=\s*"YOUR_KV_NAMESPACE_ID"/);
+});
+
+console.log(`\nAll ${passed} mastery integrity tests passed.`);

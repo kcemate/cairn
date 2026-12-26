@@ -11,7 +11,9 @@ import TiltedCard from './components/reactbits/TiltedCard/TiltedCard.jsx';
 import SunlitClayScene from './components/SunlitClayScene.jsx';
 import FirstPrinciplesPart2ClayScene from './components/FirstPrinciplesPart2ClayScene.jsx';
 import SecondOrderClayScene from './components/SecondOrderClayScene.jsx';
+import SecondOrderPart2ClayScene from './components/SecondOrderPart2ClayScene.jsx';
 import SystemsClayScene from './components/SystemsClayScene.jsx';
+import SystemsPart2ClayScene from './components/SystemsPart2ClayScene.jsx';
 import ApplyCompassClayScene from './components/ApplyCompassClayScene.jsx';
 
 import './islands.css';
@@ -601,8 +603,12 @@ const DEFAULT_FP_ALT =
   'Floating warm coral and butter-gold matte clay blocks lifting above a glowing emerald clay foundation';
 const DEFAULT_SO_ALT =
   'Floating warm coral, butter-gold, and emerald matte clay dominoes rippling above concentric emerald clay rings';
+const DEFAULT_SO2_ALT =
+  'Sculpted coral one-way clay archway and open butter-gold reversible doorway with a glowing emerald sphere floating above concentric ripple rings';
 const DEFAULT_SYS_ALT =
   'Floating matte-clay emerald stock hub connected to four warm pastel nodes along a glowing orbital flow loop';
+const DEFAULT_SYS2_ALT =
+  'A matte-clay emerald triangular fulcrum supporting a sage balance beam where one butter-gold leverage sphere lifts a tall stack of coral clay blocks beside four ascending pastel stepping spheres';
 const DEFAULT_FP2_ALT =
   'A floating coral matte-clay glider soaring above three stacked emerald, sage, and butter-gold foundational clay layers';
 const DEFAULT_APPLY_ALT =
@@ -611,7 +617,9 @@ const DEFAULT_APPLY_ALT =
 function readClayMode(el) {
   const raw = (el.getAttribute('data-scene-mode') || 'first-principles').trim().toLowerCase();
   if (raw === 'first-principles-part-2') return 'first-principles-part-2';
+  if (raw === 'second-order-part-2') return 'second-order-part-2';
   if (raw === 'second-order') return 'second-order';
+  if (raw === 'systems-thinking-part-2') return 'systems-thinking-part-2';
   if (raw === 'systems-thinking') return 'systems-thinking';
   if (raw === 'apply-compass') return 'apply-compass';
   return 'first-principles';
@@ -624,10 +632,22 @@ function readClayFallback(el, mode, initialSrc, initialAlt) {
       alt: el.getAttribute('data-alt-fp2') || DEFAULT_FP2_ALT
     };
   }
+  if (mode === 'second-order-part-2') {
+    return {
+      src: el.getAttribute('data-fallback-so2') || el.getAttribute('data-fallback-second-order') || el.getAttribute('data-fallback-src') || initialSrc || '',
+      alt: el.getAttribute('data-alt-so2') || DEFAULT_SO2_ALT
+    };
+  }
   if (mode === 'second-order') {
     return {
       src: el.getAttribute('data-fallback-second-order') || el.getAttribute('data-fallback-src') || initialSrc || '',
       alt: el.getAttribute('data-alt-second-order') || DEFAULT_SO_ALT
+    };
+  }
+  if (mode === 'systems-thinking-part-2') {
+    return {
+      src: el.getAttribute('data-fallback-sys2') || el.getAttribute('data-fallback-systems') || el.getAttribute('data-fallback-src') || initialSrc || '',
+      alt: el.getAttribute('data-alt-sys2') || DEFAULT_SYS2_ALT
     };
   }
   if (mode === 'systems-thinking') {
@@ -664,8 +684,14 @@ function ClaySceneSwitch({ el, initialSrc, initialAlt, interactive }) {
   if (mode === 'first-principles-part-2') {
     return <FirstPrinciplesPart2ClayScene key="first-principles-part-2" fallbackSrc={src} alt={alt} interactive={interactive} />;
   }
+  if (mode === 'second-order-part-2') {
+    return <SecondOrderPart2ClayScene key="second-order-part-2" fallbackSrc={src} alt={alt} interactive={interactive} />;
+  }
   if (mode === 'second-order') {
     return <SecondOrderClayScene key="second-order" fallbackSrc={src} alt={alt} interactive={interactive} />;
+  }
+  if (mode === 'systems-thinking-part-2') {
+    return <SystemsPart2ClayScene key="systems-thinking-part-2" fallbackSrc={src} alt={alt} interactive={interactive} />;
   }
   if (mode === 'systems-thinking') {
     return <SystemsClayScene key="systems-thinking" fallbackSrc={src} alt={alt} interactive={interactive} />;
@@ -684,7 +710,7 @@ function mountClayScene(el) {
   const initialAlt = existingImg?.getAttribute('alt') || '';
   const interactive = boolAttr(el, 'data-interactive', true);
 
-  if (prefersReducedMotion()) {
+  if (prefersReducedMotion() || !canUseWebGL2()) {
     let img = existingImg;
     const syncStatic = () => {
       const mode = readClayMode(el);
@@ -710,11 +736,15 @@ function mountClayScene(el) {
         'data-fallback-src',
         'data-fallback-fp2',
         'data-fallback-second-order',
+        'data-fallback-so2',
         'data-fallback-systems',
+        'data-fallback-sys2',
         'data-alt',
         'data-alt-fp2',
         'data-alt-second-order',
-        'data-alt-systems'
+        'data-alt-so2',
+        'data-alt-systems',
+        'data-alt-sys2'
       ]
     });
     cleanupHandlers.add(() => observer.disconnect());

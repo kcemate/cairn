@@ -1,5 +1,5 @@
 // Ground Truth service worker: caches the static studio for offline use. Never caches /api/.
-const CACHE = "ground-truth-v8";
+const CACHE = "ground-truth-v10";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,11 +11,13 @@ const ASSETS = [
   "./icon-512.png",
   "./apple-touch-icon.png",
   "./assets/react-bits-islands.css",
-  "./assets/react-bits-islands.js?v=8",
+  "./assets/react-bits-islands.js?v=10",
   "./assets/sunlit-hero.jpg",
   "./assets/sunlit-fp2-hero.jpg",
   "./assets/sunlit-second-order-hero.jpg",
+  "./assets/sunlit-so2-hero.jpg",
   "./assets/sunlit-systems-hero.jpg",
+  "./assets/sunlit-sys2-hero.jpg",
   "./assets/sunlit-apply.jpg"
 ];
 

@@ -160,8 +160,8 @@
     <!-- 1. Luminous Hero Session Card -->
     <section class="hero-card" aria-labelledby="hero-heading">
       <div class="hero-copy">
-        <!-- First Principles Part 1 / Part 2 Segmented Toggle -->
-        <div class="fp-part-switch" id="fp-part-switch" role="tablist" aria-label="First Principles level">
+        <!-- Module Part 1 / Part 2 Segmented Toggle (First Principles, Second-Order & Systems) -->
+        <div class="fp-part-switch" id="fp-part-switch" role="tablist" aria-label="Module level">
           <button type="button" class="fp-part-tab is-active" id="fp-part1-tab" data-fp-part="1" role="tab" aria-selected="true">
             <span class="fp-part-dot" aria-hidden="true"></span>
             <span>Part 1 · Foundations</span>
@@ -210,8 +210,12 @@
           data-alt-fp2="A floating coral matte-clay glider soaring above three stacked emerald, sage, and butter-gold foundational clay layers"
           data-fallback-second-order="./assets/sunlit-second-order-hero.jpg"
           data-alt-second-order="Floating warm coral, butter-gold, and emerald matte clay dominoes rippling above concentric emerald clay rings"
+          data-fallback-so2="./assets/sunlit-so2-hero.jpg"
+          data-alt-so2="Sculpted coral one-way clay archway and open butter-gold reversible doorway with a glowing emerald sphere floating above concentric ripple rings"
           data-fallback-systems="./assets/sunlit-systems-hero.jpg"
           data-alt-systems="Floating coral, peach, butter-gold, and tangerine matte clay nodes linked in a glowing emerald loop"
+          data-fallback-sys2="./assets/sunlit-sys2-hero.jpg"
+          data-alt-sys2="A matte-clay emerald triangular fulcrum supporting a sage balance beam where one butter-gold leverage sphere lifts a tall stack of coral clay blocks beside four ascending pastel stepping spheres"
           data-interactive="true"
         >
           <img
@@ -714,6 +718,94 @@
             </div>
           </div>
 
+          <!-- Optional SO Part 2 Tool A: Incentive Backfire Audit (Haifa Daycare) -->
+          <div class="so-tool-box" id="so2-incentive-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Incentive Backfire Audit (4 Lenses)</span>
+                <span class="so-tool-guide">Tap all 4 checks before putting a fine or reward on human behavior</span>
+              </div>
+              <span class="arena-counter" id="so2-incentive-count">0 / 4 checked</span>
+            </div>
+            <div class="mastery-lens-grid" id="so2-incentive-grid"></div>
+            <p class="so-tool-note" id="so2-incentive-note">Adding a small fee can turn a moral duty into a transaction you can never un-ring.</p>
+          </div>
+
+          <!-- Optional SO Part 2 Tool B: Goodhart Metric Stress-Test (8-Account Quota) -->
+          <div class="so-tool-box" id="so2-goodhart-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Goodhart's Law Metric Stress-Test</span>
+                <span class="so-tool-guide">Compare how each target holds up once people's pay depends on hitting it</span>
+              </div>
+              <span class="arena-counter" id="so2-goodhart-count">0 / 3 tested</span>
+            </div>
+            <div class="limit-tree" id="so2-goodhart-cards"></div>
+            <p class="so-tool-note" id="so2-goodhart-note">Tap a KPI design to see how teams behave when real bonuses are attached.</p>
+          </div>
+
+          <!-- Optional SO Part 2 Tool C: Type 1 vs. Type 2 Door Classifier -->
+          <div class="so-tool-box" id="so2-door-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Type 1 vs. Type 2 Door Classifier</span>
+                <span class="so-tool-guide">T1 = Hard to undo (map 3 rows) · T2 = Easily reversible (test cheaply now)</span>
+              </div>
+              <span class="arena-counter" id="so2-door-count">0 / 4 sorted</span>
+            </div>
+            <ul class="frhg-list" id="so2-door-list"></ul>
+            <p class="so-tool-note" id="so2-door-note">Treat one-way doors slowly, two-way doors quickly—and convert big doors into small trials when you can.</p>
+          </div>
+
+          <!-- Optional SO Part 2 Tool D: Stakeholder Reaction Map (Chesterton's Fence) -->
+          <div class="so-tool-box" id="so2-stakeholder-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Stakeholder Reaction Map</span>
+                <span class="so-tool-guide">Tap each actor to see how they adapt after you delete the Friday deploy freeze</span>
+              </div>
+              <span class="arena-counter" id="so2-stakeholder-count">0 / 4 traced</span>
+            </div>
+            <div class="mastery-lens-grid" id="so2-stakeholder-grid"></div>
+            <p class="so-tool-note" id="so2-stakeholder-note">Before tearing down a "slow" fence, trace every group that quietly depends on it.</p>
+          </div>
+
+          <!-- Optional SO Part 2 Tool E: Weekly Compounding & Drift Curve Slider (Pre-Mortem) -->
+          <div class="so-tool-box" id="so2-compound-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">52-Week Compounding &amp; Drift Curve</span>
+                <span class="so-tool-guide">Slide weekly edge or leak (-3% to +3%) to see what invisible habits total in 1 year</span>
+              </div>
+              <span class="arena-counter" id="so2-compound-pill">-2% / wk</span>
+            </div>
+            <div class="chain-calc-display">
+              <div class="chain-calc-metric">
+                <span class="chain-calc-pct" id="so2-compound-val">0.35×</span>
+                <span class="chain-calc-sub" id="so2-compound-sub">capacity left after 52 weeks of small weekly leaks</span>
+              </div>
+              <div class="chain-bar-track" aria-hidden="true">
+                <div class="chain-bar-fill" id="so2-compound-fill" style="width: 14%"></div>
+              </div>
+              <input
+                type="range"
+                id="so2-compound-slider"
+                class="chain-slider"
+                min="-3"
+                max="3"
+                step="0.5"
+                value="-2"
+                aria-label="Weekly compounding or drift percentage"
+              >
+              <div class="chain-slider-labels" aria-hidden="true">
+                <span>-3%/wk (0.21×)</span>
+                <span>0% (1.0×)</span>
+                <span>+3%/wk (4.65×)</span>
+              </div>
+            </div>
+            <p class="so-tool-note" id="so2-compound-note">Tiny weekly drains feel invisible in week one—run a 12-month pre-mortem before they compound.</p>
+          </div>
+
           <!-- Interactive 3-Row Chain Arena -->
           <div class="chain-arena">
             <!-- Physical Tipping 3-Domino Clay Ripple Bar -->
@@ -814,6 +906,84 @@
             </div>
             <div class="leverage-stairs" id="sys-leverage-stairs" role="tablist" aria-label="Four leverage levels"></div>
             <p class="so-tool-note" id="sys-staircase-note">Start from Step 1 (Amounts) and climb upward to see stronger leverage.</p>
+          </div>
+
+          <!-- Optional Sys Part 2 Tool A: Keystone Connection Mapper (Yellowstone) -->
+          <div class="so-tool-box" id="sys2-keystone-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Keystone Node Finder (Outgoing Arrows)</span>
+                <span class="so-tool-guide">Tap each system piece to count how many other parts it reshapes directly</span>
+              </div>
+              <span class="arena-counter" id="sys2-keystone-count">Find keystone</span>
+            </div>
+            <div class="mastery-lens-grid" id="sys2-keystone-grid"></div>
+            <p class="so-tool-note" id="sys2-keystone-note">Circle the piece with the most causal arrows leaving it—that is where to start.</p>
+          </div>
+
+          <!-- Optional Sys Part 2 Tool B: Bullwhip Delay & Oscillation Simulator (MIT Beer Game) -->
+          <div class="so-tool-box" id="sys2-delay-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Bullwhip Delay Simulator (4-Week Pipeline)</span>
+                <span class="so-tool-guide">Compare ordering by empty shelves vs. counting orders already in transit</span>
+              </div>
+              <span class="arena-counter" id="sys2-delay-pill">400% swing</span>
+            </div>
+            <div class="delay-mode-row" id="sys2-delay-modes" role="tablist" aria-label="Ordering strategy"></div>
+            <div class="delay-wave-bars" id="sys2-delay-bars" aria-hidden="true"></div>
+            <p class="so-tool-note" id="sys2-delay-note">When orders take weeks to arrive, reacting to today's empty shelf amplifies a tiny 10% bump into massive booms and busts.</p>
+          </div>
+
+          <!-- Optional Sys Part 2 Tool C: Shifting the Burden Dual-Loop Inspector -->
+          <div class="so-tool-box" id="sys2-archetype-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Shifting the Burden · 3-Loop Inspector</span>
+                <span class="so-tool-guide">Inspect all 3 loops to see how heroic quick patches erode real capability</span>
+              </div>
+              <span class="arena-counter" id="sys2-archetype-count">0 / 3 loops</span>
+            </div>
+            <div class="limit-tree" id="sys2-archetype-cards"></div>
+            <p class="so-tool-note" id="sys2-archetype-note">Tap each loop to trace how quick firefighting quietly starves preventive engineering.</p>
+          </div>
+
+          <!-- Optional Sys Part 2 Tool D: Shared Calendar Commons Capacity Meter -->
+          <div class="so-tool-box" id="sys2-commons-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Shared Calendar Commons Simulator</span>
+                <span class="so-tool-guide">Add "quick 15-min syncs" from teammates—then test a shared Commons Rule</span>
+              </div>
+              <span class="arena-counter" id="sys2-commons-pill">100% focus</span>
+            </div>
+            <div class="chain-calc-display">
+              <div class="chain-calc-metric">
+                <span class="chain-calc-pct is-safe" id="sys2-commons-pct">100%</span>
+                <span class="chain-calc-sub" id="sys2-commons-sub">uninterrupted maker blocks left across the team</span>
+              </div>
+              <div class="chain-bar-track" aria-hidden="true">
+                <div class="chain-bar-fill is-safe" id="sys2-commons-fill" style="width: 100%"></div>
+              </div>
+              <div class="commons-actions">
+                <button type="button" class="btn-tactile btn-cream btn-sm-tactile" id="btn-sys2-add-sync">+ Add "Quick Sync"</button>
+                <button type="button" class="btn-tactile btn-emerald btn-sm-tactile" id="btn-sys2-commons-rule" aria-pressed="false">Apply Commons Rule</button>
+              </div>
+            </div>
+            <p class="so-tool-note" id="sys2-commons-note">Each individual invite looks harmless—together they fragment everyone's shared focus pool.</p>
+          </div>
+
+          <!-- Optional Sys Part 2 Tool E: Meadows 6-Rung Mastery Leverage Ladder -->
+          <div class="so-tool-box" id="sys2-meadows-box" hidden>
+            <div class="so-tool-head">
+              <div class="so-tool-head-copy">
+                <span class="so-tool-title">Meadows 6-Rung Mastery Leverage Ladder</span>
+                <span class="so-tool-guide">Climb from weak Numbers/Buffers to Information Flows, Rules &amp; System Aim</span>
+              </div>
+              <span class="arena-counter" id="sys2-meadows-count">0 / 6 explored</span>
+            </div>
+            <div class="meadows-ladder" id="sys2-meadows-rungs" role="tablist" aria-label="Meadows leverage rungs"></div>
+            <p class="so-tool-note" id="sys2-meadows-note">Tap each rung to see why changing who sees discharge info at 9 AM beats buying millions in extra ER beds.</p>
           </div>
 
           <div class="chain-arena">
@@ -1370,7 +1540,7 @@
             <h2 class="stage-heading">Push at a stronger level</h2>
             <p class="scene-story">Choose where to push on the 4-level staircase, then write your one-time system change.</p>
 
-            <div class="leverage-stairs" id="apply-sys-stairs" role="radiogroup" aria-label="Choose your leverage level">
+            <div class="leverage-stairs" id="apply-sys-stairs" role="group" aria-label="Choose your leverage level">
               <button type="button" class="stair-btn" data-level="Amounts" aria-pressed="false">
                 <span class="stair-num">1</span>
                 <span class="stair-label">Amounts</span>
@@ -1581,6 +1751,322 @@
     </div>
   </div>
 
+  <!-- Second-Order Part 2: One-Page Decision Pre-Mortem & Ripple Brief Modal -->
+  <div class="stage-backdrop" id="apply-so2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="apply-so2-modal-title">
+    <div class="stage-sheet apply-sheet">
+      <div class="stage-header">
+        <button type="button" class="stage-close-btn" id="apply-so2-close-btn" aria-label="Close Decision Brief">
+          <svg class="icon-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Close</span>
+        </button>
+
+        <div class="apply-step-dots" id="apply-so2-step-dots" aria-label="Brief step">
+          <span class="step-dot is-current"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+        </div>
+
+        <span class="context-chip" id="apply-so2-mode-chip">Work</span>
+      </div>
+
+      <div class="stage-body">
+        <div class="apply-deck">
+          <!-- Step 1: Decision & Door Type -->
+          <div class="deck-card" id="apply-so2-step-1">
+            <div class="apply-rule-banner" id="apply-so2-rule-banner" hidden>
+              <span class="apply-rule-eyebrow" id="apply-so2-rule-eyebrow">Using Rule #01</span>
+              <p class="apply-rule-quote" id="apply-so2-rule-quote"></p>
+            </div>
+            <h2 id="apply-so2-modal-title" class="stage-heading">Decision Pre-Mortem Brief</h2>
+            <p class="scene-story">Classify whether your move is a one-way or two-way door first—then stress-test incentives and reactions before you commit.</p>
+
+            <div class="starter-chips" id="apply-so2-starters"></div>
+
+            <label class="field-label" for="apply-so2-decision">The decision or policy change</label>
+            <input
+              type="text"
+              id="apply-so2-decision"
+              class="clay-input"
+              maxlength="140"
+              placeholder="e.g., Introduce a sales bonus tied purely to closed new accounts"
+            >
+
+            <div class="gate-check-group">
+              <span class="field-label">Reversibility Classification</span>
+              <div class="gate-pills" id="apply-so2-door-pills" role="group" aria-label="Door type">
+                <button type="button" class="gate-pill" data-door="Type 1 · One-Way Door" aria-pressed="true">Type 1 · One-Way Door (Hard to undo)</button>
+                <button type="button" class="gate-pill" data-door="Type 2 · Two-Way Door" aria-pressed="false">Type 2 · Two-Way Door (Reversible)</button>
+              </div>
+              <p class="gate-reminder is-worthy" id="apply-so2-door-hint">
+                One-way door: map reactions, add a counter-metric, and test if you can convert it into a small reversible trial first.
+              </p>
+            </div>
+
+            <p class="field-error" id="apply-so2-error-1" hidden>Write your decision or pick a worked starter above to continue.</p>
+
+            <div class="deck-footer">
+              <button type="button" class="btn-tactile btn-tangerine" id="apply-so2-next-1">
+                <span>Map reactions &amp; guardrails</span>
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Stakeholder Reactions & Goodhart Counter-Metric -->
+          <div class="deck-card" id="apply-so2-step-2" hidden>
+            <h2 class="stage-heading">Reactions &amp; Goodhart Guardrail</h2>
+            <p class="scene-story">People adapt to every rule. Spot who pushes back, how the headline metric could be gamed, and what counter-metric protects quality.</p>
+
+            <label class="field-label" for="apply-so2-reaction">How key stakeholders or rivals will react (Row 2)</label>
+            <input type="text" id="apply-so2-reaction" class="clay-input" maxlength="130" placeholder="e.g., Reps chase low-fit signups that churn in 60 days">
+
+            <label class="field-label" for="apply-so2-gaming">Easiest loophole / norm crowd-out risk</label>
+            <input type="text" id="apply-so2-gaming" class="clay-input" maxlength="130" placeholder="e.g., Offering steep hidden discounts or rushing onboarding">
+
+            <label class="field-label" for="apply-so2-guardrail">Counter-metric that makes gaming pointless</label>
+            <input type="text" id="apply-so2-guardrail" class="clay-input is-emerald-focus" maxlength="130" placeholder="e.g., Pay bonus only when accounts stay active at Day 90">
+
+            <p class="field-error" id="apply-so2-error-2" hidden>Fill in the stakeholder reaction and counter-metric to continue.</p>
+
+            <div class="deck-footer is-split">
+              <button type="button" class="btn-tactile btn-cream" id="apply-so2-back-2">Back</button>
+              <button type="button" class="btn-tactile btn-tangerine" id="apply-so2-next-2">
+                <span>Run 12-month pre-mortem</span>
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: 12-Month Pre-Mortem, Reversible Trial & Tripwire -->
+          <div class="deck-card" id="apply-so2-step-3" hidden>
+            <h2 class="stage-heading">Pre-Mortem &amp; Tripwire</h2>
+            <p class="scene-story">Imagine it is 12 months later and this decision backfired. Name the failure mode now, design a smaller reversible trial, and lock your stop-loss tripwire.</p>
+
+            <label class="field-label" for="apply-so2-premortem">12-month pre-mortem: what caused it to fail?</label>
+            <input type="text" id="apply-so2-premortem" class="clay-input" maxlength="130" placeholder="e.g., Support load doubled from mismatched signups and team trust fell">
+
+            <label class="field-label" for="apply-so2-move">Reversible trial / upgraded Second-Order move</label>
+            <input type="text" id="apply-so2-move" class="clay-input is-emerald-focus" maxlength="130" placeholder="e.g., Pilot 90-day retention-weighted bonuses with one team for 1 quarter">
+
+            <label class="field-label" for="apply-so2-tripwire">Pre-committed tripwire (when we reverse or pause)</label>
+            <input type="text" id="apply-so2-tripwire" class="clay-input" maxlength="120" placeholder="e.g., Pause immediately if 60-day churn rises above 8% or NPS dips 5 pts">
+
+            <p class="field-error" id="apply-so2-error-3" hidden>Write your upgraded move and tripwire to save your Decision Brief.</p>
+
+            <div class="deck-footer is-split">
+              <button type="button" class="btn-tactile btn-cream" id="apply-so2-back-3">Back</button>
+              <button type="button" class="btn-tactile btn-emerald" id="apply-so2-save-btn">
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Save Decision Brief</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Systems Thinking Part 2: One-Page System Architecture Blueprint Modal -->
+  <div class="stage-backdrop" id="apply-sys2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="apply-sys2-modal-title">
+    <div class="stage-sheet apply-sheet">
+      <div class="stage-header">
+        <button type="button" class="stage-close-btn" id="apply-sys2-close-btn" aria-label="Close System Blueprint">
+          <svg class="icon-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Close</span>
+        </button>
+
+        <div class="apply-step-dots" id="apply-sys2-step-dots" aria-label="Blueprint step">
+          <span class="step-dot is-current"></span>
+          <span class="step-dot"></span>
+          <span class="step-dot"></span>
+        </div>
+
+        <span class="context-chip" id="apply-sys2-mode-chip">Work</span>
+      </div>
+
+      <div class="stage-body">
+        <div class="apply-deck">
+          <!-- Step 1: Repeating Pattern & System Archetype -->
+          <div class="deck-card" id="apply-sys2-step-1">
+            <div class="apply-rule-banner" id="apply-sys2-rule-banner" hidden>
+              <span class="apply-rule-eyebrow" id="apply-sys2-rule-eyebrow">Using Rule #01</span>
+              <p class="apply-rule-quote" id="apply-sys2-rule-quote"></p>
+            </div>
+            <h2 id="apply-sys2-modal-title" class="stage-heading">System Architecture Blueprint</h2>
+            <p class="scene-story">Diagnose the repeating system archetype first—then trace its keystone node, delay, and highest Meadows leverage point.</p>
+
+            <div class="starter-chips" id="apply-sys2-starters"></div>
+
+            <label class="field-label" for="apply-sys2-problem">The chronic repeating pattern</label>
+            <input
+              type="text"
+              id="apply-sys2-problem"
+              class="clay-input"
+              maxlength="140"
+              placeholder="e.g., Heroic late-night bug fixes keep displacing real architecture cleanup"
+            >
+
+            <div class="gate-check-group">
+              <span class="field-label">System Archetype Diagnostic</span>
+              <div class="gate-pills" id="apply-sys2-archetype-pills" role="group" aria-label="System archetype">
+                <button type="button" class="gate-pill" data-archetype="Shifting the Burden" aria-pressed="true">Shifting the Burden</button>
+                <button type="button" class="gate-pill" data-archetype="Bullwhip Delay" aria-pressed="false">Bullwhip Delay</button>
+                <button type="button" class="gate-pill" data-archetype="Tragedy of the Commons" aria-pressed="false">Tragedy of the Commons</button>
+                <button type="button" class="gate-pill" data-archetype="Limits to Growth" aria-pressed="false">Limits to Growth</button>
+              </div>
+              <p class="gate-reminder is-worthy" id="apply-sys2-archetype-hint">
+                Shifting the Burden: quick symptomatic patches feel urgent while quietly starving the fundamental capability.
+              </p>
+            </div>
+
+            <p class="field-error" id="apply-sys2-error-1" hidden>Describe the repeating pattern or pick a worked starter above.</p>
+
+            <div class="deck-footer">
+              <button type="button" class="btn-tactile btn-tangerine" id="apply-sys2-next-1">
+                <span>Map keystone &amp; delays</span>
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Keystone Node, Hidden Delay & Missing Info Flow -->
+          <div class="deck-card" id="apply-sys2-step-2" hidden>
+            <h2 class="stage-heading">Keystone, Delay &amp; Info Flow</h2>
+            <p class="scene-story">Find the single node with the most outgoing arrows, the delay causing over-reactions, and the feedback arriving too late.</p>
+
+            <label class="field-label" for="apply-sys2-keystone">Keystone node (most outgoing causal arrows)</label>
+            <input type="text" id="apply-sys2-keystone" class="clay-input" maxlength="130" placeholder="e.g., Unprotected sprint intake allowing urgent tickets to hijack maintenance">
+
+            <label class="field-label" for="apply-sys2-delay">Hidden delay causing oscillation or early quitting</label>
+            <input type="text" id="apply-sys2-delay" class="clay-input" maxlength="130" placeholder="e.g., 6-week lag before tech debt shows up as customer outages">
+
+            <label class="field-label" for="apply-sys2-infoflow">Missing information flow (who needs to see what earlier?)</label>
+            <input type="text" id="apply-sys2-infoflow" class="clay-input is-emerald-focus" maxlength="130" placeholder="e.g., Live weekly visibility of firefighting hours vs. reliability hours">
+
+            <p class="field-error" id="apply-sys2-error-2" hidden>Name the keystone node and missing information flow to continue.</p>
+
+            <div class="deck-footer is-split">
+              <button type="button" class="btn-tactile btn-cream" id="apply-sys2-back-2">Back</button>
+              <button type="button" class="btn-tactile btn-tangerine" id="apply-sys2-next-2">
+                <span>Pick Meadows lever</span>
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Meadows Mastery Lever, Planned Slack & Guardrail -->
+          <div class="deck-card" id="apply-sys2-step-3" hidden>
+            <h2 class="stage-heading">Meadows Lever &amp; Planned Slack</h2>
+            <p class="scene-story">Choose a high-leverage rung above Numbers/Buffers, define your one-time structural rule, and reserve deliberate slack.</p>
+
+            <div class="leverage-stairs" id="apply-sys2-levers" role="group" aria-label="Choose Meadows mastery lever">
+              <button type="button" class="stair-btn" data-lever="Information Flow" aria-pressed="false">
+                <span class="stair-num">4</span>
+                <span class="stair-label">Info Flow</span>
+              </button>
+              <button type="button" class="stair-btn is-selected" data-lever="Rules & Boundaries" aria-pressed="true">
+                <span class="stair-num">5</span>
+                <span class="stair-label">Rules</span>
+              </button>
+              <button type="button" class="stair-btn" data-lever="System Aim" aria-pressed="false">
+                <span class="stair-num">6</span>
+                <span class="stair-label">System Aim</span>
+              </button>
+              <button type="button" class="stair-btn" data-lever="Self-Organization" aria-pressed="false">
+                <span class="stair-num">★</span>
+                <span class="stair-label">Self-Org</span>
+              </button>
+            </div>
+
+            <label class="field-label" for="apply-sys2-move">One-time structural redesign</label>
+            <input type="text" id="apply-sys2-move" class="clay-input is-emerald-focus" maxlength="130" placeholder="e.g., Ring-fence 25% of every sprint for reliability and reward zero-page weeks">
+
+            <label class="field-label" for="apply-sys2-slack">Deliberate slack buffer (time, capacity, or cash)</label>
+            <input type="text" id="apply-sys2-slack" class="clay-input" maxlength="120" placeholder="e.g., Keep 15% unscheduled sprint capacity to absorb surprise bugs without breaking plans">
+
+            <p class="field-error" id="apply-sys2-error-3" hidden>Write your one-time structural redesign and slack buffer to save.</p>
+
+            <div class="deck-footer is-split">
+              <button type="button" class="btn-tactile btn-cream" id="apply-sys2-back-3">Back</button>
+              <button type="button" class="btn-tactile btn-emerald" id="apply-sys2-save-btn">
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Save System Blueprint</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Second-Order Part 2 Unlock / Preview Early Teaser Modal -->
+  <div class="stage-backdrop" id="so2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="so2-modal-title">
+    <div class="stage-sheet compact-sheet">
+      <div class="stage-header">
+        <span class="context-chip is-gold-chip" id="so2-modal-chip">Second-Order · Part 2</span>
+        <button type="button" class="stage-close-btn" id="so2-modal-close-btn" aria-label="Close preview">
+          <svg class="icon-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+      <div class="compact-body">
+        <h2 id="so2-modal-title" class="stage-heading">Part 2: Mastery &amp; Pre-Mortems</h2>
+        <p class="scene-story">
+          Go deeper with five iconic second-order traps—Haifa's daycare fine, Goodhart's 8-account quota, Type 1 vs. Type 2 doors, Chesterton's Fence, and Gary Klein's Pre-Mortem—plus the Decision Pre-Mortem Brief workbench.
+        </p>
+        <p class="inv-progress-note" id="so2-progress-note">0 / 5 Part 1 stones done</p>
+        <div class="teaser-actions">
+          <button type="button" class="btn-tactile btn-cream" id="so2-back-p1-btn">Back to Part 1</button>
+          <button type="button" class="btn-tactile btn-emerald" id="unlock-so2-early-btn">Preview now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Systems Thinking Part 2 Unlock / Preview Early Teaser Modal -->
+  <div class="stage-backdrop" id="sys2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sys2-modal-title">
+    <div class="stage-sheet compact-sheet">
+      <div class="stage-header">
+        <span class="context-chip is-gold-chip" id="sys2-modal-chip">Systems Thinking · Part 2</span>
+        <button type="button" class="stage-close-btn" id="sys2-modal-close-btn" aria-label="Close preview">
+          <svg class="icon-md" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+      <div class="compact-body">
+        <h2 id="sys2-modal-title" class="stage-heading">Part 2: Mastery &amp; Archetypes</h2>
+        <p class="scene-story">
+          Master complex feedback dynamics with five real-world systems classics—Yellowstone's wolves, MIT's Beer Game bullwhip, Shifting the Burden, Shared Calendar Commons, and Donella Meadows's Leverage Ladder—plus the System Architecture Blueprint workbench.
+        </p>
+        <p class="inv-progress-note" id="sys2-progress-note">0 / 5 Part 1 stones done</p>
+        <div class="teaser-actions">
+          <button type="button" class="btn-tactile btn-cream" id="sys2-back-p1-btn">Back to Part 1</button>
+          <button type="button" class="btn-tactile btn-emerald" id="unlock-sys2-early-btn">Preview now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- First Principles Part 2 Unlock / Preview Early Teaser Modal -->
   <div class="stage-backdrop" id="fp2-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fp2-modal-title">
     <div class="stage-sheet compact-sheet">
@@ -1683,6 +2169,6 @@
   </div>
 
   <script src="app.js" defer></script>
-  <script src="./assets/react-bits-islands.js?v=8" defer></script>
+  <script src="./assets/react-bits-islands.js?v=10" defer></script>
 </body>
 </html>
