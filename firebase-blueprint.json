@@ -40,6 +40,16 @@
           "description": "Completed stone IDs for Systems Thinking Part 2.",
           "items": { "type": "string", "maxLength": 64 }
         },
+        "completedGameTheoryIds": {
+          "type": "array",
+          "description": "Completed stone IDs for Game Theory Part 1.",
+          "items": { "type": "string", "maxLength": 64 }
+        },
+        "completedGt2Ids": {
+          "type": "array",
+          "description": "Completed stone IDs for Game Theory Part 2.",
+          "items": { "type": "string", "maxLength": 64 }
+        },
         "fp2UnlockedEarly": {
           "type": "boolean",
           "description": "Whether First Principles Part 2 was previewed early."
@@ -59,6 +69,14 @@
         "sys2UnlockedEarly": {
           "type": "boolean",
           "description": "Whether Systems Thinking Part 2 was previewed early."
+        },
+        "gameTheoryUnlockedEarly": {
+          "type": "boolean",
+          "description": "Whether Game Theory Part 1 was previewed early."
+        },
+        "gt2UnlockedEarly": {
+          "type": "boolean",
+          "description": "Whether Game Theory Part 2 was previewed early."
         },
         "savedRules": {
           "type": "array",
@@ -86,7 +104,7 @@
         "activeTopic": {
           "type": "string",
           "description": "Last active studio topic slug.",
-          "enum": ["fp", "fp2", "so", "so2", "sys", "sys2"]
+          "enum": ["fp", "fp2", "so", "so2", "sys", "sys2", "gt", "gt2"]
         },
         "soundOn": {
           "type": "boolean",
@@ -106,11 +124,15 @@
         "completedSo2Ids",
         "completedSystemsIds",
         "completedSys2Ids",
+        "completedGameTheoryIds",
+        "completedGt2Ids",
         "fp2UnlockedEarly",
         "secondOrderUnlockedEarly",
         "so2UnlockedEarly",
         "systemsUnlockedEarly",
         "sys2UnlockedEarly",
+        "gameTheoryUnlockedEarly",
+        "gt2UnlockedEarly",
         "savedRules",
         "usedRules",
         "activityDates",
@@ -123,7 +145,7 @@
     },
     "WorkbenchEntry": {
       "title": "Workbench Entry",
-      "description": "Saved personal Apply workbench item (Peel, One-Page Breakdown, Ripple Chain, Pre-Mortem Brief, Systems Map, or System Blueprint).",
+      "description": "Saved personal Apply workbench item (Peel, One-Page Breakdown, Ripple Chain, Pre-Mortem Brief, Systems Map, System Blueprint, Game Playbook, or Mechanism Design).",
       "type": "object",
       "properties": {
         "ownerId": {
@@ -140,7 +162,9 @@
             "savedChains",
             "savedSo2Maps",
             "savedSystems",
-            "savedSys2Blueprints"
+            "savedSys2Blueprints",
+            "savedGtPlaybooks",
+            "savedGt2Mechanisms"
           ]
         },
         "clientId": {

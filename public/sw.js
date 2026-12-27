@@ -1,18 +1,18 @@
 // Ground Truth service worker: caches core studio shell and hero artwork for offline use. Never caches /api/ or /health.
-const CACHE = "ground-truth-v14";
+const CACHE = "ground-truth-v15";
 const ASSETS = [
   "./index.html",
-  "./styles.css?v=14",
-  "./app.js?v=14",
+  "./styles.css?v=15",
+  "./app.js?v=15",
   "./manifest.webmanifest",
   "./favicon-32.png",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./assets/firebase-sync.js?v=14",
-  "./assets/react-bits-islands.css?v=14",
-  "./assets/react-bits-islands.js?v=14",
+  "./assets/firebase-sync.js?v=15",
+  "./assets/react-bits-islands.css?v=15",
+  "./assets/react-bits-islands.js?v=15",
   "./assets/sunlit-hero.jpg",
   "./assets/sunlit-fp2-hero.jpg",
   "./assets/sunlit-second-order-hero.jpg",

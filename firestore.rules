@@ -4,19 +4,22 @@ rules_version = '2';
 // 1. Collection studioProfiles (ID: {userId} == Firebase Auth UID):
 //    - ownerId: string (required, immutable, == userId == request.auth.uid, size 1..128)
 //    - completedIds, completedFp2Ids, completedSecondOrderIds, completedSo2Ids,
-//      completedSystemsIds, completedSys2Ids: list of strings (required, size <= 50 each)
+//      completedSystemsIds, completedSys2Ids, completedGameTheoryIds, completedGt2Ids:
+//      list of strings (required, size <= 50 each)
 //    - fp2UnlockedEarly, secondOrderUnlockedEarly, so2UnlockedEarly,
-//      systemsUnlockedEarly, sys2UnlockedEarly: bool (required)
+//      systemsUnlockedEarly, sys2UnlockedEarly, gameTheoryUnlockedEarly, gt2UnlockedEarly:
+//      bool (required)
 //    - savedRules, usedRules: list of strings (required, size <= 200 each)
 //    - activityDates: list of YYYY-MM-DD strings (required, size <= 400)
 //    - streakCurrent, streakLongest: int (required, 0..10000, streakLongest >= streakCurrent)
-//    - activeTopic: string enum ['fp', 'fp2', 'so', 'so2', 'sys', 'sys2'] (required)
+//    - activeTopic: string enum ['fp', 'fp2', 'so', 'so2', 'sys', 'sys2', 'gt', 'gt2'] (required)
 //    - soundOn: bool (required)
 //    - updatedAt: string ISO-8601 UTC timestamp (required, size 20..64)
 // 2. Collection workbenchEntries (ID: {uid}_{kind}_{clientId}):
 //    - ownerId: string (required, immutable, == request.auth.uid, size 1..128)
 //    - kind: string enum ['savedPeels', 'savedBreakdowns', 'savedChains', 'savedSo2Maps',
-//      'savedSystems', 'savedSys2Blueprints'] (required, immutable)
+//      'savedSystems', 'savedSys2Blueprints', 'savedGtPlaybooks', 'savedGt2Mechanisms']
+//      (required, immutable)
 //    - clientId: string (required, immutable, size 1..80, pattern ^[a-zA-Z0-9_-]+$)
 //    - title: string (required, size 1..240)
 //    - payloadJson: string (required, size 2..20000)
@@ -71,7 +74,7 @@ service cloud.firestore {
     }
 
     function isValidTopic(topic) {
-      return topic is string && topic in ['fp', 'fp2', 'so', 'so2', 'sys', 'sys2'];
+      return topic is string && topic in ['fp', 'fp2', 'so', 'so2', 'sys', 'sys2', 'gt', 'gt2'];
     }
 
     function isValidWorkbenchKind(kind) {
@@ -81,7 +84,9 @@ service cloud.firestore {
         'savedChains',
         'savedSo2Maps',
         'savedSystems',
-        'savedSys2Blueprints'
+        'savedSys2Blueprints',
+        'savedGtPlaybooks',
+        'savedGt2Mechanisms'
       ];
     }
 
@@ -94,11 +99,15 @@ service cloud.firestore {
         'completedSo2Ids',
         'completedSystemsIds',
         'completedSys2Ids',
+        'completedGameTheoryIds',
+        'completedGt2Ids',
         'fp2UnlockedEarly',
         'secondOrderUnlockedEarly',
         'so2UnlockedEarly',
         'systemsUnlockedEarly',
         'sys2UnlockedEarly',
+        'gameTheoryUnlockedEarly',
+        'gt2UnlockedEarly',
         'savedRules',
         'usedRules',
         'activityDates',
@@ -119,11 +128,15 @@ service cloud.firestore {
         && isValidStringList(data.completedSo2Ids, 50)
         && isValidStringList(data.completedSystemsIds, 50)
         && isValidStringList(data.completedSys2Ids, 50)
+        && isValidStringList(data.completedGameTheoryIds, 50)
+        && isValidStringList(data.completedGt2Ids, 50)
         && data.fp2UnlockedEarly is bool
         && data.secondOrderUnlockedEarly is bool
         && data.so2UnlockedEarly is bool
         && data.systemsUnlockedEarly is bool
         && data.sys2UnlockedEarly is bool
+        && data.gameTheoryUnlockedEarly is bool
+        && data.gt2UnlockedEarly is bool
         && isValidStringList(data.savedRules, 200)
         && isValidStringList(data.usedRules, 200)
         && isValidStringList(data.activityDates, 400)

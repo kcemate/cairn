@@ -509,10 +509,57 @@ describe('app.js, compiled firebase-sync.js bundle & firestore.rules contracts',
     );
     assert.match(rulesSource, /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/);
     assert.match(rulesSource, /isValidStringList\(data\.completedIds,\s*50\)/);
+    assert.match(rulesSource, /isValidStringList\(data\.completedGameTheoryIds,\s*50\)/);
+    assert.match(rulesSource, /isValidStringList\(data\.completedGt2Ids,\s*50\)/);
+    assert.match(rulesSource, /'savedGtPlaybooks'/);
+    assert.match(rulesSource, /'savedGt2Mechanisms'/);
+    assert.match(rulesSource, /'gt',\s*'gt2'/);
     assert.match(rulesSource, /isValidStringList\(data\.savedRules,\s*200\)/);
     assert.match(rulesSource, /isValidStringList\(data\.activityDates,\s*400\)/);
     assert.match(rulesSource, /data\.streakLongest <= 10000/);
     assert.match(rulesSource, /data\.streakLongest >= data\.streakCurrent/);
     assert.match(rulesSource, /data\.payloadJson\.size\(\) <= 20000/);
+  });
+
+  it('supports Game Theory Part 1 & Part 2 cloud sync payloads, topic slugs, and workbenches', () => {
+    const profile = syncMod.buildProfilePayload('uid-gt', {
+      activeTopic: 'game-theory',
+      activeGtPart: 2,
+      completedGameTheoryIds: ['gt-prisoners-dilemma'],
+      completedGt2Ids: ['gt2-costly-signal'],
+      gameTheoryUnlockedEarly: true,
+      gt2UnlockedEarly: true,
+      activityDates: ['2026-12-27'],
+    });
+    assert.equal(profile.activeTopic, 'gt2');
+    assert.deepEqual(profile.completedGameTheoryIds, ['gt-prisoners-dilemma']);
+    assert.deepEqual(profile.completedGt2Ids, ['gt2-costly-signal']);
+    assert.equal(profile.gameTheoryUnlockedEarly, true);
+    assert.equal(profile.gt2UnlockedEarly, true);
+
+    const parsedTopic = syncMod.fromTopicSlug('gt', {});
+    assert.equal(parsedTopic.activeTopic, 'game-theory');
+    assert.equal(parsedTopic.activeGtPart, 1);
+
+    const pb = syncMod.buildWorkbenchPayload('uid-gt', 'savedGtPlaybooks', {
+      id: 'gt-123',
+      situation: 'Vendor price negotiation',
+      move: 'Build a credible outside option',
+    });
+    assert.ok(pb && pb.docId === 'uid-gt_savedGtPlaybooks_gt-123');
+    assert.equal(pb.payload.title, 'Vendor price negotiation');
+
+    const mech = syncMod.buildWorkbenchPayload('uid-gt', 'savedGt2Mechanisms', {
+      id: 'gt2-456',
+      situation: 'Interview take-home screening',
+      move: 'Offer paid 2-hour pairing',
+    });
+    assert.ok(mech && mech.docId === 'uid-gt_savedGt2Mechanisms_gt2-456');
+    assert.equal(mech.payload.title, 'Interview take-home screening');
+
+    assert.ok(syncBundle.includes('savedGtPlaybooks'), 'Compiled bundle includes savedGtPlaybooks');
+    assert.ok(syncBundle.includes('savedGt2Mechanisms'), 'Compiled bundle includes savedGt2Mechanisms');
+    assert.ok(appJsSource.includes("syncWorkbenchSave('savedGtPlaybooks', entry)"));
+    assert.ok(appJsSource.includes("syncWorkbenchSave('savedGt2Mechanisms', entry)"));
   });
 });

@@ -36,6 +36,8 @@ const COMPLETED_FIELDS = [
   'completedSo2Ids',
   'completedSystemsIds',
   'completedSys2Ids',
+  'completedGameTheoryIds',
+  'completedGt2Ids',
 ];
 
 const UNLOCK_FIELDS = [
@@ -44,6 +46,8 @@ const UNLOCK_FIELDS = [
   'so2UnlockedEarly',
   'systemsUnlockedEarly',
   'sys2UnlockedEarly',
+  'gameTheoryUnlockedEarly',
+  'gt2UnlockedEarly',
 ];
 
 const WORKBENCH_KINDS = [
@@ -53,10 +57,12 @@ const WORKBENCH_KINDS = [
   'savedSo2Maps',
   'savedSystems',
   'savedSys2Blueprints',
+  'savedGtPlaybooks',
+  'savedGt2Mechanisms',
 ];
 
 const VALID_WORKBENCH_SET = new Set(WORKBENCH_KINDS);
-const VALID_TOPIC_SLUGS = new Set(['fp', 'fp2', 'so', 'so2', 'sys', 'sys2']);
+const VALID_TOPIC_SLUGS = new Set(['fp', 'fp2', 'so', 'so2', 'sys', 'sys2', 'gt', 'gt2']);
 const DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const CLIENT_ID_RE = /^[a-zA-Z0-9_-]+$/;
 const MAX_WORKBENCH_PER_KIND = 100;
@@ -222,6 +228,9 @@ export function toTopicSlug(stateSnapshot) {
   if (raw === 'systems-thinking') {
     return stateSnapshot.activeSysPart === 2 ? 'sys2' : 'sys';
   }
+  if (raw === 'game-theory') {
+    return stateSnapshot.activeGtPart === 2 ? 'gt2' : 'gt';
+  }
   return stateSnapshot.activeFpPart === 2 ? 'fp2' : 'fp';
 }
 
@@ -229,12 +238,15 @@ export function fromTopicSlug(slug, localState) {
   const base = {
     activeTopic:
       localState &&
-      (localState.activeTopic === 'second-order' || localState.activeTopic === 'systems-thinking')
+      (localState.activeTopic === 'second-order' ||
+        localState.activeTopic === 'systems-thinking' ||
+        localState.activeTopic === 'game-theory')
         ? localState.activeTopic
         : 'first-principles',
     activeFpPart: localState && localState.activeFpPart === 2 ? 2 : 1,
     activeSoPart: localState && localState.activeSoPart === 2 ? 2 : 1,
     activeSysPart: localState && localState.activeSysPart === 2 ? 2 : 1,
+    activeGtPart: localState && localState.activeGtPart === 2 ? 2 : 1,
   };
   switch (slug) {
     case 'fp':
@@ -249,6 +261,10 @@ export function fromTopicSlug(slug, localState) {
       return { ...base, activeTopic: 'systems-thinking', activeSysPart: 1 };
     case 'sys2':
       return { ...base, activeTopic: 'systems-thinking', activeSysPart: 2 };
+    case 'gt':
+      return { ...base, activeTopic: 'game-theory', activeGtPart: 1 };
+    case 'gt2':
+      return { ...base, activeTopic: 'game-theory', activeGtPart: 2 };
     default:
       return base;
   }
@@ -285,6 +301,7 @@ export function sanitizeClientId(rawId, fallbackPrefix = 'item') {
 function extractEntryTitle(kind, entry) {
   const candidates = [
     entry && entry.title,
+    entry && entry.situation,
     entry && entry.problem,
     entry && entry.decision,
     entry && entry.move,
@@ -343,11 +360,19 @@ export function buildProfilePayload(uid, stateSnapshot) {
     completedSo2Ids: sanitizeStringArray(src.completedSo2Ids, 64, MAX_COMPLETED_PER_TRACK),
     completedSystemsIds: sanitizeStringArray(src.completedSystemsIds, 64, MAX_COMPLETED_PER_TRACK),
     completedSys2Ids: sanitizeStringArray(src.completedSys2Ids, 64, MAX_COMPLETED_PER_TRACK),
+    completedGameTheoryIds: sanitizeStringArray(
+      src.completedGameTheoryIds,
+      64,
+      MAX_COMPLETED_PER_TRACK
+    ),
+    completedGt2Ids: sanitizeStringArray(src.completedGt2Ids, 64, MAX_COMPLETED_PER_TRACK),
     fp2UnlockedEarly: Boolean(src.fp2UnlockedEarly),
     secondOrderUnlockedEarly: Boolean(src.secondOrderUnlockedEarly),
     so2UnlockedEarly: Boolean(src.so2UnlockedEarly),
     systemsUnlockedEarly: Boolean(src.systemsUnlockedEarly),
     sys2UnlockedEarly: Boolean(src.sys2UnlockedEarly),
+    gameTheoryUnlockedEarly: Boolean(src.gameTheoryUnlockedEarly),
+    gt2UnlockedEarly: Boolean(src.gt2UnlockedEarly),
     savedRules: sanitizeStringArray(src.savedRules, 32, MAX_RULES_LIST),
     usedRules: sanitizeStringArray(src.usedRules, 32, MAX_RULES_LIST),
     activityDates: streaks.activityDates,
@@ -558,17 +583,21 @@ export function mergeStates(
     merged.activeFpPart = topicFields.activeFpPart;
     merged.activeSoPart = topicFields.activeSoPart;
     merged.activeSysPart = topicFields.activeSysPart;
+    merged.activeGtPart = topicFields.activeGtPart;
     if (typeof remote.soundOn === 'boolean') {
       merged.soundOn = remote.soundOn;
     }
   } else {
     merged.activeTopic =
-      local.activeTopic === 'second-order' || local.activeTopic === 'systems-thinking'
+      local.activeTopic === 'second-order' ||
+      local.activeTopic === 'systems-thinking' ||
+      local.activeTopic === 'game-theory'
         ? local.activeTopic
         : 'first-principles';
     merged.activeFpPart = local.activeFpPart === 2 ? 2 : 1;
     merged.activeSoPart = local.activeSoPart === 2 ? 2 : 1;
     merged.activeSysPart = local.activeSysPart === 2 ? 2 : 1;
+    merged.activeGtPart = local.activeGtPart === 2 ? 2 : 1;
     merged.soundOn = typeof local.soundOn === 'boolean' ? local.soundOn : true;
   }
 

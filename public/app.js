@@ -8558,7 +8558,7 @@
           state.savedPeels = state.savedPeels.filter((p) => p.id !== item.id);
         }
         saveState();
-        if (!isGT && !isGT2) syncWorkbenchDelete(deletedKind, item.id);
+        syncWorkbenchDelete(deletedKind, item.id);
         renderSavedItems();
       });
 
@@ -13213,6 +13213,7 @@
     state.savedGtPlaybooks = state.savedGtPlaybooks.slice(0, WORKBENCH_MAX_ITEMS);
     recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedGtPlaybooks', entry);
     sfx.celebrate();
     fireConfettiBurst();
     renderHeaderAndHero();
@@ -13328,6 +13329,7 @@
     state.savedGt2Mechanisms = state.savedGt2Mechanisms.slice(0, WORKBENCH_MAX_ITEMS);
     recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedGt2Mechanisms', entry);
     sfx.celebrate();
     fireConfettiBurst();
     renderHeaderAndHero();
@@ -14710,10 +14712,17 @@
     } else if (slug === 'sys2') {
       state.activeTopic = 'systems-thinking';
       state.activeSysPart = 2;
+    } else if (slug === 'gt') {
+      state.activeTopic = 'game-theory';
+      state.activeGtPart = 1;
+    } else if (slug === 'gt2') {
+      state.activeTopic = 'game-theory';
+      state.activeGtPart = 2;
     } else if (
       slug === 'first-principles' ||
       slug === 'second-order' ||
-      slug === 'systems-thinking'
+      slug === 'systems-thinking' ||
+      slug === 'game-theory'
     ) {
       state.activeTopic = slug;
       if (remote.activeFpPart === 1 || remote.activeFpPart === 2) {
@@ -14724,6 +14733,9 @@
       }
       if (remote.activeSysPart === 1 || remote.activeSysPart === 2) {
         state.activeSysPart = remote.activeSysPart;
+      }
+      if (remote.activeGtPart === 1 || remote.activeGtPart === 2) {
+        state.activeGtPart = remote.activeGtPart;
       }
     }
   }
@@ -14738,6 +14750,8 @@
       const validSo2Ids = new Set(SO2_SESSIONS.map((s) => s.id));
       const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
       const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
+      const validGtIds = new Set(GT_SESSIONS.map((s) => s.id));
+      const validGt2Ids = new Set(GT2_SESSIONS.map((s) => s.id));
       const mergeIds = (localArr, remoteArr, validSet) =>
         Array.from(
           new Set(
@@ -14770,15 +14784,25 @@
         validSysIds
       );
       state.completedSys2Ids = mergeIds(state.completedSys2Ids, remote.completedSys2Ids, validSys2Ids);
+      state.completedGameTheoryIds = mergeIds(
+        state.completedGameTheoryIds,
+        remote.completedGameTheoryIds,
+        validGtIds
+      );
+      state.completedGt2Ids = mergeIds(state.completedGt2Ids, remote.completedGt2Ids, validGt2Ids);
 
       state.fp2UnlockedEarly = Boolean(state.fp2UnlockedEarly || remote.fp2UnlockedEarly);
       state.so2UnlockedEarly = Boolean(state.so2UnlockedEarly || remote.so2UnlockedEarly);
       state.sys2UnlockedEarly = Boolean(state.sys2UnlockedEarly || remote.sys2UnlockedEarly);
+      state.gt2UnlockedEarly = Boolean(state.gt2UnlockedEarly || remote.gt2UnlockedEarly);
       state.secondOrderUnlockedEarly = Boolean(
         state.secondOrderUnlockedEarly || remote.secondOrderUnlockedEarly
       );
       state.systemsUnlockedEarly = Boolean(
         state.systemsUnlockedEarly || remote.systemsUnlockedEarly
+      );
+      state.gameTheoryUnlockedEarly = Boolean(
+        state.gameTheoryUnlockedEarly || remote.gameTheoryUnlockedEarly
       );
 
       if (remote._authoritativeRules === true) {
@@ -14830,6 +14854,12 @@
       }
       if (Array.isArray(remote.savedSys2Blueprints)) {
         state.savedSys2Blueprints = sanitizeWorkbenchList(remote.savedSys2Blueprints, 'sys2');
+      }
+      if (Array.isArray(remote.savedGtPlaybooks)) {
+        state.savedGtPlaybooks = sanitizeWorkbenchList(remote.savedGtPlaybooks, 'gt');
+      }
+      if (Array.isArray(remote.savedGt2Mechanisms)) {
+        state.savedGt2Mechanisms = sanitizeWorkbenchList(remote.savedGt2Mechanisms, 'gt2');
       }
       if (typeof remote.updatedAt === 'string' && remote.updatedAt) {
         state.updatedAt = remote.updatedAt;
