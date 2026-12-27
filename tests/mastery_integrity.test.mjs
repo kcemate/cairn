@@ -57,6 +57,8 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
   const fallbackImgs = [...html.matchAll(/\.\/assets\/sunlit-[a-z0-9-]+\.jpg/g)].map((m) => m[0]);
   assert.ok(fallbackImgs.includes('./assets/sunlit-so2-hero.jpg'), 'sunlit-so2-hero.jpg missing from index.html');
   assert.ok(fallbackImgs.includes('./assets/sunlit-sys2-hero.jpg'), 'sunlit-sys2-hero.jpg missing from index.html');
+  assert.ok(fallbackImgs.includes('./assets/sunlit-gt-hero.jpg'), 'sunlit-gt-hero.jpg missing from index.html');
+  assert.ok(fallbackImgs.includes('./assets/sunlit-gt2-hero.jpg'), 'sunlit-gt2-hero.jpg missing from index.html');
   for (const imgPath of new Set(fallbackImgs)) {
     const clean = imgPath.replace(/^\.\//, '');
     assert.ok(fs.existsSync(path.join(publicDir, clean)), `Hero fallback missing on disk: ${clean}`);
@@ -106,24 +108,28 @@ test('real date-based streaks, 100-item workbench cap, and opt-in sync hooks are
   );
 });
 
-test('compiled react-bits-islands.js registers all Part 2 clay scenes', () => {
+test('compiled react-bits-islands.js registers all Part 2 and Game Theory clay scenes', () => {
   assert.match(islandsJs, /first-principles-part-2/);
   assert.match(islandsJs, /second-order-part-2/);
   assert.match(islandsJs, /systems-thinking-part-2/);
+  assert.match(islandsJs, /game-theory-part-2/);
   assert.match(islandsJs, /data-fallback-so2/);
   assert.match(islandsJs, /data-fallback-sys2/);
+  assert.match(islandsJs, /data-fallback-gt/);
+  assert.match(islandsJs, /data-fallback-gt2/);
 });
 
-test('all 6 curricula and 91 field guide rules are structurally valid', () => {
+test('all 8 curricula and 119 field guide rules are structurally valid', () => {
   // Safely extract top-level data constants by evaluating only the data prefix up to getStoneIconSvg
   const splitIdx = appJs.indexOf('function getStoneIconSvg');
   assert.ok(splitIdx > 0, 'Could not locate getStoneIconSvg boundary');
   const dataPrefix = appJs
     .slice(appJs.indexOf('const FP_SESSIONS'), splitIdx)
     .concat(
-      '\nreturn { FP_SESSIONS, FP2_SESSIONS, SO_SESSIONS, SO2_SESSIONS, SYS_SESSIONS, SYS2_SESSIONS, ' +
+      '\nreturn { FP_SESSIONS, FP2_SESSIONS, SO_SESSIONS, SO2_SESSIONS, SYS_SESSIONS, SYS2_SESSIONS, GT_SESSIONS, GT2_SESSIONS, ' +
         'FP_FIELD_GUIDE_RULES, FP2_FIELD_GUIDE_RULES, SO_FIELD_GUIDE_RULES, SO2_FIELD_GUIDE_RULES, ' +
-        'SYS_FIELD_GUIDE_RULES, SYS2_FIELD_GUIDE_RULES, APPLY_SO2_STARTERS, APPLY_SYS2_STARTERS };'
+        'SYS_FIELD_GUIDE_RULES, SYS2_FIELD_GUIDE_RULES, GT_FIELD_GUIDE_RULES, GT2_FIELD_GUIDE_RULES, ' +
+        'APPLY_SO2_STARTERS, APPLY_SYS2_STARTERS, APPLY_GT_STARTERS, APPLY_GT2_STARTERS };'
     );
   const data = new Function(dataPrefix)();
 
@@ -133,7 +139,9 @@ test('all 6 curricula and 91 field guide rules are structurally valid', () => {
     ['SO_SESSIONS', data.SO_SESSIONS, 'second-order', 'rows'],
     ['SO2_SESSIONS', data.SO2_SESSIONS, 'second-order-part-2', 'rows'],
     ['SYS_SESSIONS', data.SYS_SESSIONS, 'systems-thinking', 'layers'],
-    ['SYS2_SESSIONS', data.SYS2_SESSIONS, 'systems-thinking-part-2', 'layers']
+    ['SYS2_SESSIONS', data.SYS2_SESSIONS, 'systems-thinking-part-2', 'layers'],
+    ['GT_SESSIONS', data.GT_SESSIONS, 'game-theory', 'layers'],
+    ['GT2_SESSIONS', data.GT2_SESSIONS, 'game-theory-part-2', 'layers']
   ];
 
   const seenIds = new Set();
@@ -182,8 +190,16 @@ test('all 6 curricula and 91 field guide rules are structurally valid', () => {
     data.SYS2_SESSIONS.map((s) => s.tool),
     ['keystone', 'delay-sim', 'archetype', 'commons', 'meadows']
   );
+  assert.deepEqual(
+    data.GT_SESSIONS.map((s) => s.tool),
+    ['pie', 'matrix', 'horizon', 'tft', 'stag']
+  );
+  assert.deepEqual(
+    data.GT2_SESSIONS.map((s) => s.tool),
+    ['signal', 'commit', 'auction', 'turnstile', 'mirror']
+  );
 
-  // Verify all 6 Field Guides total 91 rules and have valid category mappings
+  // Verify all 8 Field Guides total 119 rules and have valid category mappings
   const stageMapMatch = appJs.match(/const GUIDE_STAGE_BY_CAT = \{([\s\S]*?)\};/);
   assert.ok(stageMapMatch, 'GUIDE_STAGE_BY_CAT missing');
   const mappedCats = new Set([...stageMapMatch[1].matchAll(/([a-z]+):/g)].map((m) => m[1]));
@@ -194,7 +210,9 @@ test('all 6 curricula and 91 field guide rules are structurally valid', () => {
     ['SO', data.SO_FIELD_GUIDE_RULES, 15],
     ['SO2', data.SO2_FIELD_GUIDE_RULES, 14],
     ['SYS', data.SYS_FIELD_GUIDE_RULES, 17],
-    ['SYS2', data.SYS2_FIELD_GUIDE_RULES, 14]
+    ['SYS2', data.SYS2_FIELD_GUIDE_RULES, 14],
+    ['GT', data.GT_FIELD_GUIDE_RULES, 14],
+    ['GT2', data.GT2_FIELD_GUIDE_RULES, 14]
   ];
   let totalRules = 0;
   for (const [label, rules, expectedLen] of ruleDecks) {
@@ -208,11 +226,13 @@ test('all 6 curricula and 91 field guide rules are structurally valid', () => {
       assert.ok(r.title && r.example && r.rule, `${label} rule ${r.num} missing content`);
     }
   }
-  assert.equal(totalRules, 91, 'Expected 91 total field guide rules across all 6 paths');
+  assert.equal(totalRules, 119, 'Expected 119 total field guide rules across all 8 paths');
 
-  // Verify Mastery workbench starters exist for both work & personal
+  // Verify Mastery & Game Theory workbench starters exist for both work & personal
   assert.ok(data.APPLY_SO2_STARTERS.work.length >= 2 && data.APPLY_SO2_STARTERS.personal.length >= 1);
   assert.ok(data.APPLY_SYS2_STARTERS.work.length >= 2 && data.APPLY_SYS2_STARTERS.personal.length >= 1);
+  assert.ok(data.APPLY_GT_STARTERS.work.length >= 2 && data.APPLY_GT_STARTERS.personal.length >= 1);
+  assert.ok(data.APPLY_GT2_STARTERS.work.length >= 2 && data.APPLY_GT2_STARTERS.personal.length >= 1);
 });
 
 test('wrangler.toml preserves placeholder KV namespace ID', () => {

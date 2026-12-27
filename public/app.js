@@ -4465,6 +4465,1749 @@
   };
 
   // =========================================================================
+  // Module 4A: Game Theory · Part 1: Foundations (5 Single-Story Stones)
+  // =========================================================================
+
+  const GT_SESSIONS = [
+    {
+      id: 'gt-zero-sum',
+      module: 'game-theory',
+      step: 1,
+      title: 'Stop Fighting Over a Fixed Pie',
+      scenario: 'Zero-Sum vs. Growing the Pie',
+      domain: 'Work',
+      hook: 'Most people haggle over a fixed slice when adding one new variable makes both sides come out ahead.',
+      icon: 'scale',
+      story:
+        'A freelance designer wants $6,000 for a brand refresh; the startup founder has a $4,500 cash cap for Q1. Both assume every dollar one side gains must come straight out of the other side’s pocket.',
+      gameLabel: 'Designer vs. Founder · Cash budget ($4,500 cap) vs. Desired rate ($6,000)',
+      tool: 'pie',
+      pieModes: [
+        {
+          id: 'fixed',
+          label: 'Zero-Sum Tug-of-War',
+          pill: 'Fixed $4.5k pie',
+          note: 'Zero-sum frame: both sides spend an hour fighting over $1,500—ending either with a walk-away or resentful compromise.'
+        },
+        {
+          id: 'grow',
+          label: 'Positive-Sum Trade',
+          pill: 'Bigger pie ✓',
+          note: 'Positive-sum frame ✓: trade $4,500 Q1 cash + a 2-week focused scope + a guaranteed Q2 phase and public case study. Both sides beat their original target.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'What does each player actually value—beyond the single dollar number on the invoice?',
+          choices: [
+            {
+              text: 'The founder protects Q1 cash flow and launch speed; the designer values hourly yield, clear scope, and reliable Q2 work',
+              tag: 'Real payoffs',
+              correct: true,
+              aha: 'Unlike a poker table, real work trades have multiple currencies—timing, scope, risk, and repeat referrals.'
+            },
+            {
+              text: 'Both sides only care about winning the argument so they feel tough',
+              tag: 'Ego frame',
+              correct: false,
+              nudge: 'Look past pride—check each person’s real constraint (Q1 cash vs. designer hours).'
+            },
+            {
+              text: 'Every dollar the founder saves automatically helps the project succeed',
+              tag: 'Fixed-pie myth',
+              correct: false,
+              nudge: 'Squeezing a partner below fair yield usually shrinks quality and speed, hurting both sides.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'Why does treating this negotiation like poker lock both sides into a bad outcome?',
+          choices: [
+            {
+              text: 'Because fighting over a single fixed variable hides trades that cost one side little and mean a lot to the other',
+              tag: 'Zero-sum trap',
+              correct: true,
+              aha: 'A poker table is zero-sum. A job, trade, or partnership is almost never zero-sum unless you shrink it to one number.'
+            },
+            {
+              text: 'Because founders are never willing to pay full price for good work',
+              tag: 'Mind reading',
+              correct: false,
+              nudge: 'The founder has a real Q1 cash cap—not necessarily a refusal to create value together.'
+            },
+            {
+              text: 'Because the designer asked too early in the quarter',
+              tag: 'Timing guess',
+              correct: false,
+              nudge: 'Timing matters only when you bring it onto the table as a tradeable variable!'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'How do you widen the board so both sides come out ahead?',
+          choices: [
+            {
+              text: 'Cut your price to $4,500 for the exact same giant scope and hope they refer friends later',
+              tag: 'One-sided concession',
+              correct: false,
+              nudge: 'Cutting your price while keeping full scope just hands away your slice inside the same fixed pie.'
+            },
+            {
+              text: 'Match the $4,500 Q1 cash cap with a tighter launch-ready scope, plus a pre-booked Q2 phase and testimonial',
+              tag: 'Grow the pie ✓',
+              correct: true,
+              aha: 'When you add scope, timing, and repeat work to the board, both sides beat their original walk-away deal.'
+            },
+            {
+              text: 'Refuse to budge a single cent from $6,000 and end the call immediately',
+              tag: 'Deadlock',
+              correct: false,
+              nudge: 'Walking away before checking for non-zero-sum trades leaves value sitting untouched on the table.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'A poker table is zero-sum. Most deals, jobs, and friendships are positive-sum—add a second variable before splitting the first.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Split the difference at $5,250 and ask both sides to swallow the discomfort',
+          sub: 'Stays trapped inside a one-variable tug-of-war.',
+          correct: false,
+          feedback: 'Splitting the difference still breaks the founder’s Q1 cap and underpays the designer’s full scope.'
+        },
+        {
+          id: 'b',
+          title: 'Reframe into a multi-variable trade: $4,500 for a lean Q1 launch kit plus a pre-agreed Q2 expansion phase',
+          sub: 'Respects both players’ real constraints and makes the total pie larger.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Threaten to raise your rate next week unless they sign at $6,000 today',
+          sub: 'Adds pressure without solving their actual cash constraint.',
+          correct: false,
+          feedback: 'Hardball tactics inside a fixed-pie frame usually trigger a defensive walk-away.'
+        }
+      ],
+      takeaway:
+        'Poker is zero-sum; almost everything else in life is not. Before fighting over a fixed slice, add one new variable that makes the pie bigger.'
+    },
+    {
+      id: 'gt-nash-concert',
+      module: 'game-theory',
+      step: 2,
+      title: 'Trapped in a Bad Equilibrium',
+      scenario: 'Nash Equilibrium — Standing at the Concert',
+      domain: 'Personal',
+      hook: 'At a concert one person stands, then everyone stands—nobody sees better, yet nobody can sit down alone.',
+      icon: 'target',
+      story:
+        'Halfway through an outdoor concert, the front row stands up to see better. Within ten seconds the entire crowd is standing. Everyone’s feet hurt, nobody sees better than when everyone sat, yet sitting down alone leaves you staring at backs.',
+      gameLabel: 'Crowd at a concert (or team answering 9pm Slack) · Sit vs. Stand',
+      tool: 'matrix',
+      matrixCells: [
+        {
+          id: 'both-sit',
+          tag: 'Best for Everyone',
+          title: 'Everyone Sits',
+          payoff: 'You: +4 · Crowd: +4',
+          kind: 'optimal',
+          note: 'Best shared outcome ✓: clear view for everyone with comfortable seats—yet unstable the moment one row stands.'
+        },
+        {
+          id: 'you-stand',
+          tag: 'First-Mover Temptation',
+          title: 'You Stand / Crowd Sits',
+          payoff: 'You: +5 · Crowd: -1',
+          kind: 'normal',
+          note: 'Individual temptation: standing first gives you an unobstructed view—which triggers the row behind you to stand too.'
+        },
+        {
+          id: 'you-sit',
+          tag: 'Sucker’s Payoff',
+          title: 'You Sit / Crowd Stands',
+          payoff: 'You: -3 · Crowd: +1',
+          kind: 'normal',
+          note: 'Why you cannot fix a Nash trap solo: sitting down while everyone else stands leaves you seeing zero stage.'
+        },
+        {
+          id: 'both-stand',
+          tag: 'Nash Equilibrium Trap',
+          title: 'Everyone Stands',
+          payoff: 'You: +1 · Crowd: +1',
+          kind: 'nash',
+          note: 'Nash Equilibrium locked: everyone is worse off than sitting (+1 vs. +4), yet nobody can improve by changing only their own choice.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Why did everyone end up standing even though almost nobody prefers standing for two hours?',
+          choices: [
+            {
+              text: 'Once the row ahead stands, standing becomes each person’s best solo response just to see the stage',
+              tag: 'Best solo response',
+              correct: true,
+              aha: 'A Nash equilibrium does not require villains—only rational people responding individually to what others just did.'
+            },
+            {
+              text: 'Concertgoers secretly prefer tired legs over comfortable seats',
+              tag: 'Wrong motive',
+              correct: false,
+              nudge: 'Almost everyone prefers sitting with a clear view—standing only beats sitting once the people ahead stand.'
+            },
+            {
+              text: 'People forgot they had chairs behind them',
+              tag: 'Surface guess',
+              correct: false,
+              nudge: 'They know the chairs are there—sitting alone simply gives them a view of someone’s jacket.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'What makes "everyone standing" (or a whole team answering 9pm Slack messages) a true Nash Equilibrium?',
+          choices: [
+            {
+              text: 'No single person can do better by switching alone—so everyone stays stuck in the worse square',
+              tag: 'Nash Equilibrium',
+              correct: true,
+              aha: 'That is John Nash’s insight: an outcome can be completely stable even when every single player wishes they were in a better square.'
+            },
+            {
+              text: 'Every person is earning the highest payoff possible',
+              tag: 'Common myth',
+              correct: false,
+              nudge: 'Nash equilibrium means nobody gains by moving *alone*—not that the group outcome is optimal!'
+            },
+            {
+              text: 'One louder speech from the back row will instantly make everyone sit',
+              tag: 'Unilateral wish',
+              correct: false,
+              nudge: 'Without a coordinated reset, nobody wants to be the first to sit while the row ahead stays up.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'How do you actually escape a bad Nash Equilibrium (like a concert stand-up or 9pm team Slack)?',
+          choices: [
+            {
+              text: 'Quietly sit down by yourself and hope 5,000 strangers notice and follow',
+              tag: 'Unilateral sacrifice',
+              correct: false,
+              nudge: 'Unilateral moves inside a Nash trap only punish the mover without shifting the room.'
+            },
+            {
+              text: 'Use a shared signal or rule that shifts everyone at once (usher/stage cue, or team-wide scheduled-send after 6pm)',
+              tag: 'Coordinated shift ✓',
+              correct: true,
+              aha: 'You escape a bad Nash equilibrium by coordinating a simultaneous rule—so sitting down stops costing anyone their view.'
+            },
+            {
+              text: 'Stand on your chair so you can see above the standing crowd',
+              tag: 'Arms race',
+              correct: false,
+              nudge: 'Escalating just moves the exact same trap one rung higher!'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'In a Nash trap, nobody can improve by changing alone. Stop blaming individuals—introduce a shared rule that lets everyone sit back down together.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Silently mute work chat after 6pm without telling anyone while teammates keep replying at 9pm',
+          sub: 'Unilateral move inside an unchanged Nash norm.',
+          correct: false,
+          feedback: 'Going solo without resetting the team norm often looks like dropping the ball while others stay standing.'
+        },
+        {
+          id: 'b',
+          title: 'Agree on a shared team rule—default scheduled-send for 9 AM and emergencies by phone—so everyone sits down together',
+          sub: 'Coordinates everyone back to the +4/+4 square simultaneously.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Send an angry rant blaming teammates for being workaholics',
+          sub: 'Blames players instead of the payoff matrix trapping them.',
+          correct: false,
+          feedback: 'People reply at 9pm because nobody wants to look slower than the row in front of them—reset the shared norm.'
+        }
+      ],
+      takeaway:
+        'A Nash Equilibrium is a stalemate where nobody can do better by moving alone. Escape bad norms with a shared rule that shifts everyone at once.'
+    },
+    {
+      id: 'gt-repeated-cafe',
+      module: 'game-theory',
+      step: 3,
+      title: 'Play for Tomorrow’s Visits',
+      scenario: 'Repeated Games — Tourist Trap vs. Corner Bistro',
+      domain: 'Personal',
+      hook: 'A tourist-trap café can serve stale food because you will never return; a neighborhood bistro lives on seeing you next week.',
+      icon: 'clock',
+      story:
+        'Right beside a famous monument, a bustling café serves overpriced, lukewarm pasta—and stays packed every afternoon. Three blocks away, a tiny neighborhood bistro serves fresh handmade pasta at half the price and remembers your name.',
+      gameLabel: 'One-shot stranger transaction vs. Long-term repeated relationship',
+      tool: 'horizon',
+      horizonStops: [
+        {
+          id: 'once',
+          label: '1 Visit',
+          sub: 'One-shot game',
+          note: 'One-shot payoff: cutting corners saves $8 today and costs $0 tomorrow because you are flying home on Sunday.'
+        },
+        {
+          id: 'few',
+          label: '5 Visits',
+          sub: 'Short repeat',
+          note: 'Short horizon: honesty holds early, though endgame temptations creep in if both sides know the final visit is next week.'
+        },
+        {
+          id: 'many',
+          label: '50+ Visits',
+          sub: 'Repeated game ✓',
+          note: 'Long shadow of the future ✓: cheating you once for $8 destroys $1,500 of future Friday dinners—honesty becomes the most profitable move.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Why is the food consistently better three blocks away from the monument?',
+          choices: [
+            {
+              text: 'The neighborhood bistro expects to see the same diners again every week, so cheating once loses years of future meals',
+              tag: 'Repeated horizon',
+              correct: true,
+              aha: 'Character matters—and so does whether the other side expects to deal with you next Tuesday.'
+            },
+            {
+              text: 'Chefs near monuments simply forgot how to boil pasta',
+              tag: 'Skill guess',
+              correct: false,
+              nudge: 'They know how to cook—the tourist traffic simply removes the financial penalty for disappointing you.'
+            },
+            {
+              text: 'Rent near monuments makes fresh ingredients illegal to buy',
+              tag: 'False constraint',
+              correct: false,
+              nudge: 'High rent pressures margins, and zero repeat customers lets low quality survive anyway.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'Where do one-shot traps quietly ambush you in real life (hiring contractors, buying used cars, freelancing)?',
+          choices: [
+            {
+              text: 'Whenever the other side knows this is a one-time deal with no reputation trail or repeat business',
+              tag: 'One-shot risk',
+              correct: true,
+              aha: 'In a one-shot game with no future rounds, short-term corner-cutting faces almost zero consequence.'
+            },
+            {
+              text: 'Only when dealing with very small dollar amounts',
+              tag: 'Wrong scale',
+              correct: false,
+              nudge: 'Big one-shot purchases—like a roof repair or used car—carry the sharpest one-shot incentive risk.'
+            },
+            {
+              text: 'Whenever two people have worked together happily for five years',
+              tag: 'Opposite case',
+              correct: false,
+              nudge: 'Long shared history creates strong repeat-game trust—the opposite of a one-shot trap.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'How do you turn a risky one-shot deal (like hiring a contractor) into a safer repeated game?',
+          choices: [
+            {
+              text: 'Pay 100% upfront in cash to show you are trusting and hope they reciprocate',
+              tag: 'Removes repeat lever',
+              correct: false,
+              nudge: 'Paying 100% upfront eliminates every future round—turning a staged project into a pure one-shot game.'
+            },
+            {
+              text: 'Hire someone rooted in your local referral network and split the job into milestone payments with a follow-on project in view',
+              tag: 'Build shadow of future ✓',
+              correct: true,
+              aha: 'Shared community reputation + staged milestones create a "shadow of the future" that aligns both sides.'
+            },
+            {
+              text: 'Write a 40-page angry email before they even start',
+              tag: 'Hostile open',
+              correct: false,
+              nudge: 'Hostility does not change the repeat horizon—clear milestones and local reputation do.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'How people treat you depends heavily on whether they expect to see you again. Turn risky one-shot deals into repeated games with milestones and shared reputation.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Pick the cheapest out-of-town contractor with zero local referrals and pay the full invoice on Day 1',
+          sub: 'Maximizes one-shot corner-cutting risk.',
+          correct: false,
+          feedback: 'No local reputation + full upfront payment removes every incentive for great follow-through.'
+        },
+        {
+          id: 'b',
+          title: 'Pick a contractor referred by neighbors and tie payments to three visible milestones—turning a one-shot job into a repeated reputation game',
+          sub: 'Creates a clear shadow of the future so great work pays off for both sides.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Assume every stranger is dishonest and refuse to hire anyone',
+          sub: 'Avoids the game instead of structuring it safely.',
+          correct: false,
+          feedback: 'You do not need cynicism—just simple repeat-game structure like referrals and milestone releases.'
+        }
+      ],
+      takeaway:
+        'People treat you differently when they expect to see you again. Never trust a big stake to a one-shot stranger—add repeat milestones or shared reputation.'
+    },
+    {
+      id: 'gt-tit-for-tat',
+      module: 'game-theory',
+      step: 4,
+      title: 'Kind First, Firm, and Forgiving',
+      scenario: 'Tit for Tat — Axelrod’s Repeated Tournament',
+      domain: 'Work',
+      hook: 'In repeated tournaments, a four-line rule beat every complex scheme: start kind, mirror betrayal once, and forgive immediately.',
+      icon: 'bolt',
+      story:
+        'In Robert Axelrod’s famous repeated-game tournaments, game theorists submitted intricate strategies designed to outsmart rivals. The shock winner was the simplest rule in the room: Tit for Tat—cooperate on Move 1, then copy whatever the other player did last round.',
+      gameLabel: 'Repeated collaboration with a partner who slips once · Which strategy wins?',
+      tool: 'tft',
+      tftStrategies: [
+        {
+          id: 'doormat',
+          tag: 'Too Soft',
+          title: 'Always Cooperate',
+          note: 'Gets exploited relentlessly by aggressive players—kindness without boundaries invites repeat free-riding.'
+        },
+        {
+          id: 'shark',
+          tag: 'Short-Sighted',
+          title: 'Always Defect',
+          note: 'Wins Round 1 against naive players, then gets locked into mutual retaliation and finishes near the bottom overall.'
+        },
+        {
+          id: 'grudger',
+          tag: 'Never Forgives',
+          title: 'Permanent Grudge',
+          note: 'One accidental misunderstanding triggers forever war—wiping out years of valuable future cooperation.'
+        },
+        {
+          id: 'tft',
+          tag: 'Tournament Winner ✓',
+          title: 'Tit for Tat (+ Forgiveness)',
+          note: 'Winner ✓: starts generous, responds immediately so nobody exploits you, and forgives the instant they return to fair play.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'A reliable partner misses one key handoff without warning. What happens if you silently absorb it every time?',
+          choices: [
+            {
+              text: 'You teach them that slipping on your deliverables carries zero cost—inviting repeat delays',
+              tag: 'Doormat risk',
+              correct: true,
+              aha: 'Tit for Tat is kind first, never a doormat—clear, immediate feedback protects long-term trust.'
+            },
+            {
+              text: 'They will automatically notice your silent sacrifice and never slip again',
+              tag: 'Unspoken hope',
+              correct: false,
+              nudge: 'Busy partners often mistake silent absorption for "that deadline was not actually firm."'
+            },
+            {
+              text: 'It proves they are permanently untrustworthy and must be fired today',
+              tag: 'Grudge trap',
+              correct: false,
+              nudge: 'One slip could be a genuine mistake—permanent retaliation destroys a great multi-year partnership.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'Why did Tit for Tat beat far cleverer, sneakier strategies across hundreds of repeated rounds?',
+          choices: [
+            {
+              text: 'It combined four traits: nice (never cheats first), retaliatory (never a pushover), forgiving (restores peace fast), and clear (easy to read)',
+              tag: '4 winning traits',
+              correct: true,
+              aha: 'Clarity is half the secret—when partners can predict your fairness and your boundary, cooperating with you is their best move.'
+            },
+            {
+              text: 'Because it secretly tricked opponents on the final round',
+              tag: 'Wrong strategy',
+              correct: false,
+              nudge: 'Tit for Tat never initiates betrayal—it wins by attracting huge mutual cooperation scores.'
+            },
+            {
+              text: 'Because it forgave nothing once crossed',
+              tag: 'Grudger mistake',
+              correct: false,
+              nudge: 'Refusing to forgive locks both sides into mutual punishment; fast forgiveness is what restores high payoffs.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'How do you apply Tit for Tat with a tiny dash of generosity when a partner misses one milestone?',
+          choices: [
+            {
+              text: 'Say nothing now, simmer for three months, then blow up during contract renewal',
+              tag: 'Delayed grudge',
+              correct: false,
+              nudge: 'Delayed explosions look unpredictable and kill trust instead of correcting the behavior early.'
+            },
+            {
+              text: 'Flag the miss immediately and pause the next discretionary perk until they deliver—then return to full warmth the moment they do',
+              tag: 'Kind, firm, forgiving ✓',
+              correct: true,
+              aha: 'Immediate proportionality + instant reset on good faith keeps partners sharp without starting a cold war.'
+            },
+            {
+              text: 'Cut off the partner permanently on the very first slip',
+              tag: 'No forgiveness',
+              correct: false,
+              nudge: 'In noisy real life, zero forgiveness turns small mistakes into endless feuds (Generous Tit for Tat handles noise cleanly).'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'Start generous, answer breaches promptly and proportionally, and forgive the second fair play resumes—clarity beats cleverness in repeated games.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Quietly cover their missed work yourself for three weeks so nobody feels awkward',
+          sub: 'Plays Always Cooperate—trains the partner to slip again.',
+          correct: false,
+          feedback: 'Absorbing misses silently rewards unreliability and builds hidden resentment.'
+        },
+        {
+          id: 'b',
+          title: 'Address the miss right away, hold the next phase sign-off until it lands, and reset to full collaboration the moment they deliver',
+          sub: 'Clear, firm, and instantly forgiving—textbook Tit for Tat.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Retaliate by missing your next two deliverables on purpose to teach them a lesson',
+          sub: 'Escalates into a destructive retaliation spiral.',
+          correct: false,
+          feedback: 'Proportional boundaries restore cooperation; spiteful escalation locks both sides into mutual loss.'
+        }
+      ],
+      takeaway:
+        'In repeated relationships, be kind on Move 1, answer breaches promptly and cleanly, and forgive the moment cooperation returns.'
+    },
+    {
+      id: 'gt-stag-hunt',
+      module: 'game-theory',
+      step: 5,
+      title: 'Solve the Trust Leap Together',
+      scenario: 'Stag Hunt — Two Friends Co-Founding a Company',
+      domain: 'Work',
+      hook: 'Two friends could build something huge together—yet both stay in safe jobs because neither wants to jump first and look back alone.',
+      icon: 'compass',
+      story:
+        'Two talented engineers talk every Saturday about launching a product together. Together they can catch the "stag" (a thriving business). Alone, each can only catch a "hare" (keeping a comfortable corporate job). Neither doubts the prize—each only doubts whether the other will truly leap.',
+      gameLabel: 'Co-Founding Leap · Hunt the Stag together vs. Stay safe with the Hare',
+      tool: 'stag',
+      stagRungs: [
+        {
+          id: 'talk',
+          num: '1',
+          label: 'Saturday Talk',
+          title: 'Warm words, zero commitment',
+          note: 'Pure Stag Hunt paralysis: both want the stag, yet neither dares quit their safe job on vague verbal enthusiasm.'
+        },
+        {
+          id: 'milestone',
+          num: '2',
+          label: 'Joint Build',
+          title: 'Ship a weekend prototype together',
+          note: 'Stronger signal: real nights-and-weekends code proves work ethic before anyone risks a paycheck.'
+        },
+        {
+          id: 'escrow',
+          num: '3',
+          label: 'Shared Stake',
+          title: 'Split seed cash & incorporate 50/50',
+          note: 'Mutual skin in the game: both put real money and signed vesting on the table before notice day.'
+        },
+        {
+          id: 'leap',
+          num: '4',
+          label: 'Same-Day Leap',
+          title: 'Simultaneous resignation on the trigger ✓',
+          note: 'Stag Hunt solved ✓: pre-agreed revenue/funding trigger + same-day leap removes first-mover fear completely.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'How is a Stag Hunt fundamentally different from a cutthroat conflict?',
+          choices: [
+            {
+              text: 'Both players genuinely want the exact same big win—the only barrier is mutual trust that the other will show up',
+              tag: 'Coordination game',
+              correct: true,
+              aha: 'In a Stag Hunt, nobody gains by betraying you! They only retreat to the safe Hare if they fear *you* might hesitate.'
+            },
+            {
+              text: 'One co-founder wins only if the other co-founder fails',
+              tag: 'Zero-sum confusion',
+              correct: false,
+              nudge: 'Co-founders share the stag—this is a trust-and-coordination game, not zero-sum.'
+            },
+            {
+              text: 'The safe job actually pays more than catching the stag together',
+              tag: 'Wrong payoff',
+              correct: false,
+              nudge: 'Both agree the stag is far better—the safe hare only wins when trust is missing.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'Why do so many great partnerships stay stuck hunting hares forever?',
+          choices: [
+            {
+              text: 'Because "both stay safe" is ALSO a stable Nash Equilibrium—if you doubt your partner will quit, staying put is rational',
+              tag: 'Two equilibria',
+              correct: true,
+              aha: 'Stag Hunts have TWO equilibria: both catch the stag (+10/+10), or both play it safe (+3/+3). Doubt pulls you to the lower one.'
+            },
+            {
+              text: 'Because starting a business is impossible for two engineers',
+              tag: 'False limit',
+              correct: false,
+              nudge: 'Skill is not the block—uncoordinated asymmetric risk is.'
+            },
+            {
+              text: 'Because talking more enthusiastically over coffee removes all risk',
+              tag: 'Cheap talk',
+              correct: false,
+              nudge: 'Excited talk costs nothing; only visible, simultaneous commitments resolve Stag Hunt doubt.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'What reliably moves a Stag Hunt from "both play safe" to "both catch the stag"?',
+          choices: [
+            {
+              text: 'Quit your job secretly on Monday to pressure your friend into following',
+              tag: 'Unilateral gamble',
+              correct: false,
+              nudge: 'Unilateral leaps create maximum vulnerability—if they hesitate, you are stranded hunting a stag alone.'
+            },
+            {
+              text: 'Build a small simultaneous ladder: ship 1 paying pilot on weekends, split incorporation costs, and trigger same-day notice at $X milestone',
+              tag: 'Simultaneous ladder ✓',
+              correct: true,
+              aha: 'Small simultaneous commitments build common knowledge—both sides see the other showing up before the big leap.'
+            },
+            {
+              text: 'Keep meeting for Saturday coffee for another two years until it "feels right"',
+              tag: 'Permanent Hare',
+              correct: false,
+              nudge: 'Without concrete simultaneous steps, Stag Hunts stay stuck in safe talk indefinitely.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'Stag Hunts fail on coordination, not greed. Break one terrifying leap into small simultaneous commitments so neither partner moves alone.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Give your two weeks’ notice tomorrow without telling your friend until Friday so you look fearless',
+          sub: 'Takes 100% unilateral risk while leaving your partner uncoordinated.',
+          correct: false,
+          feedback: 'If your friend panics or needs 3 more months of savings, you just hunted the stag alone.'
+        },
+        {
+          id: 'b',
+          title: 'Set a 6-week simultaneous sprint: both ship the MVP, split setup costs 50/50, and agree to resign the same day once 3 pilot customers pay',
+          sub: 'Turns a scary blind jump into visible, mutual Stag Hunt coordination.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Drop the idea forever because neither of you quit last month',
+          sub: 'Accepts the low-trust Hare equilibrium unnecessarily.',
+          correct: false,
+          feedback: 'Hesitation in a Stag Hunt is normal—fix the coordination mechanism before giving up on the stag.'
+        }
+      ],
+      takeaway:
+        'In a Stag Hunt, everyone wants the big win—nobody wants to jump alone. Use small simultaneous commitments to make the leap safe for both sides.'
+    }
+  ];
+
+  // =========================================================================
+  // Module 4B: Game Theory · Part 2: Mastery (5 Single-Story Stones)
+  // =========================================================================
+
+  const GT2_SESSIONS = [
+    {
+      id: 'gt2-signalling',
+      module: 'game-theory-part-2',
+      step: 1,
+      title: 'Trust Costly Signals, Not Cheap Talk',
+      scenario: 'Signalling — The 10-Year Warranty vs. "Built to Last"',
+      domain: 'Work',
+      hook: 'Anyone can print "premium quality" on a box. Only a maker who truly trusts the product can afford a 10-year replacement guarantee.',
+      icon: 'shield',
+      story:
+        'Two luggage brands sell nearly identical carry-on bags online for $320. Brand A fills its page with glowing adjectives ("aircraft-grade, built for life"). Brand B writes three plain sentences and offers a no-questions-asked 10-year repair-or-replace warranty.',
+      gameLabel: 'Hidden quality problem · How a great maker proves what a faker cannot copy',
+      tool: 'signal',
+      signalItems: [
+        {
+          id: 'adjectives',
+          text: 'Writing "We are passionate, world-class perfectionists" on a homepage',
+          correct: 'cheap',
+          note: 'Cheap talk: a low-quality copycat can paste the exact same sentence in five seconds for $0.'
+        },
+        {
+          id: 'warranty',
+          text: 'Offering a 10-year no-questions-asked replacement warranty',
+          correct: 'costly',
+          note: 'Costly signal ✓: a shoddy maker would go bankrupt honoring replacements, so only real durability can afford it.'
+        },
+        {
+          id: 'trial',
+          text: 'Completing a paid 4-hour real work sample before a senior hire',
+          correct: 'costly',
+          note: 'Costly signal ✓: hard to fake under real constraints—much stronger than a polished buzzword resume.'
+        },
+        {
+          id: 'promise',
+          text: 'Saying "Trust me, I will definitely deliver on time" with zero skin in the game',
+          correct: 'cheap',
+          note: 'Cheap talk: costs zero to say whether you plan to keep it or not.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Why does Brand B’s plain 10-year warranty persuade buyers far more than Brand A’s glowing prose?',
+          choices: [
+            {
+              text: 'Because honoring a 10-year warranty would bankrupt a cheap bag maker—making the signal too costly for fakers to imitate',
+              tag: 'Costly signal',
+              correct: true,
+              aha: 'Just like a peacock’s heavy tail or a hard four-year degree, a signal works only when faking it costs more than it is worth.'
+            },
+            {
+              text: 'Because buyers always prefer shorter product descriptions',
+              tag: 'Surface style',
+              correct: false,
+              nudge: 'Brevity helps, yet the real proof is the financial penalty Brand B absorbs if its bags break.'
+            },
+            {
+              text: 'Because Brand A forgot to use bold fonts on its adjectives',
+              tag: 'Cosmetic guess',
+              correct: false,
+              nudge: 'Louder cheap talk is still cheap talk—anyone can bold a slogan for free.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'What happens in hiring, sales, or dating whenever everyone relies only on cheap signals?',
+          choices: [
+            {
+              text: 'Low-quality players flood the exact same buzzwords until nobody believes words at all',
+              tag: 'Pooling collapse',
+              correct: true,
+              aha: 'Cheap signals get ignored because everyone sends them—creating a noisy fog where real quality cannot stand out.'
+            },
+            {
+              text: 'People naturally stop exaggerating to keep things fair',
+              tag: 'Wishful thinking',
+              correct: false,
+              nudge: 'When exaggeration is free and occasionally rewarded, fakers always copy the script.'
+            },
+            {
+              text: 'Expensive warranties become useless too',
+              tag: 'Wrong takeaway',
+              correct: false,
+              nudge: 'The noisier cheap talk gets, the MORE valuable a clean costly signal becomes.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'You have real skill (or a great product) and want to stand out without hype. What is the Game Theory move?',
+          choices: [
+            {
+              text: 'Add three more superlatives ("revolutionary, unmatched, world-class") to your pitch deck',
+              tag: 'More cheap talk',
+              correct: false,
+              nudge: 'More adjectives cost $0 to write—buyers discount them immediately.'
+            },
+            {
+              text: 'Send one asymmetric costly signal: a clear guarantee, a live verifiable work sample, or a small paid pilot that only real quality can pass',
+              tag: 'Asymmetric signal ✓',
+              correct: true,
+              aha: 'A great signal is cheap for you (because you are actually good) and prohibitively expensive for a bluffer to copy.'
+            },
+            {
+              text: 'Cut your price in half so nobody expects much',
+              tag: 'Wrong signal',
+              correct: false,
+              nudge: 'Slashing your price often signals low quality rather than proving hidden strength.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'Cheap signals get ignored because anyone can send them. Prove hidden quality with one concrete action a bluffer could never afford to copy.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Send a longer cover letter promising you are a "detail-oriented self-starter who loves hard work"',
+          sub: 'Zero-cost claim every applicant writes.',
+          correct: false,
+          feedback: 'Hiring managers see those exact words 200 times a week—they carry zero separating power.'
+        },
+        {
+          id: 'b',
+          title: 'Attach a crisp 1-page tear-down fixing a real bug on their product—a signal effortless for true skill and painful to fake',
+          sub: 'Separates you instantly via asymmetric proof of work.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Wait silently for people to discover your hidden quality on their own',
+          sub: 'Leaves hidden quality invisible in a noisy market.',
+          correct: false,
+          feedback: 'When quality cannot be seen directly, you still need a clean, credible signal to surface it.'
+        }
+      ],
+      takeaway:
+        'When quality cannot be seen directly, prove it with an action too costly for a faker to copy. Cheap signals get ignored because anyone can send them.'
+    },
+    {
+      id: 'gt2-burning-boats',
+      module: 'game-theory-part-2',
+      step: 2,
+      title: 'Remove Your Own Retreat',
+      scenario: 'Burning the Boats — Credible Commitment',
+      domain: 'Personal',
+      hook: 'A threat or promise only moves people—including your future self—when they see you cannot quietly back out.',
+      icon: 'bolt',
+      story:
+        'An army lands on a hostile shore and burns its own ships. Suddenly the opposing general knows they will not retreat—and every soldier knows there is only one direction forward. On a smaller scale, people lock in tough goals by putting real reputation or non-refundable stakes on the line.',
+      gameLabel: 'Future-self & counterparty credibility · Keep an easy exit vs. Burn the boats',
+      tool: 'commit',
+      commitLevels: [
+        {
+          id: 'wish',
+          num: '1',
+          label: 'Private Wish',
+          title: 'Tell only yourself on Sunday night',
+          note: 'Zero exit cost: when Tuesday gets busy, backing out is invisible and effortless.'
+        },
+        {
+          id: 'soft',
+          num: '2',
+          label: 'Soft Promise',
+          title: 'Say "I’ll try to ship this soon"',
+          note: 'Weak credibility: both your audience and your future self hear the built-in escape hatch.'
+        },
+        {
+          id: 'public',
+          num: '3',
+          label: 'Public Date',
+          title: 'Announce a live demo date to 20 peers',
+          note: 'Reputation stake: backing out now carries visible social cost—raising follow-through dramatically.'
+        },
+        {
+          id: 'burned',
+          num: '4',
+          label: 'Burned Boat',
+          title: 'Non-refundable venue / escrow / pre-sold tickets ✓',
+          note: 'Credible commitment ✓: removing your retreat convinces everyone (and yourself) that the move is real.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Why can having *fewer* options sometimes make your strategic position dramatically *stronger*?',
+          choices: [
+            {
+              text: 'Because visibly removing your exit proves you will not fold—shifting what the other side (or your future self) expects',
+              tag: 'Credible commitment',
+              correct: true,
+              aha: 'Thomas Schelling won the Nobel Prize for this paradox: visibly tying your own hands can change everyone else’s best response.'
+            },
+            {
+              text: 'Because having fewer choices always saves money',
+              tag: 'Cost confusion',
+              correct: false,
+              nudge: 'Burning boats actually destroys a fallback asset—its power comes purely from credibility.'
+            },
+            {
+              text: 'Because bluffing loudly works just as well without real stakes',
+              tag: 'Empty threat',
+              correct: false,
+              nudge: 'Experienced players test empty bluffs; commitment works only when backing down genuinely hurts you.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'When is "burning the boats" a dangerous mistake instead of a smart strategy?',
+          choices: [
+            {
+              text: 'When you commit irreversibly to an untested guess before verifying reality—or when the other side cannot even see your boats burning',
+              tag: 'Blind commitment trap',
+              correct: true,
+              aha: 'Two rules for burning boats: first verify the direction is real, and make sure the stake is visible to the exact player it needs to move.'
+            },
+            {
+              text: 'Whenever you announce a concrete launch date to a small accountability group',
+              tag: 'Healthy stake',
+              correct: false,
+              nudge: 'Small, reversible-risk reputation stakes are the safest everyday version of commitment.'
+            },
+            {
+              text: 'Never—removing exit doors is always the bravest choice',
+              tag: 'Reckless rule',
+              correct: false,
+              nudge: 'Combine this with Second-Order Type 1 doors: burn boats on disciplined execution, not blind bets!'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'You have postponed launching a newsletter or marathon plan for six months. What is the clean commitment move?',
+          choices: [
+            {
+              text: 'Buy a nicer notebook and promise yourself quietly to start next Monday',
+              tag: 'Easy exit',
+              correct: false,
+              nudge: 'Private promises leave the retreat boat tied cleanly to the dock.'
+            },
+            {
+              text: 'Book a non-refundable race entry (or invite 15 real readers to Issue #1 this Friday at 9 AM) so backing out costs real pride',
+              tag: 'Clean burned boat ✓',
+              correct: true,
+              aha: 'A small, visible commitment device defeats procrastination without risking catastrophic ruin.'
+            },
+            {
+              text: 'Quit your day job immediately before writing a single draft',
+              tag: 'Reckless burn',
+              correct: false,
+              nudge: 'Match the size of the burned boat to the goal—burn excuses, not your entire safety net.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'Removing your own escape hatch makes promises believable to others and binding on your future self—just verify the goal before you light the match.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Keep your project completely secret until it feels 100% perfect so nobody can judge you',
+          sub: 'Preserves infinite quiet excuses to stall.',
+          correct: false,
+          feedback: 'Zero visibility means zero commitment cost when Tuesday gets busy.'
+        },
+        {
+          id: 'b',
+          title: 'Put a crisp public stake on the calendar—invite 15 early readers for Friday’s Issue #1—so shipping beats backing out',
+          sub: 'Uses visible reputation as a clean, proportional commitment device.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Threaten publicly to donate your entire life savings if you miss one day',
+          sub: 'Wildly disproportional irreversible stake.',
+          correct: false,
+          feedback: 'Use proportional stakes that defeat inertia without creating catastrophic downside.'
+        }
+      ],
+      takeaway:
+        'A promise or boundary only carries weight when backing out visibly costs you something real. Burn the escape hatch—proportionally.'
+    },
+    {
+      id: 'gt2-winners-curse',
+      module: 'game-theory-part-2',
+      step: 3,
+      title: 'When Winning Means You Overpaid',
+      scenario: 'Winner’s Curse — The 10-Bidder Auction',
+      domain: 'Personal',
+      hook: 'In a bidding war for uncertain value, the winner is usually the bidder whose estimate overshot reality the most.',
+      icon: 'scale',
+      story:
+        'Oil companies bidding for drilling leases discovered a painful pattern: even when every geologist’s estimate was unbiased on average, the company that won the auction almost always lost money. The exact same trap hits homebuyers in heated 10-offer bidding wars.',
+      gameLabel: 'Common-value auction (uncertain worth) · True value $500k ± noisy guesses',
+      tool: 'auction',
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Assume ten smart homebuyers independently estimate a fixer-upper’s true value ($500k). Some guess low ($440k), some guess high ($575k). Who wins?',
+          choices: [
+            {
+              text: 'The bidder with the single highest—and therefore most overly optimistic—estimate wins the auction',
+              tag: 'Selection bias',
+              correct: true,
+              aha: 'Winning a crowded auction is new information: it tells you that nine other informed bidders thought it was worth LESS than you did.'
+            },
+            {
+              text: 'The bidder whose estimate is closest to the true $500k average wins',
+              tag: 'Average fallacy',
+              correct: false,
+              nudge: 'Auctions do not award the prize to the average guess—they award it to the *highest* extreme guess!'
+            },
+            {
+              text: 'Having more competing bidders pushes the winning price closer to true value',
+              tag: 'Opposite effect',
+              correct: false,
+              nudge: 'More bidders widens the extreme tail—making the highest mistaken guess even higher.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'Why does the Winner’s Curse strike hardest on fixer-uppers, corporate acquisitions, and free-agent bidding wars?',
+          choices: [
+            {
+              text: 'Because true value is uncertain and shared across bidders—so beating a huge crowd usually signals you missed a hidden cost',
+              tag: 'Common-value curse',
+              correct: true,
+              aha: 'The more uncertain the value and the more bidders in the room, the bigger the built-in overpayment hidden inside "winning."'
+            },
+            {
+              text: 'Because auctioneers always rig the bidding order',
+              tag: 'Wrong cause',
+              correct: false,
+              nudge: 'Even in a 100% honest auction with honest bidders, pure math creates the Winner’s Curse.'
+            },
+            {
+              text: 'Because nobody brought a calculator to the open house',
+              tag: 'Surface guess',
+              correct: false,
+              nudge: 'Even PhD petroleum engineers fell for the Winner’s Curse until they learned to bid conditionally on winning.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'How do experienced bidders neutralize the Winner’s Curse before entering a crowded auction?',
+          choices: [
+            {
+              text: 'Bid your raw optimistic estimate and add 5% extra in the final minute so you do not lose',
+              tag: 'Fever trap',
+              correct: false,
+              nudge: 'Last-minute auction fever stacks emotional overpayment right on top of statistical overpayment.'
+            },
+            {
+              text: 'Set a shaved walk-away cap in advance assuming your guess is the highest in the room—and buy better inspection data to shrink uncertainty',
+              tag: 'Bid shading + info ✓',
+              correct: true,
+              aha: 'Two defenses beat the Winner’s Curse: shade your bid down as bidder count grows, and shrink uncertainty with real inspection facts.'
+            },
+            {
+              text: 'Never make an offer on anything anyone else wants',
+              tag: 'Over-correction',
+              correct: false,
+              nudge: 'You can still win great deals—just shade your max bid for crowd size and stick to your pre-written cap.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'Winning a crowded auction tells you everyone else valued it lower than you did. Shade your max bid down as bidder count rises—and write your walk-away cap before bidding starts.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Raise your offer by $40k during the final hour because eight other buyers clearly see something special',
+          sub: 'Chases the crowd straight into the Winner’s Curse.',
+          correct: false,
+          feedback: 'Eight other buyers stopping below your new bid is a warning light, not confirmation.'
+        },
+        {
+          id: 'b',
+          title: 'Run a real contractor inspection first, shave your max bid down for the 8-bidder crowd, and walk away calmly if bidding passes your written cap',
+          sub: 'Shrinks uncertainty and prices in the statistical Winner’s Curse.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Waive every inspection contingency so your bid looks cleaner than everyone else’s',
+          sub: 'Maximizes uncertainty—which magnifies the Winner’s Curse.',
+          correct: false,
+          feedback: 'Waiving inspections hides the exact defects other bidders may have spotted.'
+        }
+      ],
+      takeaway:
+        'In a crowded bid for uncertain value, winning is often the first sign you overpaid. Shade your bid for crowd size and lock a hard walk-away cap.'
+    },
+    {
+      id: 'gt2-free-rider',
+      module: 'game-theory-part-2',
+      step: 4,
+      title: 'Fix Free Riders Without Nagging',
+      scenario: 'Free Rider Problem — The 4-Person Group Project',
+      domain: 'Work',
+      hook: 'When everyone gets the reward whether or not they contributed, one person carries the load while three quietly coast.',
+      icon: 'graph',
+      story:
+        'Four teammates share ownership of a big quarterly customer handbook. There is one shared credit line and zero named sections. By Week 3, one conscientious teammate has written 85% of the doc while three others promise they will "jump in to polish at the end."',
+      gameLabel: 'Shared public good · Individual effort cost vs. Shared group reward',
+      tool: 'turnstile',
+      turnstileOptions: [
+        {
+          id: 'shared',
+          tag: 'Free-Rider Trap',
+          title: 'One Big Shared Grade',
+          note: 'Classic Free Rider Problem: each person gets the full credit whether they work 10 hours or 0—so coasting looks smart alone.'
+        },
+        {
+          id: 'nag',
+          tag: 'Burnout Loop',
+          title: 'Reminder Emails & Guilt',
+          note: 'Policing teammates drains the hardest worker and breeds resentment without changing the underlying shared-credit payoff.'
+        },
+        {
+          id: 'pods',
+          tag: 'Stronger Fix ✓',
+          title: 'Named Sections + Small Pods',
+          note: 'Turns an anonymous crowd into clear individual ownership: when your name sits beside Chapter 2, effort becomes visible.'
+        },
+        {
+          id: 'turnstile',
+          tag: 'Turnstile Rule ✓',
+          title: 'Visible Weekly 3-Min Demo',
+          note: 'Best mechanism ✓: just like a subway turnstile ties entry to paying, a brief weekly named demo makes contribution automatic and fair.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Why do otherwise capable teammates quietly coast on blurry group projects (and public goods go unfunded)?',
+          choices: [
+            {
+              text: 'Because effort is private and costly while the reward is shared equally—making letting others pay the individually tempting move',
+              tag: 'Free Rider payoff',
+              correct: true,
+              aha: 'Just like its twin, Tragedy of the Commons (Systems · Part 2), Free Riding happens when personal cost is divorced from shared benefit.'
+            },
+            {
+              text: 'Because three out of four teammates never care about the outcome',
+              tag: 'Character blame',
+              correct: false,
+              nudge: 'They want the handbook finished—they simply gain even more if someone else absorbs the weekend writing.'
+            },
+            {
+              text: 'Because four people are always slower than one person',
+              tag: 'Size myth',
+              correct: false,
+              nudge: 'Four people with clear named slices ship far faster than one exhausted hero.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'What happens if the conscientious worker silently pulls two all-nighters to save the project?',
+          choices: [
+            {
+              text: 'The group ships once—and permanently learns that waiting works, locking in free-riding on every future project',
+              tag: 'Rewarding coasting',
+              correct: true,
+              aha: 'Rescuing a blurry group project in secret confirms the free riders’ bet—and burns out your best contributor.'
+            },
+            {
+              text: 'Everyone feels so inspired that they volunteer double effort next quarter',
+              tag: 'Rare fantasy',
+              correct: false,
+              nudge: 'Unstructured shared credit usually repeats the exact same imbalance next quarter.'
+            },
+            {
+              text: 'The free riders are automatically penalized by the shared grade',
+              tag: 'Opposite effect',
+              correct: false,
+              nudge: 'Shared credit gives the exact same grade to the coaster and the hero.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'How do you install a clean "turnstile" that eliminates free-riding before resentment starts?',
+          choices: [
+            {
+              text: 'Split the project on Day 1 into four small, named deliverables with a 10-minute Friday show-and-tell where each owner walks through their piece',
+              tag: 'Named turnstile ✓',
+              correct: true,
+              aha: 'Visibility + small named ownership reconnects personal contribution to personal reputation—no nagging required.'
+            },
+            {
+              text: 'Send daily passive-aggressive reminders to the group chat',
+              tag: 'Friction only',
+              correct: false,
+              nudge: 'Nagging treats the symptom while leaving blurred responsibility untouched.'
+            },
+            {
+              text: 'Refuse to ever collaborate on team projects again',
+              tag: 'Avoidance',
+              correct: false,
+              nudge: 'You do not need to work alone—just design clear individual ownership inside the group.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'Free riding thrives wherever benefit is shared and effort is invisible. Install a lightweight turnstile: small named slices + visible weekly demos.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Stay up until 2 AM finishing all four chapters yourself so the handbook looks great on Monday',
+          sub: 'Saves Monday while permanently rewarding free-riding.',
+          correct: false,
+          feedback: 'Quiet heroics hide the structure problem and train everyone to coast next time too.'
+        },
+        {
+          id: 'b',
+          title: 'Split the handbook into four named chapters on Day 1 and add a 10-minute Friday walkthrough where each owner demos their draft',
+          sub: 'Makes contribution visible and fair without policing or drama.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Wait until the night before launch and copy the manager on an angry complaint',
+          sub: 'Escalates conflict after the deadline is already blown.',
+          correct: false,
+          feedback: 'Fix the contribution structure on Day 1 instead of blowing up on the final night.'
+        }
+      ],
+      takeaway:
+        'When everyone benefits whether they pay in or not, rational people coast. Fix Free Riders with small named ownership and visible check-ins.'
+    },
+    {
+      id: 'gt2-beauty-contest',
+      module: 'game-theory-part-2',
+      step: 5,
+      title: 'Don’t Lose Yourself in the Mirror',
+      scenario: 'The Beauty Contest — Guessing What Others Guess',
+      domain: 'Work',
+      hook: 'In bubbles and hype markets, buyers stop pricing real value and start guessing what the next buyer will guess—until the music stops.',
+      icon: 'pulse',
+      story:
+        'John Maynard Keynes compared speculative markets to a newspaper contest where readers do not pick the photo *they* like best—they pick the photo they think *everyone else* thinks everyone else will pick. Prices can climb for years on pure mirror-gazing before snapping back to reality.',
+      gameLabel: 'Hype asset / trendy product pivot · Intrinsic value vs. Crowd mirror guessing',
+      tool: 'mirror',
+      mirrorLevels: [
+        {
+          id: 'l0',
+          tag: 'Level 0 · Bedrock',
+          title: 'Intrinsic Ground Truth',
+          note: 'What is this actually worth if no hype buyer shows up tomorrow? Cash flow, real utility, or lasting customer love.'
+        },
+        {
+          id: 'l1',
+          tag: 'Level 1 · Crowd Taste',
+          title: 'What the Crowd Likes Now',
+          note: 'Useful for marketing and positioning—dangerous if you confuse short-term applause with durable value.'
+        },
+        {
+          id: 'l2',
+          tag: 'Level 2+ · Hall of Mirrors',
+          title: 'Guessing What Others Guess',
+          note: 'Bubble territory: buyers pay 5× real value only because they expect a future buyer to pay 7×—fragile the instant sentiment turns.'
+        },
+        {
+          id: 'anchor',
+          tag: 'Mastery Anchor ✓',
+          title: 'Price Reality + Read Sentiment',
+          note: 'Mastery move ✓: understand crowd psychology without letting it unhook your valuation or product roadmap from real ground truth.'
+        }
+      ],
+      layers: [
+        {
+          label: 'Step 1 · Read the Players & Payoffs',
+          prompt: 'Why can an overpriced collectible, meme stock, or trendy feature keep soaring long after everyone knows it is overvalued?',
+          choices: [
+            {
+              text: 'Because players are no longer pricing real value—each buyer is betting they can sell higher to the next crowd-guesser',
+              tag: 'Recursive guessing',
+              correct: true,
+              aha: 'That is Keynes’s Beauty Contest: even skeptical players buy if they believe *other* buyers will keep bidding higher.'
+            },
+            {
+              text: 'Because rising prices always prove rising underlying quality',
+              tag: 'Price = value myth',
+              correct: false,
+              nudge: 'Prices can detach from underlying value for years when everyone is playing the mirror game.'
+            },
+            {
+              text: 'Because markets are always 100% immune to crowd psychology',
+              tag: 'False calm',
+              correct: false,
+              nudge: 'Reflexive crowd guessing drives both booms and crashes across housing, shares, and tech trends.'
+            }
+          ]
+        },
+        {
+          label: 'Step 2 · Spot the Equilibrium / Trap',
+          prompt: 'What happens the moment you build your career, savings, or product purely on Level-2 crowd guessing?',
+          choices: [
+            {
+              text: 'You stay safe only while a bigger crowd keeps arriving—the moment narrative flips, there is zero floor underneath you',
+              tag: 'No bedrock floor',
+              correct: true,
+              aha: 'In a Beauty Contest bubble, everyone heads for the exact same exit door on the exact same Tuesday.'
+            },
+            {
+              text: 'You can always tell the exact day before the crowd changes its mind',
+              tag: 'Timing illusion',
+              correct: false,
+              nudge: 'Every bubble participant thinks they will exit five minutes before everyone else—which is impossible for the crowd.'
+            },
+            {
+              text: 'Crowd consensus never changes once established',
+              tag: 'Static myth',
+              correct: false,
+              nudge: 'Because hype rests on guesses about guesses, tiny cracks flip consensus overnight.'
+            }
+          ]
+        },
+        {
+          label: 'Step 3 · Change the Game',
+          prompt: 'A hot hype wave hits your industry (or investment circle). How do you play with Mastery?',
+          choices: [
+            {
+              text: 'Go all-in late in the wave because everyone at dinner says prices only go up',
+              tag: 'Late mirror chase',
+              correct: false,
+              nudge: 'When dinner-table consensus is unanimous, you are usually the final buyer holding the bag.'
+            },
+            {
+              text: 'Anchor to Level-0 ground truth (real cash flow or customer problem), cap speculative exposure small, and never rely on a "greater fool" to bail you out',
+              tag: 'Ground-truth anchor ✓',
+              correct: true,
+              aha: 'Knowing the Beauty Contest lets you read crowd waves clearly—while anchoring your core bets to real value that survives when hype fades.'
+            },
+            {
+              text: 'Ignore what customers or markets think altogether',
+              tag: 'Blind hermit',
+              correct: false,
+              nudge: 'Read sentiment clearly for timing and positioning—just never bet your foundation on pure hype.'
+            }
+          ]
+        }
+      ],
+      gameInsight:
+        'In a Beauty Contest, everyone guesses at everyone else’s guess. Read crowd momentum with open eyes, yet anchor every big bet to Level-0 ground truth.',
+      moves: [
+        {
+          id: 'a',
+          title: 'Move half your savings into a viral collectible purely because three coworkers expect it to double again by summer',
+          sub: 'Depends 100% on finding a later buyer at an even higher multiple.',
+          correct: false,
+          feedback: 'If your only thesis is "someone else will pay more next month," you have zero floor when sentiment shifts.'
+        },
+        {
+          id: 'b',
+          title: 'Ask "Would I happily hold or build this if the hype stopped tomorrow?"—keep core capital and roadmap anchored to real value, and cap speculative bets tiny',
+          sub: 'Reads the Beauty Contest clearly without losing your Level-0 bedrock.',
+          correct: true
+        },
+        {
+          id: 'c',
+          title: 'Short-sell the hype wave with borrowed money right away because it is clearly irrational',
+          sub: 'Forgets Keynes’s famous warning: crowds can stay irrational longer than leverage survives.',
+          correct: false,
+          feedback: 'Even when you spot a bubble, Beauty Contest waves can keep climbing far longer than leveraged bets can hold.'
+        }
+      ],
+      takeaway:
+        'When everyone is guessing what everyone else will pick, prices float on air. Read the crowd—yet anchor big decisions to real ground truth.'
+    }
+  ];
+
+  // Game Theory Part 1 — 14-Rule Foundations Field Guide
+  const GT_FIELD_GUIDE_FILTERS = [
+    { id: 'all', label: 'All 14' },
+    { id: 'readgame', label: 'Read the Game' },
+    { id: 'trust', label: 'Repeated Trust' },
+    { id: 'payoffs', label: 'Change Payoffs' }
+  ];
+
+  const GT_FIELD_GUIDE_RULES = [
+    {
+      num: '01',
+      cat: 'readgame',
+      catLabel: 'Read the Game',
+      title: 'Zero-Sum vs. Positive-Sum Games',
+      example: 'A poker table is zero-sum; a job, trade, or partnership can leave both sides ahead when you add a second variable.',
+      rule: 'Before fighting over a fixed slice, list two things that cost you little and mean a lot to the other side—and grow the pie.'
+    },
+    {
+      num: '02',
+      cat: 'readgame',
+      catLabel: 'Read the Game',
+      title: 'Step Into the Other Player’s Chair',
+      example: 'A client pushing back on price is often protecting budget certainty, not trying to squeeze your craft.',
+      rule: 'Never assume the other side is irrational. Ask what makes their current move the smartest response from their side of the board.'
+    },
+    {
+      num: '03',
+      cat: 'readgame',
+      catLabel: 'Read the Game',
+      title: 'Spot a Nash Equilibrium Trap',
+      example: 'At a concert everyone stands up: nobody sees better, yet nobody can sit down alone without losing their view.',
+      rule: 'When everyone stays stuck in a worse outcome because moving solo hurts, stop blaming individuals and change the shared rule.'
+    },
+    {
+      num: '04',
+      cat: 'readgame',
+      catLabel: 'Read the Game',
+      title: 'Check Whether the Game Is One-Shot or Repeated',
+      example: 'A tourist-trap café can serve stale pasta because diners never return; a neighborhood bistro lives on repeat visits.',
+      rule: 'How someone treats you depends heavily on whether they expect to see you again. Never trust a big stake to an unanchored one-shot deal.'
+    },
+    {
+      num: '05',
+      cat: 'readgame',
+      catLabel: 'Read the Game',
+      title: 'Separate Conflict From Coordination (Stag Hunt)',
+      example: 'Two friends staying in safe jobs instead of co-founding do not want to cheat each other—they only fear jumping alone.',
+      rule: 'Check whether a stalemate is greed or fear. In a Stag Hunt, small simultaneous milestones unlock the big win.'
+    },
+    {
+      num: '06',
+      cat: 'trust',
+      catLabel: 'Repeated Trust',
+      title: 'Play Tit for Tat in Repeated Relationships',
+      example: 'In Axelrod’s tournaments, "cooperate first, copy the other side’s last move" beat far trickier schemes.',
+      rule: 'Start generous on Move 1, answer breaches promptly and proportionally, and forgive the instant fair play returns.'
+    },
+    {
+      num: '07',
+      cat: 'trust',
+      catLabel: 'Repeated Trust',
+      title: 'Add a Touch of Forgiveness for Real-World Noise',
+      example: 'One misread email or delayed flight should not trigger a permanent cold war with a trusted partner.',
+      rule: 'Verify whether a single slip was genuine noise before retaliating—and always leave an easy bridge back to cooperation.'
+    },
+    {
+      num: '08',
+      cat: 'trust',
+      catLabel: 'Repeated Trust',
+      title: 'Lengthen the Shadow of the Future',
+      example: 'Splitting a contractor job into staged milestones with local referrals turns a risky one-shot into a repeat game.',
+      rule: 'Whenever trust feels thin, break one big leap into smaller repeating rounds so both sides profit from keeping their word.'
+    },
+    {
+      num: '09',
+      cat: 'trust',
+      catLabel: 'Repeated Trust',
+      title: 'Be Predictable and Easy to Read',
+      example: 'Partners cooperate fastest when they know your standards, your generosity, and your clear boundary upfront.',
+      rule: 'Clarity beats cleverness in repeated games. Tell partners plainly what earns your loyalty and what crosses your line.'
+    },
+    {
+      num: '10',
+      cat: 'trust',
+      catLabel: 'Repeated Trust',
+      title: 'Watch Out for Endgame Effects',
+      example: 'Even long-time partners can cut corners once everyone knows a contract ends permanently on Friday.',
+      rule: 'Notice when a repeated relationship is nearing a known final round—tighten verification or link reputation beyond the close.'
+    },
+    {
+      num: '11',
+      cat: 'payoffs',
+      catLabel: 'Change Payoffs',
+      title: 'Coordinate Everyone to Sit Down Together',
+      example: 'A team-wide 6 PM scheduled-send norm breaks the 9 PM Slack reply race without forcing anyone to look slow solo.',
+      rule: 'To escape a bad Nash norm, propose a crisp shared rule that moves the whole room at the exact same moment.'
+    },
+    {
+      num: '12',
+      cat: 'payoffs',
+      catLabel: 'Change Payoffs',
+      title: 'Use Simultaneous Small Steps for Trust Leaps',
+      example: 'Shipping a weekend prototype and splitting setup fees 50/50 proves commitment before anyone resigns.',
+      rule: 'Replace blind one-sided leaps with small simultaneous moves where both players show skin in the game together.'
+    },
+    {
+      num: '13',
+      cat: 'payoffs',
+      catLabel: 'Change Payoffs',
+      title: 'Look for Asymmetric Value Currencies',
+      example: 'Speed, flexibility, public case studies, and guaranteed follow-on work often bridge a cash gap effortlessly.',
+      rule: 'When price stalls a deal, list three non-cash currencies that cost one player little and unlock huge value for the other.'
+    },
+    {
+      num: '14',
+      cat: 'payoffs',
+      catLabel: 'Change Payoffs',
+      title: 'Change the Game Before Arguing Harder',
+      example: 'Lecturing people inside a broken incentive setup rarely works; redrawing the board fixes behavior automatically.',
+      rule: 'When the same standoff keeps repeating, stop arguing louder inside the current payoffs—redesign the rules of the game.'
+    }
+  ];
+
+  // Game Theory Part 2 — 14-Rule Mastery Field Guide
+  const GT2_FIELD_GUIDE_FILTERS = [
+    { id: 'all', label: 'All 14' },
+    { id: 'signals', label: 'Signals & Stakes' },
+    { id: 'auctions', label: 'Auctions & Free Riders' },
+    { id: 'crowds', label: 'Crowds & Bubbles' }
+  ];
+
+  const GT2_FIELD_GUIDE_RULES = [
+    {
+      num: '01',
+      cat: 'signals',
+      catLabel: 'Signals & Stakes',
+      title: 'Signalling: Costly Proof Beats Cheap Talk',
+      example: 'A 10-year replacement warranty proves durability because a shoddy maker would go broke copying it.',
+      rule: 'Discount claims anyone can say for free. Trust actions that would genuinely hurt the sender if they were bluffing.'
+    },
+    {
+      num: '02',
+      cat: 'signals',
+      catLabel: 'Signals & Stakes',
+      title: 'Design Asymmetric Signals When You Have Real Skill',
+      example: 'A crisp 1-page tear-down or paid work sample is effortless for real talent and painful for a bluffer to imitate.',
+      rule: 'Stand out by choosing proof that is cheap for you because you are genuinely capable—and expensive for fakers.'
+    },
+    {
+      num: '03',
+      cat: 'signals',
+      catLabel: 'Signals & Stakes',
+      title: 'Burning the Boats (Credible Commitment)',
+      example: 'Announcing a live demo date to 20 peers removes quiet excuses because backing out now costs reputation.',
+      rule: 'A promise or boundary moves people only when they see you cannot effortlessly retreat. Lock in proportional stakes.'
+    },
+    {
+      num: '04',
+      cat: 'signals',
+      catLabel: 'Signals & Stakes',
+      title: 'Verify Direction Before Burning Any Boat',
+      example: 'Commit publicly to shipping Issue #1 on Friday—not quitting your job before writing a single draft.',
+      rule: 'Burn escape hatches on disciplined execution, never on unvalidated Type 1 guesses.'
+    },
+    {
+      num: '05',
+      cat: 'signals',
+      catLabel: 'Signals & Stakes',
+      title: 'Make Your Commitment Visible to the Right Player',
+      example: 'An invisible deadline nobody knows about moves neither your own discipline nor the other side of the table.',
+      rule: 'A commitment changes the game only when the person whose expectations you need to shift can clearly see the stake.'
+    },
+    {
+      num: '06',
+      cat: 'auctions',
+      catLabel: 'Auctions & Free Riders',
+      title: 'Winner’s Curse in Uncertain Auctions',
+      example: 'In oil lease bids and 10-offer housing wars, the highest estimate is usually the one that overestimated the most.',
+      rule: 'Treat winning a crowded bid as new information: everyone else valued it lower. Shade your bid down as bidder count grows.'
+    },
+    {
+      num: '07',
+      cat: 'auctions',
+      catLabel: 'Auctions & Free Riders',
+      title: 'Write Your Hard Walk-Away Cap Before Bidding Starts',
+      example: 'Writing a ceiling before entering an open house prevents last-minute auction fever from adding $40k.',
+      rule: 'Never recalculate your maximum price while the clock is ticking. Lock your walk-away number in a calm room.'
+    },
+    {
+      num: '08',
+      cat: 'auctions',
+      catLabel: 'Auctions & Free Riders',
+      title: 'Shrink Uncertainty Before Competing',
+      example: 'Paying for a real contractor inspection exposes hidden defects before you bid against uninformed optimists.',
+      rule: 'The Winner’s Curse feeds on guesswork. Spend small upfront effort on real facts to narrow your valuation error.'
+    },
+    {
+      num: '09',
+      cat: 'auctions',
+      catLabel: 'Auctions & Free Riders',
+      title: 'Fix the Free Rider Problem With Named Slices',
+      example: 'Group projects fail under one blurry shared grade—and thrive when each member owns a clear named chapter.',
+      rule: 'Whenever everyone gets the reward regardless of effort, break the work into small named pieces tied to visible check-ins.'
+    },
+    {
+      num: '10',
+      cat: 'auctions',
+      catLabel: 'Auctions & Free Riders',
+      title: 'Connect Free Riders & Tragedy of the Commons',
+      example: 'Free riders under-contribute to shared builds; commons grabbers over-extract from shared pools (see Systems · Part 2).',
+      rule: 'Both public-goods traps share one cure: clear boundaries, visible individual usage/effort, and small accountable groups.'
+    },
+    {
+      num: '11',
+      cat: 'crowds',
+      catLabel: 'Crowds & Bubbles',
+      title: 'Keynes’s Beauty Contest (Recursive Guessing)',
+      example: 'Speculative buyers stop pricing real value and start guessing what the next crowd of buyers will guess.',
+      rule: 'Ask plainly whether you are pricing Level-0 reality or betting on a Level-2 crowd wave before putting capital at risk.'
+    },
+    {
+      num: '12',
+      cat: 'crowds',
+      catLabel: 'Crowds & Bubbles',
+      title: 'Demand a Level-0 Bedrock Floor',
+      example: 'Ask: "Would I still want to own this house, stock, or product if no hype buyer shows up for five years?"',
+      rule: 'Never put core savings or career bets into something whose only floor is finding a more optimistic buyer next month.'
+    },
+    {
+      num: '13',
+      cat: 'crowds',
+      catLabel: 'Crowds & Bubbles',
+      title: 'Respect Momentum Without Using Fragile Leverage',
+      example: 'Spotting a bubble early does not protect a leveraged bet against it—crowds can stay euphoric for years.',
+      rule: 'Step away from Beauty Contest bubbles cleanly rather than risking borrowed money trying to time the exact peak.'
+    },
+    {
+      num: '14',
+      cat: 'crowds',
+      catLabel: 'Crowds & Bubbles',
+      title: 'Design the Mechanism, Not Just Your Move',
+      example: 'A paid trial, a named weekly demo, or a pre-written walk-away cap wins the game before emotions even arrive.',
+      rule: 'Great strategists do not rely on heroic willpower mid-game—they set up signals, stakes, and turnstiles upfront.'
+    }
+  ];
+
+  // Apply Starters & Hints for Game Theory Part 1 & Part 2
+  const APPLY_GT_STARTERS = {
+    work: [
+      {
+        label: 'Client Discount Standoff (Grow the Pie)',
+        situation: 'A repeat client wants a 25% discount while keeping the full Q1 deliverable scope',
+        gameType: 'Zero-Sum Trap',
+        player: 'Client VP needs Q1 spend under $15k while still hitting their board launch date',
+        trap: 'Haggling over one flat number pits my margin directly against their budget cap',
+        move: 'Keep full unit rate, trim Q1 to the core launch kit at $14.5k, and pre-book Q2 expansion',
+        firstStep: 'Send a crisp 2-option proposal today (Core Q1 Launch vs. Full 2-Quarter Retainer)'
+      },
+      {
+        label: 'After-Hours Slack Race (Nash Trap)',
+        situation: 'Everyone replies to Slack at 9 PM because nobody wants to look slower than teammates',
+        gameType: 'Nash Equilibrium',
+        player: 'Teammates want quiet evenings too, yet fear looking uncommitted if they mute alone',
+        trap: 'Sitting out solo looks like slacking while everyone else stays standing',
+        move: 'Adopt a team-wide 6 PM scheduled-send norm with phone calls reserved for true P0 outages',
+        firstStep: 'Propose a 2-week team trial at Monday standup so everyone switches together'
+      }
+    ],
+    personal: [
+      {
+        label: 'Co-Founding Leap With a Friend (Stag Hunt)',
+        situation: 'My friend and I keep talking about building a business, yet neither wants to quit first',
+        gameType: 'Stag Hunt',
+        player: 'My friend wants the upside too, yet fears quitting their safe salary if I hesitate',
+        trap: 'Both staying safe is a stable equilibrium until we prove commitment simultaneously',
+        move: 'Run a 6-week weekend build splitting costs 50/50 with a shared resignation trigger at 3 paid pilots',
+        firstStep: 'Agree on our 6-week milestone doc and open a shared project repo this Saturday'
+      },
+      {
+        label: 'Hiring a Home Contractor (Repeated Game)',
+        situation: 'Hiring a contractor for a $12k kitchen project with zero prior relationship',
+        gameType: 'Repeated Game',
+        player: 'Contractor wants smooth cash flow and future local jobs without scope surprises',
+        trap: 'Paying 80% upfront to an out-of-area stranger turns the job into a risky one-shot game',
+        move: 'Pick a neighbor-referred pro and structure 4 milestone payments tied to visible inspections',
+        firstStep: 'Ask 3 neighbors for referrals today and write clear milestone sign-off criteria'
+      }
+    ]
+  };
+
+  const GT_TYPE_HINTS = {
+    'Zero-Sum Trap':
+      'Zero-Sum Trap: both sides are fighting over a fixed slice instead of adding variables that grow the whole pie.',
+    'Nash Equilibrium':
+      'Nash Equilibrium: nobody can improve by moving alone—coordinate a shared rule so everyone shifts together.',
+    'Repeated Game':
+      'Repeated Game: behavior improves when tomorrow’s rounds matter—add milestones, referrals, and clear Tit-for-Tat norms.',
+    'Stag Hunt':
+      'Stag Hunt: both sides want the big win and only fear jumping alone—use small simultaneous proof steps.'
+  };
+
+  const APPLY_GT2_STARTERS = {
+    work: [
+      {
+        label: 'Senior Hire Screening (Costly Signal)',
+        situation: 'Hiring a senior engineer where every resume and interview sounds equally polished',
+        mech: 'Costly Signal',
+        trap: 'Rehearsed interview answers are cheap talk that fakers copy easily',
+        truth: 'Whether they can debug and ship clean work under real project constraints',
+        mechanism: 'Replace the third talk interview with a paid 4-hour real codebase work sample',
+        cap: 'Pass only if they ship clean tests & clear trade-off notes within the 4-hour box'
+      },
+      {
+        label: 'Cross-Team Project Coasting (Free-Rider Turnstile)',
+        situation: 'Four teammates share one launch deck and one person keeps carrying 80% of the work',
+        mech: 'Free-Rider Turnstile',
+        trap: 'Blurry shared credit makes letting the busiest teammate finish feel effortless',
+        truth: 'Each person’s real weekly progress on their own section',
+        mechanism: 'Assign named section owners on Day 1 + a 10-minute Friday live walkthrough',
+        cap: 'Any unstarted section by Wednesday triggers an immediate scope cut or reassignment'
+      }
+    ],
+    personal: [
+      {
+        label: 'Hot Housing Bidding War (Winner’s Curse Cap)',
+        situation: 'Bidding on a fixer-upper home with 8 competing offers due Sunday night',
+        mech: "Winner's Curse Cap",
+        trap: 'Winning against 8 bidders usually means you underestimated repair costs more than everyone else',
+        truth: 'Actual roof/plumbing repair cost plus fair neighborhood comps',
+        mechanism: 'Bring a contractor for a pre-offer walk-through and shade our max bid down 8% for crowd size',
+        cap: 'Hard walk-away ceiling at $485k written down before Sunday—zero last-minute bumps'
+      },
+      {
+        label: 'Shipping a Personal Goal (Burn the Boats)',
+        situation: 'Postponing my first public portfolio/newsletter launch for four straight months',
+        mech: 'Burn the Boats',
+        trap: 'Private Sunday-night promises have zero cost to break on busy Tuesdays',
+        truth: 'I only need one focused 3-hour sprint once the escape hatch is closed',
+        mechanism: 'Invite 15 friends to a Friday 9 AM launch email today so backing out costs real pride',
+        cap: 'Ship a clean 600-word v1 by Thursday 8 PM—no redesigns allowed before publishing'
+      }
+    ]
+  };
+
+  const GT2_MECH_HINTS = {
+    'Costly Signal':
+      'Costly Signal: replace easy claims with proof that is genuinely expensive for low-quality fakers to imitate.',
+    'Burn the Boats':
+      'Burn the Boats: remove your quiet retreat with a visible, proportional stake so follow-through is unmistakable.',
+    "Winner's Curse Cap":
+      "Winner's Curse Cap: shade your max bid for crowd size, shrink uncertainty with real facts, and lock a hard walk-away ceiling.",
+    'Free-Rider Turnstile':
+      'Free-Rider Turnstile: break shared credit into small named slices paired with visible weekly check-ins.',
+    'Beauty Contest Guard':
+      'Beauty Contest Guard: separate crowd hype from Level-0 ground truth so you never depend on a greater fool.'
+  };
+
+  // =========================================================================
   // Authored SVG Icons (Consistent rounded stroke & fill voice, zero emoji)
   // =========================================================================
 
@@ -4722,17 +6465,22 @@
       activeFpPart: 1,
       activeSoPart: 1,
       activeSysPart: 1,
+      activeGtPart: 1,
       completedIds: [],
       completedFp2Ids: [],
       completedSecondOrderIds: [],
       completedSo2Ids: [],
       completedSystemsIds: [],
       completedSys2Ids: [],
+      completedGameTheoryIds: [],
+      completedGt2Ids: [],
       fp2UnlockedEarly: false,
       so2UnlockedEarly: false,
       sys2UnlockedEarly: false,
+      gt2UnlockedEarly: false,
       secondOrderUnlockedEarly: false,
       systemsUnlockedEarly: false,
+      gameTheoryUnlockedEarly: false,
       soundOn: true,
       savedPeels: [],
       savedBreakdowns: [],
@@ -4740,6 +6488,8 @@
       savedSo2Maps: [],
       savedSystems: [],
       savedSys2Blueprints: [],
+      savedGtPlaybooks: [],
+      savedGt2Mechanisms: [],
       savedRules: [],
       usedRules: [],
       activityDates: [],
@@ -4753,7 +6503,9 @@
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       const validTopic =
-        parsed.activeTopic === 'second-order' || parsed.activeTopic === 'systems-thinking'
+        parsed.activeTopic === 'second-order' ||
+        parsed.activeTopic === 'systems-thinking' ||
+        parsed.activeTopic === 'game-theory'
           ? parsed.activeTopic
           : 'first-principles';
       const validFpIds = new Set(FP_SESSIONS.map((s) => s.id));
@@ -4762,6 +6514,8 @@
       const validSo2Ids = new Set(SO2_SESSIONS.map((s) => s.id));
       const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
       const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
+      const validGtIds = new Set(GT_SESSIONS.map((s) => s.id));
+      const validGt2Ids = new Set(GT2_SESSIONS.map((s) => s.id));
       const sanitizeIds = (arr, validSet) =>
         Array.isArray(arr) ? Array.from(new Set(arr.filter((id) => validSet.has(id)))) : [];
       const sanitizeStringList = (arr, maxItems = MAX_RULES_LIST) =>
@@ -4783,17 +6537,22 @@
         activeFpPart: parsed.activeFpPart === 2 ? 2 : 1,
         activeSoPart: parsed.activeSoPart === 2 ? 2 : 1,
         activeSysPart: parsed.activeSysPart === 2 ? 2 : 1,
+        activeGtPart: parsed.activeGtPart === 2 ? 2 : 1,
         completedIds: sanitizeIds(parsed.completedIds, validFpIds),
         completedFp2Ids: sanitizeIds(parsed.completedFp2Ids, validFp2Ids),
         completedSecondOrderIds: sanitizeIds(parsed.completedSecondOrderIds, validSoIds),
         completedSo2Ids: sanitizeIds(parsed.completedSo2Ids, validSo2Ids),
         completedSystemsIds: sanitizeIds(parsed.completedSystemsIds, validSysIds),
         completedSys2Ids: sanitizeIds(parsed.completedSys2Ids, validSys2Ids),
+        completedGameTheoryIds: sanitizeIds(parsed.completedGameTheoryIds, validGtIds),
+        completedGt2Ids: sanitizeIds(parsed.completedGt2Ids, validGt2Ids),
         fp2UnlockedEarly: Boolean(parsed.fp2UnlockedEarly),
         so2UnlockedEarly: Boolean(parsed.so2UnlockedEarly),
         sys2UnlockedEarly: Boolean(parsed.sys2UnlockedEarly),
+        gt2UnlockedEarly: Boolean(parsed.gt2UnlockedEarly),
         secondOrderUnlockedEarly: Boolean(parsed.secondOrderUnlockedEarly),
         systemsUnlockedEarly: Boolean(parsed.systemsUnlockedEarly),
+        gameTheoryUnlockedEarly: Boolean(parsed.gameTheoryUnlockedEarly),
         soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
         savedPeels: sanitizeWorkbenchList(parsed.savedPeels, 'peel'),
         savedBreakdowns: sanitizeWorkbenchList(parsed.savedBreakdowns, 'bd'),
@@ -4801,6 +6560,8 @@
         savedSo2Maps: sanitizeWorkbenchList(parsed.savedSo2Maps, 'so2'),
         savedSystems: sanitizeWorkbenchList(parsed.savedSystems, 'sys'),
         savedSys2Blueprints: sanitizeWorkbenchList(parsed.savedSys2Blueprints, 'sys2'),
+        savedGtPlaybooks: sanitizeWorkbenchList(parsed.savedGtPlaybooks, 'gt'),
+        savedGt2Mechanisms: sanitizeWorkbenchList(parsed.savedGt2Mechanisms, 'gt2'),
         savedRules: sanitizeStringList(parsed.savedRules, MAX_RULES_LIST),
         usedRules: sanitizeStringList(parsed.usedRules, MAX_RULES_LIST),
         activityDates,
@@ -4934,6 +6695,24 @@
     return state.activeTopic === 'systems-thinking' && state.activeSysPart === 2 && isSys2Unlocked();
   }
 
+  function isGameTheoryUnlocked() {
+    return (
+      state.completedSystemsIds.length >= SYS_SESSIONS.length ||
+      state.gameTheoryUnlockedEarly === true
+    );
+  }
+
+  function isGt2Unlocked() {
+    return (
+      state.completedGameTheoryIds.length >= GT_SESSIONS.length ||
+      state.gt2UnlockedEarly === true
+    );
+  }
+
+  function isGtPart2Active() {
+    return state.activeTopic === 'game-theory' && state.activeGtPart === 2 && isGt2Unlocked();
+  }
+
   function isFirstPrinciplesModule(mod) {
     return mod === 'first-principles' || mod === 'first-principles-part-2';
   }
@@ -4946,7 +6725,12 @@
     return mod === 'systems-thinking' || mod === 'systems-thinking-part-2';
   }
 
+  function isGameTheoryModule(mod) {
+    return mod === 'game-theory' || mod === 'game-theory-part-2';
+  }
+
   function getHeroSceneMode() {
+    if (isGtPart2Active()) return 'game-theory-part-2';
     if (isSysPart2Active()) return 'systems-thinking-part-2';
     if (isSoPart2Active()) return 'second-order-part-2';
     if (isFpPart2Active()) return 'first-principles-part-2';
@@ -4963,14 +6747,23 @@
   if (state.activeSysPart === 2 && !isSys2Unlocked()) {
     state.activeSysPart = 1;
   }
+  if (state.activeGtPart === 2 && !isGt2Unlocked()) {
+    state.activeGtPart = 1;
+  }
   if (state.activeTopic === 'second-order' && !isSecondOrderUnlocked()) {
     state.activeTopic = 'first-principles';
   }
   if (state.activeTopic === 'systems-thinking' && !isSystemsUnlocked()) {
     state.activeTopic = 'first-principles';
   }
+  if (state.activeTopic === 'game-theory' && !isGameTheoryUnlocked()) {
+    state.activeTopic = 'first-principles';
+  }
 
   function getActiveSessions() {
+    if (state.activeTopic === 'game-theory') {
+      return isGtPart2Active() ? GT2_SESSIONS : GT_SESSIONS;
+    }
     if (state.activeTopic === 'systems-thinking') {
       return isSysPart2Active() ? SYS2_SESSIONS : SYS_SESSIONS;
     }
@@ -4982,6 +6775,9 @@
   }
 
   function getCompletedList() {
+    if (state.activeTopic === 'game-theory') {
+      return isGtPart2Active() ? state.completedGt2Ids : state.completedGameTheoryIds;
+    }
     if (state.activeTopic === 'systems-thinking') {
       return isSysPart2Active() ? state.completedSys2Ids : state.completedSystemsIds;
     }
@@ -5188,6 +6984,12 @@
     topicSysLoopSvg: document.getElementById('topic-sys-loop-svg'),
     topicSysMeta: document.getElementById('topic-sys-meta'),
     topicSysBadge: document.getElementById('topic-sys-badge'),
+    topicGtRow: document.getElementById('topic-gt-row'),
+    topicGtIcon: document.getElementById('topic-gt-icon'),
+    topicGtLockSvg: document.getElementById('topic-gt-lock-svg'),
+    topicGtBoardSvg: document.getElementById('topic-gt-board-svg'),
+    topicGtMeta: document.getElementById('topic-gt-meta'),
+    topicGtBadge: document.getElementById('topic-gt-badge'),
     habitRingFill: document.getElementById('habit-ring-fill'),
     habitRingText: document.getElementById('habit-ring-text'),
     globalSoundBtn: document.getElementById('global-sound-btn'),
@@ -5558,6 +7360,135 @@
     applySysBack3: document.getElementById('apply-sys-back-3'),
     applySysSaveBtn: document.getElementById('apply-sys-save-btn'),
 
+    // Game Theory Stage & Micro-Toys
+    viewGame: document.getElementById('view-game'),
+    gtStageContextChip: document.getElementById('gt-stage-context-chip'),
+    gtStageTitle: document.getElementById('gt-stage-title'),
+    gtStageStory: document.getElementById('gt-stage-story'),
+    gtPieBox: document.getElementById('gt-pie-box'),
+    gtPiePill: document.getElementById('gt-pie-pill'),
+    gtPieModes: document.getElementById('gt-pie-modes'),
+    gtPieNote: document.getElementById('gt-pie-note'),
+    gtMatrixBox: document.getElementById('gt-matrix-box'),
+    gtMatrixCount: document.getElementById('gt-matrix-count'),
+    gtMatrixGrid: document.getElementById('gt-matrix-grid'),
+    gtMatrixNote: document.getElementById('gt-matrix-note'),
+    gtHorizonBox: document.getElementById('gt-horizon-box'),
+    gtHorizonCount: document.getElementById('gt-horizon-count'),
+    gtHorizonRow: document.getElementById('gt-horizon-row'),
+    gtHorizonNote: document.getElementById('gt-horizon-note'),
+    gtTftBox: document.getElementById('gt-tft-box'),
+    gtTftCount: document.getElementById('gt-tft-count'),
+    gtTftGrid: document.getElementById('gt-tft-grid'),
+    gtTftNote: document.getElementById('gt-tft-note'),
+    gtStagBox: document.getElementById('gt-stag-box'),
+    gtStagCount: document.getElementById('gt-stag-count'),
+    gtStagStairs: document.getElementById('gt-stag-stairs'),
+    gtStagNote: document.getElementById('gt-stag-note'),
+    gt2SignalBox: document.getElementById('gt2-signal-box'),
+    gt2SignalCount: document.getElementById('gt2-signal-count'),
+    gt2SignalList: document.getElementById('gt2-signal-list'),
+    gt2SignalNote: document.getElementById('gt2-signal-note'),
+    gt2CommitBox: document.getElementById('gt2-commit-box'),
+    gt2CommitCount: document.getElementById('gt2-commit-count'),
+    gt2CommitStairs: document.getElementById('gt2-commit-stairs'),
+    gt2CommitNote: document.getElementById('gt2-commit-note'),
+    gt2AuctionBox: document.getElementById('gt2-auction-box'),
+    gt2AuctionPill: document.getElementById('gt2-auction-pill'),
+    gt2AuctionVal: document.getElementById('gt2-auction-val'),
+    gt2AuctionSub: document.getElementById('gt2-auction-sub'),
+    gt2AuctionFill: document.getElementById('gt2-auction-fill'),
+    gt2AuctionSlider: document.getElementById('gt2-auction-slider'),
+    gt2AuctionNote: document.getElementById('gt2-auction-note'),
+    gt2TurnstileBox: document.getElementById('gt2-turnstile-box'),
+    gt2TurnstileCount: document.getElementById('gt2-turnstile-count'),
+    gt2TurnstileGrid: document.getElementById('gt2-turnstile-grid'),
+    gt2TurnstileNote: document.getElementById('gt2-turnstile-note'),
+    gt2MirrorBox: document.getElementById('gt2-mirror-box'),
+    gt2MirrorCount: document.getElementById('gt2-mirror-count'),
+    gt2MirrorGrid: document.getElementById('gt2-mirror-grid'),
+    gt2MirrorNote: document.getElementById('gt2-mirror-note'),
+    gtBoardBar: document.getElementById('gt-board-bar'),
+    gtPrompt: document.getElementById('gt-prompt'),
+    gtStepPill: document.getElementById('gt-step-pill'),
+    gtBoard: document.getElementById('gt-board'),
+    gtGameText: document.getElementById('gt-game-text'),
+    gtRows: document.getElementById('gt-rows'),
+    gtAhaToast: document.getElementById('gt-aha-toast'),
+    gtAhaText: document.getElementById('gt-aha-text'),
+    gtChoices: document.getElementById('gt-choices'),
+    gtBottomBar: document.getElementById('gt-bottom-bar'),
+    btnGtShiftGame: document.getElementById('btn-gt-shift-game'),
+    btnGtShiftLabel: document.getElementById('btn-gt-shift-label'),
+
+    // Apply Modal (Game Theory Part 1)
+    applyGtModal: document.getElementById('apply-gt-modal'),
+    applyGtCloseBtn: document.getElementById('apply-gt-close-btn'),
+    applyGtModeChip: document.getElementById('apply-gt-mode-chip'),
+    applyGtStepDots: document.getElementById('apply-gt-step-dots'),
+    applyGtStep1: document.getElementById('apply-gt-step-1'),
+    applyGtRuleBanner: document.getElementById('apply-gt-rule-banner'),
+    applyGtRuleEyebrow: document.getElementById('apply-gt-rule-eyebrow'),
+    applyGtRuleQuote: document.getElementById('apply-gt-rule-quote'),
+    applyGtStep2: document.getElementById('apply-gt-step-2'),
+    applyGtStep3: document.getElementById('apply-gt-step-3'),
+    applyGtStarters: document.getElementById('apply-gt-starters'),
+    applyGtSituation: document.getElementById('apply-gt-situation'),
+    applyGtTypePills: document.getElementById('apply-gt-type-pills'),
+    applyGtTypeHint: document.getElementById('apply-gt-type-hint'),
+    applyGtPlayer: document.getElementById('apply-gt-player'),
+    applyGtTrap: document.getElementById('apply-gt-trap'),
+    applyGtMove: document.getElementById('apply-gt-move'),
+    applyGtFirstStep: document.getElementById('apply-gt-first-step'),
+    applyGtError1: document.getElementById('apply-gt-error-1'),
+    applyGtError2: document.getElementById('apply-gt-error-2'),
+    applyGtError3: document.getElementById('apply-gt-error-3'),
+    applyGtNext1: document.getElementById('apply-gt-next-1'),
+    applyGtBack2: document.getElementById('apply-gt-back-2'),
+    applyGtNext2: document.getElementById('apply-gt-next-2'),
+    applyGtBack3: document.getElementById('apply-gt-back-3'),
+    applyGtSaveBtn: document.getElementById('apply-gt-save-btn'),
+
+    // Apply Modal (Game Theory Part 2)
+    applyGt2Modal: document.getElementById('apply-gt2-modal'),
+    applyGt2CloseBtn: document.getElementById('apply-gt2-close-btn'),
+    applyGt2ModeChip: document.getElementById('apply-gt2-mode-chip'),
+    applyGt2StepDots: document.getElementById('apply-gt2-step-dots'),
+    applyGt2Step1: document.getElementById('apply-gt2-step-1'),
+    applyGt2RuleBanner: document.getElementById('apply-gt2-rule-banner'),
+    applyGt2RuleEyebrow: document.getElementById('apply-gt2-rule-eyebrow'),
+    applyGt2RuleQuote: document.getElementById('apply-gt2-rule-quote'),
+    applyGt2Step2: document.getElementById('apply-gt2-step-2'),
+    applyGt2Step3: document.getElementById('apply-gt2-step-3'),
+    applyGt2Starters: document.getElementById('apply-gt2-starters'),
+    applyGt2Situation: document.getElementById('apply-gt2-situation'),
+    applyGt2MechPills: document.getElementById('apply-gt2-mech-pills'),
+    applyGt2MechHint: document.getElementById('apply-gt2-mech-hint'),
+    applyGt2Trap: document.getElementById('apply-gt2-trap'),
+    applyGt2Truth: document.getElementById('apply-gt2-truth'),
+    applyGt2Mechanism: document.getElementById('apply-gt2-mechanism'),
+    applyGt2Cap: document.getElementById('apply-gt2-cap'),
+    applyGt2Error1: document.getElementById('apply-gt2-error-1'),
+    applyGt2Error2: document.getElementById('apply-gt2-error-2'),
+    applyGt2Error3: document.getElementById('apply-gt2-error-3'),
+    applyGt2Next1: document.getElementById('apply-gt2-next-1'),
+    applyGt2Back2: document.getElementById('apply-gt2-back-2'),
+    applyGt2Next2: document.getElementById('apply-gt2-next-2'),
+    applyGt2Back3: document.getElementById('apply-gt2-back-3'),
+    applyGt2SaveBtn: document.getElementById('apply-gt2-save-btn'),
+
+    // Game Theory Teaser Modals (Part 1 & Part 2)
+    gtModal: document.getElementById('gt-modal'),
+    gtModalCloseBtn: document.getElementById('gt-modal-close-btn'),
+    gtProgressNote: document.getElementById('gt-progress-note'),
+    gtBackSysBtn: document.getElementById('gt-back-sys-btn'),
+    unlockGtEarlyBtn: document.getElementById('unlock-gt-early-btn'),
+    gt2Modal: document.getElementById('gt2-modal'),
+    gt2ModalCloseBtn: document.getElementById('gt2-modal-close-btn'),
+    gt2ProgressNote: document.getElementById('gt2-progress-note'),
+    gt2BackP1Btn: document.getElementById('gt2-back-p1-btn'),
+    unlockGt2EarlyBtn: document.getElementById('unlock-gt2-early-btn'),
+
     // First Principles Part 2 One-Page Breakdown Modal
     applyFp2Modal: document.getElementById('apply-fp2-modal'),
     applyFp2CloseBtn: document.getElementById('apply-fp2-close-btn'),
@@ -5726,8 +7657,12 @@
       openSystemsTeaserModal();
       return;
     }
+    if (topic === 'game-theory' && !isGameTheoryUnlocked()) {
+      openGtTeaserModal();
+      return;
+    }
     state.activeTopic =
-      topic === 'second-order' || topic === 'systems-thinking'
+      topic === 'second-order' || topic === 'systems-thinking' || topic === 'game-theory'
         ? topic
         : 'first-principles';
     resetFieldGuideUiState();
@@ -5747,7 +7682,13 @@
 
   function switchModulePart(part, { playChime = false } = {}) {
     const targetPart = part === 2 ? 2 : 1;
-    if (state.activeTopic === 'second-order') {
+    if (state.activeTopic === 'game-theory') {
+      if (targetPart === 2 && !isGt2Unlocked()) {
+        openGt2TeaserModal(els.fpPart2Tab);
+        return;
+      }
+      state.activeGtPart = targetPart;
+    } else if (state.activeTopic === 'second-order') {
       if (targetPart === 2 && !isSo2Unlocked()) {
         openSo2TeaserModal(els.fpPart2Tab);
         return;
@@ -5817,17 +7758,23 @@
     const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
     const isSys2 = isSysPart2Active();
+    const isGT = state.activeTopic === 'game-theory';
+    const isGT2 = isGtPart2Active();
     const fp2Unlocked = isFp2Unlocked();
     const soUnlocked = isSecondOrderUnlocked();
     const so2Unlocked = isSo2Unlocked();
     const sysUnlocked = isSystemsUnlocked();
     const sys2Unlocked = isSys2Unlocked();
+    const gtUnlocked = isGameTheoryUnlocked();
+    const gt2Unlocked = isGt2Unlocked();
     const fpDone = state.completedIds.length;
     const fp2Done = state.completedFp2Ids.length;
     const soDone = state.completedSecondOrderIds.length;
     const so2Done = state.completedSo2Ids.length;
     const sysDone = state.completedSystemsIds.length;
     const sys2Done = state.completedSys2Ids.length;
+    const gtDone = state.completedGameTheoryIds.length;
+    const gt2Done = state.completedGt2Ids.length;
 
     const sessions = getActiveSessions();
     const doneList = getCompletedList();
@@ -5841,15 +7788,15 @@
       els.heroArtFrame.setAttribute('data-scene-mode', heroSceneMode);
     }
 
-    // Part 1 / Part 2 Segmented Switch (shown inside ALL three core modules)
+    // Part 1 / Part 2 Segmented Switch (shown inside ALL four core modules)
     if (els.fpPartSwitch) {
       els.fpPartSwitch.hidden = false;
-      const isPart2 = isSys ? isSys2 : isSO ? isSO2 : isFP2;
-      const part2Unlocked = isSys ? sys2Unlocked : isSO ? so2Unlocked : fp2Unlocked;
-      const p1Done = isSys ? sysDone : isSO ? soDone : fpDone;
-      const p1Total = isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : FP_SESSIONS.length;
-      const p2Done = isSys ? sys2Done : isSO ? so2Done : fp2Done;
-      const p2Total = isSys ? SYS2_SESSIONS.length : isSO ? SO2_SESSIONS.length : FP2_SESSIONS.length;
+      const isPart2 = isGT ? isGT2 : isSys ? isSys2 : isSO ? isSO2 : isFP2;
+      const part2Unlocked = isGT ? gt2Unlocked : isSys ? sys2Unlocked : isSO ? so2Unlocked : fp2Unlocked;
+      const p1Done = isGT ? gtDone : isSys ? sysDone : isSO ? soDone : fpDone;
+      const p1Total = isGT ? GT_SESSIONS.length : isSys ? SYS_SESSIONS.length : isSO ? SO_SESSIONS.length : FP_SESSIONS.length;
+      const p2Done = isGT ? gt2Done : isSys ? sys2Done : isSO ? so2Done : fp2Done;
+      const p2Total = isGT ? GT2_SESSIONS.length : isSys ? SYS2_SESSIONS.length : isSO ? SO2_SESSIONS.length : FP2_SESSIONS.length;
 
       els.fpPart1Tab.classList.toggle('is-active', !isPart2);
       els.fpPart1Tab.setAttribute('aria-selected', String(!isPart2));
@@ -5863,7 +7810,11 @@
     }
 
     // Topic Switcher Pill (full label on desktop/a11y, crisp single-line label on <= 520px)
-    const fullTopicName = isSys2
+    const fullTopicName = isGT2
+      ? 'Game Theory · Part 2'
+      : isGT
+      ? 'Game Theory'
+      : isSys2
       ? 'Systems · Part 2'
       : isSys
       ? 'Systems Thinking'
@@ -5874,7 +7825,11 @@
       : isFP2
       ? 'First Principles · Part 2'
       : 'First Principles';
-    const compactTopicName = isSys2
+    const compactTopicName = isGT2
+      ? 'GT · P2'
+      : isGT
+      ? 'Games'
+      : isSys2
       ? 'Sys · Part 2'
       : isSys
       ? 'Systems'
@@ -5888,7 +7843,7 @@
     els.topicLabelFull.textContent = fullTopicName;
     els.topicLabelCompact.textContent = compactTopicName;
     els.topicBtn.setAttribute('aria-label', `Topic: ${fullTopicName}`);
-    els.topicPillDot.classList.toggle('is-second-order', isSO);
+    els.topicPillDot.classList.toggle('is-second-order', isSO || isGT);
     els.topicPillDot.classList.toggle('is-systems', isSys);
 
     // Popover Row 1: First Principles
@@ -5933,6 +7888,25 @@
       els.topicSysBadge.className = 'topic-badge is-next';
     }
 
+    // Popover Row 4: Game Theory
+    if (els.topicGtRow) {
+      els.topicGtRow.classList.toggle('is-active', isGT);
+      els.topicGtRow.classList.toggle('is-locked', !gtUnlocked);
+      setSvgHidden(els.topicGtLockSvg, gtUnlocked);
+      setSvgHidden(els.topicGtBoardSvg, !gtUnlocked);
+      els.topicGtIcon.className = `topic-option-icon ${gtUnlocked ? 'is-emerald' : 'is-gold'}`;
+      if (gtUnlocked) {
+        els.topicGtMeta.textContent = `${isGT ? 'Active · ' : ''}P1 ${gtDone}/${GT_SESSIONS.length} · P2 ${gt2Done}/${GT2_SESSIONS.length}`;
+        els.topicGtBadge.textContent = isGT ? 'Now' : 'Open';
+        els.topicGtBadge.className = `topic-badge ${isGT ? 'is-live' : 'is-next'}`;
+      } else {
+        const rem = SYS_SESSIONS.length - sysDone;
+        els.topicGtMeta.textContent = `Unlocks after ${rem} Systems ${rem === 1 ? 'stone' : 'stones'} · Or preview now`;
+        els.topicGtBadge.textContent = 'Preview';
+        els.topicGtBadge.className = 'topic-badge is-next';
+      }
+    }
+
     // Daily Habit Ring
     els.habitRingFill.style.strokeDasharray = String(RING_CIRCUMFERENCE.toFixed(2));
     els.habitRingFill.style.strokeDashoffset = String((RING_CIRCUMFERENCE * (1 - pct)).toFixed(2));
@@ -5951,7 +7925,15 @@
 
     // Hero Card Copy
     const nextSession = getNextUnfinishedSession();
-    if (isSys2) {
+    if (isGT2) {
+      els.heroHeading.textContent = 'Game Theory · Mastery';
+      els.heroLead.textContent =
+        'Trust costly signals over cheap talk, burn retreat boats credibly, dodge Winner’s Curse bids, fix Free Riders, and read Keynes’s Beauty Contest.';
+    } else if (isGT) {
+      els.heroHeading.textContent = 'Game Theory';
+      els.heroLead.textContent =
+        'Whenever your outcome depends on what another person chooses, read the incentives on the board—and change the game instead of fighting over a fixed pie.';
+    } else if (isSys2) {
       els.heroHeading.textContent = 'Systems Thinking · Mastery';
       els.heroLead.textContent =
         'Find keystone connections, tame bullwhip delays, escape Shifting the Burden, govern shared commons, and climb Meadows’s full leverage ladder.';
@@ -5982,7 +7964,11 @@
     els.heroNextName.textContent = `${nextSession.step}. ${nextSession.title} — ${nextSession.scenario}`;
 
     if (doneCount === 0) {
-      els.startTodayLabel.textContent = isSys2
+      els.startTodayLabel.textContent = isGT2
+        ? 'Start mastery session'
+        : isGT
+        ? 'Start strategy session'
+        : isSys2
         ? 'Start mastery session'
         : isSys
         ? 'Start systems session'
@@ -5993,7 +7979,11 @@
         : isFP2
         ? 'Start mastery session'
         : "Start today's session";
-      els.heroMetaNote.textContent = isSys2
+      els.heroMetaNote.textContent = isGT2
+        ? '2 min · Signals, Stakes, Auctions & Mirrors'
+        : isGT
+        ? '2 min · Nash Matrix, Tit for Tat & Stag Hunt'
+        : isSys2
         ? '2 min · Keystone, Bullwhip, Commons & Meadows'
         : isSys
         ? '2 min · Iceberg, Bottlenecks & Leverage'
@@ -6006,7 +7996,11 @@
         : '2 min · Interactive clay blocks';
     } else if (doneCount < total) {
       els.startTodayLabel.textContent = `Continue stone ${nextSession.step}`;
-      els.heroMetaNote.textContent = isSys2
+      els.heroMetaNote.textContent = isGT2
+        ? `${doneCount} of ${total} complete · Game Theory Part 2 Mastery`
+        : isGT
+        ? `${doneCount} of ${total} complete · Nash, Repeated Games & Stag Hunt`
+        : isSys2
         ? `${doneCount} of ${total} complete · Systems Part 2 Mastery`
         : isSys
         ? `${doneCount} of ${total} complete · Iceberg, Bottlenecks & Leverage`
@@ -6019,7 +8013,11 @@
         : `${doneCount} of ${total} complete · 2 min`;
     } else {
       els.startTodayLabel.textContent = 'Replay any session';
-      els.heroMetaNote.textContent = isSys2
+      els.heroMetaNote.textContent = isGT2
+        ? 'All 5 Game Theory Mastery stones complete'
+        : isGT
+        ? 'All 5 Game Theory Part 1 stones complete'
+        : isSys2
         ? 'All 5 Systems Mastery stones complete'
         : isSys
         ? 'All 5 Systems Part 1 stones complete'
@@ -6040,12 +8038,18 @@
     const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
     const isSys2 = isSysPart2Active();
+    const isGT = state.activeTopic === 'game-theory';
+    const isGT2 = isGtPart2Active();
     const sessions = getActiveSessions();
     const doneList = getCompletedList();
     const activeSession = getNextUnfinishedSession();
     const allDone = doneList.length >= sessions.length;
 
-    els.pathHeading.textContent = isSys2
+    els.pathHeading.textContent = isGT2
+      ? 'Game Theory · Part 2 Path'
+      : isGT
+      ? 'Game Theory Path'
+      : isSys2
       ? 'Systems Thinking · Part 2 Path'
       : isSys
       ? 'Systems Thinking Path'
@@ -6056,7 +8060,11 @@
       : isFP2
       ? 'First Principles · Part 2 Path'
       : 'First Principles Path';
-    els.pathSub.textContent = isSys2
+    els.pathSub.textContent = isGT2
+      ? 'Five high-stakes classics—Signalling, Burning the Boats, Winner’s Curse, Free Riders, and Keynes’s Beauty Contest.'
+      : isGT
+      ? 'Five everyday strategic games—Zero-Sum pies, Nash traps, Repeated trust, Tit for Tat, and Stag Hunt leaps.'
+      : isSys2
       ? 'Five iconic systems dynamics classics—from Yellowstone’s wolves and MIT’s Beer Game to Shared Commons and Meadows’s Leverage Ladder.'
       : isSys
       ? 'Five repeating patterns from work and home. Tap a stone to dive below the surface and find the leverage point.'
@@ -6167,6 +8175,26 @@
         ? 'Unlocked — Yellowstone wolves, Beer Game bullwhip, Shifting the Burden, Commons & Meadows'
         : `Unlocks after all ${SYS_SESSIONS.length} Part 1 stones — or preview now`;
       els.portalPill.textContent = unlocked ? 'Open' : `${state.completedSystemsIds.length} / ${SYS_SESSIONS.length}`;
+    } else if (isSys2) {
+      const unlocked = isGameTheoryUnlocked();
+      els.portalTitle.textContent = 'Game Theory';
+      els.portalBtn.classList.toggle('is-unlocked', unlocked);
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
+      els.portalDesc.textContent = unlocked
+        ? 'Unlocked — read incentives, Nash traps, Tit for Tat, and Stag Hunts'
+        : `Unlocks after all ${SYS_SESSIONS.length} Systems stones — or preview now`;
+      els.portalPill.textContent = unlocked ? 'Open' : `${state.completedSystemsIds.length} / ${SYS_SESSIONS.length}`;
+    } else if (isGT && !isGT2) {
+      const unlocked = isGt2Unlocked();
+      els.portalTitle.textContent = 'Game Theory · Part 2: Mastery';
+      els.portalBtn.classList.toggle('is-unlocked', unlocked);
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
+      els.portalDesc.textContent = unlocked
+        ? 'Unlocked — Signalling, Burning the Boats, Winner’s Curse, Free Riders & Beauty Contest'
+        : `Unlocks after all ${GT_SESSIONS.length} Part 1 stones — or preview now`;
+      els.portalPill.textContent = unlocked ? 'Open' : `${state.completedGameTheoryIds.length} / ${GT_SESSIONS.length}`;
     } else {
       els.portalTitle.textContent = 'Inversion';
       els.portalBtn.classList.toggle('is-unlocked', allDone);
@@ -6174,8 +8202,8 @@
       setSvgHidden(els.portalStarIcon, !allDone);
       els.portalDesc.textContent = allDone
         ? 'Ready to preview — flip hard problems backwards'
-        : `Unlocks after all ${SYS2_SESSIONS.length} Systems Mastery stones`;
-      els.portalPill.textContent = allDone ? 'Unlocked' : `${state.completedSys2Ids.length} / ${SYS2_SESSIONS.length}`;
+        : `Unlocks after all ${GT2_SESSIONS.length} Game Theory Mastery stones`;
+      els.portalPill.textContent = allDone ? 'Unlocked' : `${state.completedGt2Ids.length} / ${GT2_SESSIONS.length}`;
     }
 
     requestAnimationFrame(drawWindingCurve);
@@ -6231,7 +8259,23 @@
     const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
     const isSys2 = isSysPart2Active();
-    if (isSys2) {
+    const isGT = state.activeTopic === 'game-theory';
+    const isGT2 = isGtPart2Active();
+    if (isGT2) {
+      els.applyHeading.textContent = 'Design a Strategic Mechanism';
+      els.applyLead.textContent =
+        'Replace cheap talk, bidding-war overpayment, free-riding, or crowd hype with a hard costly signal, burned boat, walk-away cap, or turnstile.';
+      els.applyWorkLabel.textContent = 'Design a work mechanism';
+      els.applyPersonalLabel.textContent = 'Design a personal mechanism';
+      els.savedPeelsTitle.textContent = 'Your saved Strategic Mechanisms';
+    } else if (isGT) {
+      els.applyHeading.textContent = 'Map Your Strategic Game';
+      els.applyLead.textContent =
+        'Bring a real negotiation, team standoff, or trust leap. Read both sides’ real incentives—then change the payoffs instead of arguing louder.';
+      els.applyWorkLabel.textContent = 'Map a work game';
+      els.applyPersonalLabel.textContent = 'Map a personal game';
+      els.savedPeelsTitle.textContent = 'Your saved Game Playbooks';
+    } else if (isSys2) {
       els.applyHeading.textContent = 'Build a System Architecture Blueprint';
       els.applyLead.textContent =
         'Diagnose a chronic repeating archetype, locate its keystone node and hidden delay, pick a high Meadows lever, and lock in deliberate slack.';
@@ -6284,7 +8328,13 @@
     const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
     const isSys2 = isSysPart2Active();
-    const items = isSys2
+    const isGT = state.activeTopic === 'game-theory';
+    const isGT2 = isGtPart2Active();
+    const items = isGT2
+      ? state.savedGt2Mechanisms
+      : isGT
+      ? state.savedGtPlaybooks
+      : isSys2
       ? state.savedSys2Blueprints
       : isSys
       ? state.savedSystems
@@ -6322,7 +8372,11 @@
 
       const subEl = document.createElement('span');
       subEl.className = 'saved-item-fact';
-      if (isSys2) {
+      if (isGT2) {
+        subEl.textContent = `${item.mech}${item.cap ? ` · Cap: ${item.cap}` : ''}`;
+      } else if (isGT) {
+        subEl.textContent = `${item.gameType}${item.firstStep ? ` · First step: ${item.firstStep}` : ''}`;
+      } else if (isSys2) {
         subEl.textContent = `${item.archetype} · Lever: ${item.lever}${item.slack ? ` · Slack: ${item.slack}` : ''}`;
       } else if (isSys) {
         subEl.textContent = `${item.level} · Stock: ${item.stock} · Stuck at: ${item.bottleneck}`;
@@ -6342,7 +8396,11 @@
       const actions = document.createElement('div');
       actions.className = 'saved-item-actions';
 
-      const copyLabel = isSys2
+      const copyLabel = isGT2
+        ? 'Copy Mechanism'
+        : isGT
+        ? 'Copy Playbook'
+        : isSys2
         ? 'Copy Blueprint'
         : isSO2
         ? 'Copy Brief'
@@ -6355,7 +8413,31 @@
       copyBtn.textContent = copyLabel;
       copyBtn.setAttribute('aria-label', `Copy saved item: ${item.move}`);
       copyBtn.addEventListener('click', () => {
-        const summary = isSys2
+        const summary = isGT2
+          ? [
+              `STRATEGIC MECHANISM (${item.date || ''})`,
+              `Situation: ${item.situation}`,
+              `Lens: ${item.mech}`,
+              `Trap exposed: ${item.trap}`,
+              `Hidden ground truth: ${item.truth}`,
+              `Hard mechanism: ${item.move}`,
+              `Walk-away cap / trigger: ${item.cap}`
+            ]
+              .filter(Boolean)
+              .join('\n')
+          : isGT
+          ? [
+              `GAME THEORY PLAYBOOK (${item.date || ''})`,
+              `Situation: ${item.situation}`,
+              `Game pattern: ${item.gameType}`,
+              `Other player’s goal: ${item.player}`,
+              `Incentive trap: ${item.trap}`,
+              `Game-changing move: ${item.move}`,
+              `First step this week: ${item.firstStep}`
+            ]
+              .filter(Boolean)
+              .join('\n')
+          : isSys2
           ? [
               `SYSTEM ARCHITECTURE BLUEPRINT (${item.date || ''})`,
               `Repeating pattern: ${item.problem}`,
@@ -6443,7 +8525,11 @@
       delBtn.textContent = 'Remove';
       delBtn.setAttribute('aria-label', `Remove saved item: ${item.move}`);
       delBtn.addEventListener('click', () => {
-        const deletedKind = isSys2
+        const deletedKind = isGT2
+          ? 'savedGt2Mechanisms'
+          : isGT
+          ? 'savedGtPlaybooks'
+          : isSys2
           ? 'savedSys2Blueprints'
           : isSys
           ? 'savedSystems'
@@ -6454,7 +8540,11 @@
           : isFP2
           ? 'savedBreakdowns'
           : 'savedPeels';
-        if (isSys2) {
+        if (isGT2) {
+          state.savedGt2Mechanisms = state.savedGt2Mechanisms.filter((m) => m.id !== item.id);
+        } else if (isGT) {
+          state.savedGtPlaybooks = state.savedGtPlaybooks.filter((p) => p.id !== item.id);
+        } else if (isSys2) {
           state.savedSys2Blueprints = state.savedSys2Blueprints.filter((b) => b.id !== item.id);
         } else if (isSys) {
           state.savedSystems = state.savedSystems.filter((s) => s.id !== item.id);
@@ -6468,7 +8558,7 @@
           state.savedPeels = state.savedPeels.filter((p) => p.id !== item.id);
         }
         saveState();
-        syncWorkbenchDelete(deletedKind, item.id);
+        if (!isGT && !isGT2) syncWorkbenchDelete(deletedKind, item.id);
         renderSavedItems();
       });
 
@@ -6492,18 +8582,24 @@
     incentives: '1',
     see: '1',
     archetypes: '1',
+    readgame: '1',
+    signals: '1',
     dig: '2',
     strip: '2',
     time: '2',
     doors: '2',
     loops: '2',
     dynamics: '2',
+    trust: '2',
+    auctions: '2',
     rebuild: '3',
     test: '3',
     cases: '3',
     horizon: '3',
     leverage: '3',
-    meadows: '3'
+    meadows: '3',
+    payoffs: '3',
+    crowds: '3'
   };
 
   function getActiveGuideBundle() {
@@ -6512,15 +8608,23 @@
     const isSO2 = isSoPart2Active();
     const isSys = state.activeTopic === 'systems-thinking';
     const isSys2 = isSysPart2Active();
+    const isGT = state.activeTopic === 'game-theory';
+    const isGT2 = isGtPart2Active();
     return {
-      topic: isSys2
+      topic: isGT2
+        ? 'game-theory-part-2'
+        : isSys2
         ? 'systems-thinking-part-2'
         : isSO2
         ? 'second-order-part-2'
         : isFP2
         ? 'first-principles-part-2'
         : state.activeTopic,
-      topicLabel: isSys2
+      topicLabel: isGT2
+        ? 'Game Theory · Part 2'
+        : isGT
+        ? 'Game Theory'
+        : isSys2
         ? 'Systems · Part 2'
         : isSys
         ? 'Systems Thinking'
@@ -6531,7 +8635,11 @@
         : isFP2
         ? 'First Principles · Part 2'
         : 'First Principles',
-      artSrc: isSys2
+      artSrc: isGT2
+        ? './assets/sunlit-gt2-hero.jpg'
+        : isGT
+        ? './assets/sunlit-gt-hero.jpg'
+        : isSys2
         ? './assets/sunlit-sys2-hero.jpg'
         : isSys
         ? './assets/sunlit-systems-hero.jpg'
@@ -6542,7 +8650,11 @@
         : isFP2
         ? './assets/sunlit-fp2-hero.jpg'
         : './assets/sunlit-hero.jpg',
-      filters: isSys2
+      filters: isGT2
+        ? GT2_FIELD_GUIDE_FILTERS
+        : isGT
+        ? GT_FIELD_GUIDE_FILTERS
+        : isSys2
         ? SYS2_FIELD_GUIDE_FILTERS
         : isSys
         ? SYS_FIELD_GUIDE_FILTERS
@@ -6553,7 +8665,11 @@
         : isFP2
         ? FP2_FIELD_GUIDE_FILTERS
         : FP_FIELD_GUIDE_FILTERS,
-      rules: isSys2
+      rules: isGT2
+        ? GT2_FIELD_GUIDE_RULES
+        : isGT
+        ? GT_FIELD_GUIDE_RULES
+        : isSys2
         ? SYS2_FIELD_GUIDE_RULES
         : isSys
         ? SYS_FIELD_GUIDE_RULES
@@ -6912,7 +9028,11 @@
 
     els.guideHeading.textContent = `${rules.length}-Rule Field Guide`;
     els.guideSub.textContent =
-      topic === 'systems-thinking-part-2'
+      topic === 'game-theory-part-2'
+        ? 'Mastery cards for Signalling, Burning the Boats, Winner’s Curse auctions, Free Riders, and Keynes’s Beauty Contest.'
+        : topic === 'game-theory'
+        ? 'Draw one card before a negotiation or trust leap, flip any card to test yourself, or pin your go-to strategy rules.'
+        : topic === 'systems-thinking-part-2'
         ? 'Mastery cards for system archetypes, bullwhip delays, shared commons, and Meadows’s full leverage ladder.'
         : topic === 'systems-thinking'
         ? 'Draw one card when a problem repeats, flip any card to test yourself, or pin your go-to leverage rules.'
@@ -7309,6 +9429,8 @@
       SO2_SESSIONS.find((s) => s.id === sessionId) ||
       SYS_SESSIONS.find((s) => s.id === sessionId) ||
       SYS2_SESSIONS.find((s) => s.id === sessionId) ||
+      GT_SESSIONS.find((s) => s.id === sessionId) ||
+      GT2_SESSIONS.find((s) => s.id === sessionId) ||
       getActiveSessions()[0]
     );
   }
@@ -7324,19 +9446,28 @@
     els.viewShare.hidden = true;
     els.moveFeedback.hidden = true;
 
-    if (isSystemsModule(session.module)) {
+    if (isGameTheoryModule(session.module)) {
       els.viewPeel.hidden = true;
       els.viewChain.hidden = true;
+      els.viewSystem.hidden = true;
+      els.viewGame.hidden = false;
+      initGameTheoryStage(session);
+    } else if (isSystemsModule(session.module)) {
+      els.viewPeel.hidden = true;
+      els.viewChain.hidden = true;
+      els.viewGame.hidden = true;
       els.viewSystem.hidden = false;
       initSystemsStage(session);
     } else if (isSecondOrderModule(session.module)) {
       els.viewPeel.hidden = true;
       els.viewSystem.hidden = true;
+      els.viewGame.hidden = true;
       els.viewChain.hidden = false;
       initSecondOrderStage(session);
     } else {
       els.viewChain.hidden = true;
       els.viewSystem.hidden = true;
+      els.viewGame.hidden = true;
       els.viewPeel.hidden = false;
       initFirstPrinciplesStage(session);
     }
@@ -8556,6 +10687,455 @@
     openMoveStep();
   }
 
+  // =========================================================================
+  // Game Theory Stage (Part 1 & Part 2) + 10 Interactive Strategic Micro-Toys
+  // =========================================================================
+
+  let gtLayerIndex = 0;
+  let gtMappedLayers = [];
+  let gtShiftLensActive = false;
+  let gtCheckedCells = new Set();
+  let gtSeenHorizons = new Set();
+  let gtSeenTft = new Set();
+  let gtSeenStag = new Set();
+  let gt2SolvedSignals = new Set();
+  let gt2SeenCommit = new Set();
+  let gt2SeenTurnstile = new Set();
+  let gt2SeenMirror = new Set();
+
+  function initGameTheoryStage(session) {
+    gtLayerIndex = 0;
+    gtMappedLayers = [];
+    gtShiftLensActive = false;
+    gtCheckedCells = new Set();
+    gtSeenHorizons = new Set();
+    gtSeenTft = new Set();
+    gtSeenStag = new Set();
+    gt2SolvedSignals = new Set();
+    gt2SeenCommit = new Set();
+    gt2SeenTurnstile = new Set();
+    gt2SeenMirror = new Set();
+
+    els.gtStageContextChip.textContent = session.domain;
+    els.gtStageContextChip.classList.toggle('is-personal', session.domain === 'Personal');
+    els.gtStageTitle.textContent = session.title;
+    els.gtStageStory.textContent = session.story;
+    els.gtGameText.textContent = session.gameLabel;
+    els.gtBoard.classList.remove('is-bottom-lens');
+    els.gtAhaToast.hidden = true;
+    els.gtBottomBar.hidden = true;
+
+    const toolBoxes = [
+      [els.gtPieBox, 'pie'],
+      [els.gtMatrixBox, 'matrix'],
+      [els.gtHorizonBox, 'horizon'],
+      [els.gtTftBox, 'tft'],
+      [els.gtStagBox, 'stag'],
+      [els.gt2SignalBox, 'signal'],
+      [els.gt2CommitBox, 'commit'],
+      [els.gt2AuctionBox, 'auction'],
+      [els.gt2TurnstileBox, 'turnstile'],
+      [els.gt2MirrorBox, 'mirror']
+    ];
+    toolBoxes.forEach(([box, name]) => {
+      if (box) box.hidden = session.tool !== name;
+    });
+
+    [
+      els.gtPieNote,
+      els.gtMatrixNote,
+      els.gtHorizonNote,
+      els.gtTftNote,
+      els.gtStagNote,
+      els.gt2SignalNote,
+      els.gt2CommitNote,
+      els.gt2AuctionNote,
+      els.gt2TurnstileNote,
+      els.gt2MirrorNote
+    ].forEach(resetToolNote);
+
+    if (session.tool === 'pie' && session.pieModes) renderGtPieTool(session.pieModes);
+    if (session.tool === 'matrix' && session.matrixCells) renderGtMatrixTool(session.matrixCells);
+    if (session.tool === 'horizon' && session.horizonStops) renderGtHorizonTool(session.horizonStops);
+    if (session.tool === 'tft' && session.tftStrategies) renderGtTftTool(session.tftStrategies);
+    if (session.tool === 'stag' && session.stagRungs) renderGtStagTool(session.stagRungs);
+    if (session.tool === 'signal' && session.signalItems) renderGt2SignalTool(session.signalItems);
+    if (session.tool === 'commit' && session.commitLevels) renderGt2CommitTool(session.commitLevels);
+    if (session.tool === 'auction') {
+      if (els.gt2AuctionSlider) els.gt2AuctionSlider.value = '6';
+      updateGt2AuctionSlider(6);
+    }
+    if (session.tool === 'turnstile' && session.turnstileOptions) renderGt2TurnstileTool(session.turnstileOptions);
+    if (session.tool === 'mirror' && session.mirrorLevels) renderGt2MirrorTool(session.mirrorLevels);
+
+    renderGtBoard();
+  }
+
+  function renderGtPieTool(modes) {
+    els.gtPieModes.innerHTML = '';
+    els.gtPiePill.textContent = 'Compare frames';
+    modes.forEach((m, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `delay-mode-btn ${idx === 0 ? 'is-active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(idx === 0));
+      btn.textContent = m.label;
+      btn.addEventListener('click', () => {
+        els.gtPieModes.querySelectorAll('.delay-mode-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        els.gtPiePill.textContent = m.pill;
+        els.gtPieNote.textContent = m.note;
+        if (m.id === 'grow') sfx.lock();
+        else sfx.click();
+      });
+      els.gtPieModes.appendChild(btn);
+    });
+  }
+
+  function renderGtMatrixTool(cells) {
+    els.gtMatrixGrid.innerHTML = '';
+    els.gtMatrixCount.textContent = `0 / ${cells.length} checked`;
+    cells.forEach((cell) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `gt-matrix-cell ${cell.kind === 'nash' ? 'is-nash' : cell.kind === 'optimal' ? 'is-optimal' : ''}`;
+      btn.innerHTML = `
+        <span class="gt-matrix-tag"></span>
+        <span class="gt-matrix-title"></span>
+        <span class="gt-matrix-payoff"></span>
+      `;
+      btn.querySelector('.gt-matrix-tag').textContent = cell.tag;
+      btn.querySelector('.gt-matrix-title').textContent = cell.title;
+      btn.querySelector('.gt-matrix-payoff').textContent = cell.payoff;
+      btn.addEventListener('click', () => {
+        els.gtMatrixGrid.querySelectorAll('.gt-matrix-cell').forEach((c) => c.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        gtCheckedCells.add(cell.id);
+        els.gtMatrixCount.textContent = `${gtCheckedCells.size} / ${cells.length} checked`;
+        els.gtMatrixNote.textContent = cell.note;
+        if (cell.kind === 'nash') sfx.wobble();
+        else sfx.lock();
+      });
+      els.gtMatrixGrid.appendChild(btn);
+    });
+  }
+
+  function renderGtHorizonTool(stops) {
+    els.gtHorizonRow.innerHTML = '';
+    els.gtHorizonCount.textContent = `0 / ${stops.length} tested`;
+    stops.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dial-btn';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', 'false');
+      btn.innerHTML = `<span class="dial-time"></span><span class="dial-sub"></span>`;
+      btn.querySelector('.dial-time').textContent = st.label;
+      btn.querySelector('.dial-sub').textContent = st.sub;
+      btn.addEventListener('click', () => {
+        els.gtHorizonRow.querySelectorAll('.dial-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        gtSeenHorizons.add(st.id);
+        els.gtHorizonCount.textContent = `${gtSeenHorizons.size} / ${stops.length} tested`;
+        els.gtHorizonNote.textContent = st.note;
+        if (st.id === 'many') sfx.lock();
+        else sfx.click();
+      });
+      els.gtHorizonRow.appendChild(btn);
+    });
+  }
+
+  function renderGtTftTool(strategies) {
+    els.gtTftGrid.innerHTML = '';
+    els.gtTftCount.textContent = `0 / ${strategies.length} compared`;
+    strategies.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mastery-lens-btn';
+      btn.innerHTML = `<span class="lens-tag"></span><span class="lens-title"></span>`;
+      btn.querySelector('.lens-tag').textContent = st.tag;
+      btn.querySelector('.lens-title').textContent = st.title;
+      btn.addEventListener('click', () => {
+        els.gtTftGrid.querySelectorAll('.mastery-lens-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        gtSeenTft.add(st.id);
+        els.gtTftCount.textContent = `${gtSeenTft.size} / ${strategies.length} compared`;
+        els.gtTftNote.textContent = st.note;
+        if (st.id === 'tft') sfx.lock();
+        else sfx.click();
+      });
+      els.gtTftGrid.appendChild(btn);
+    });
+  }
+
+  function renderGtStagTool(rungs) {
+    els.gtStagStairs.innerHTML = '';
+    els.gtStagCount.textContent = `0 / ${rungs.length} rungs`;
+    rungs.forEach((r) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stair-btn';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', 'false');
+      btn.innerHTML = `<span class="stair-num"></span><span class="stair-label"></span>`;
+      btn.querySelector('.stair-num').textContent = r.num;
+      btn.querySelector('.stair-label').textContent = r.label;
+      btn.addEventListener('click', () => {
+        els.gtStagStairs.querySelectorAll('.stair-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        gtSeenStag.add(r.id);
+        els.gtStagCount.textContent = `${gtSeenStag.size} / ${rungs.length} rungs`;
+        els.gtStagNote.textContent = `${r.title}: ${r.note}`;
+        if (r.id === 'leap') sfx.lock();
+        else sfx.click();
+      });
+      els.gtStagStairs.appendChild(btn);
+    });
+  }
+
+  function renderGt2SignalTool(items) {
+    els.gt2SignalList.innerHTML = '';
+    els.gt2SignalCount.textContent = `0 / ${items.length} sorted`;
+    items.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'frhg-row';
+      const txt = document.createElement('span');
+      txt.className = 'frhg-text';
+      txt.textContent = item.text;
+      const pills = document.createElement('div');
+      pills.className = 'frhg-pills';
+      [
+        { key: 'cheap', label: 'Cheap' },
+        { key: 'costly', label: 'Costly' }
+      ].forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'frhg-pill';
+        b.textContent = opt.label;
+        b.addEventListener('click', () => {
+          const ok = opt.key === item.correct;
+          pills.querySelectorAll('.frhg-pill').forEach((p) => p.classList.remove('is-selected', 'is-wrong'));
+          b.classList.add(ok ? 'is-selected' : 'is-wrong');
+          if (ok) {
+            gt2SolvedSignals.add(item.id);
+            li.classList.add('is-solved');
+            sfx.lock();
+          } else {
+            sfx.wobble();
+          }
+          els.gt2SignalCount.textContent = `${gt2SolvedSignals.size} / ${items.length} sorted`;
+          els.gt2SignalNote.textContent = item.note;
+        });
+        pills.appendChild(b);
+      });
+      li.append(txt, pills);
+      els.gt2SignalList.appendChild(li);
+    });
+  }
+
+  function renderGt2CommitTool(levels) {
+    els.gt2CommitStairs.innerHTML = '';
+    els.gt2CommitCount.textContent = `0 / ${levels.length} levels`;
+    levels.forEach((lv) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stair-btn';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', 'false');
+      btn.innerHTML = `<span class="stair-num"></span><span class="stair-label"></span>`;
+      btn.querySelector('.stair-num').textContent = lv.num;
+      btn.querySelector('.stair-label').textContent = lv.label;
+      btn.addEventListener('click', () => {
+        els.gt2CommitStairs.querySelectorAll('.stair-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        gt2SeenCommit.add(lv.id);
+        els.gt2CommitCount.textContent = `${gt2SeenCommit.size} / ${levels.length} levels`;
+        els.gt2CommitNote.textContent = `${lv.title}: ${lv.note}`;
+        if (lv.id === 'burned') sfx.lock();
+        else sfx.click();
+      });
+      els.gt2CommitStairs.appendChild(btn);
+    });
+  }
+
+  function updateGt2AuctionSlider(biddersRaw) {
+    const n = Math.max(2, Math.min(12, Number(biddersRaw) || 6));
+    const overpayK = Math.round(90 * ((n - 1) / (n + 1)) * 1.12);
+    const bidK = 500 + overpayK;
+    const pctOver = ((overpayK / 500) * 100).toFixed(1);
+    els.gt2AuctionPill.textContent = `${n} bidders`;
+    els.gt2AuctionVal.textContent = `$${bidK}k`;
+    els.gt2AuctionVal.classList.toggle('is-safe', n <= 3);
+    els.gt2AuctionSub.textContent = `expected winning bid (+${pctOver}% overpayment above $500k true value)`;
+    const fillPct = Math.min(100, Math.round((overpayK / 95) * 100));
+    els.gt2AuctionFill.style.width = `${fillPct}%`;
+    els.gt2AuctionFill.classList.toggle('is-safe', n <= 3);
+    els.gt2AuctionNote.textContent =
+      n >= 8
+        ? `Danger zone (${n} bidders): beating ${n - 1} rivals almost guarantees the winning bid overshot by ~$${overpayK}k—shade your cap hard!`
+        : n <= 3
+        ? `Small room (${n} bidders): overpayment pressure is lower (+$${overpayK}k), yet a real inspection still protects you.`
+        : `Crowded bid (${n} bidders): winning signals ${n - 1} other bidders valued it lower—shade your bid down by ~$${overpayK}k.`;
+  }
+
+  function renderGt2TurnstileTool(options) {
+    els.gt2TurnstileGrid.innerHTML = '';
+    els.gt2TurnstileCount.textContent = `0 / ${options.length} tested`;
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mastery-lens-btn';
+      btn.innerHTML = `<span class="lens-tag"></span><span class="lens-title"></span>`;
+      btn.querySelector('.lens-tag').textContent = opt.tag;
+      btn.querySelector('.lens-title').textContent = opt.title;
+      btn.addEventListener('click', () => {
+        els.gt2TurnstileGrid.querySelectorAll('.mastery-lens-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        gt2SeenTurnstile.add(opt.id);
+        els.gt2TurnstileCount.textContent = `${gt2SeenTurnstile.size} / ${options.length} tested`;
+        els.gt2TurnstileNote.textContent = opt.note;
+        if (opt.id === 'turnstile' || opt.id === 'pods') sfx.lock();
+        else sfx.wobble();
+      });
+      els.gt2TurnstileGrid.appendChild(btn);
+    });
+  }
+
+  function renderGt2MirrorTool(levels) {
+    els.gt2MirrorGrid.innerHTML = '';
+    els.gt2MirrorCount.textContent = `0 / ${levels.length} explored`;
+    levels.forEach((lv) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mastery-lens-btn';
+      btn.innerHTML = `<span class="lens-tag"></span><span class="lens-title"></span>`;
+      btn.querySelector('.lens-tag').textContent = lv.tag;
+      btn.querySelector('.lens-title').textContent = lv.title;
+      btn.addEventListener('click', () => {
+        els.gt2MirrorGrid.querySelectorAll('.mastery-lens-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        gt2SeenMirror.add(lv.id);
+        els.gt2MirrorCount.textContent = `${gt2SeenMirror.size} / ${levels.length} explored`;
+        els.gt2MirrorNote.textContent = lv.note;
+        if (lv.id === 'anchor' || lv.id === 'l0') sfx.lock();
+        else sfx.click();
+      });
+      els.gt2MirrorGrid.appendChild(btn);
+    });
+  }
+
+  function syncGtBoardBar() {
+    const steps = Array.from(els.gtBoardBar.querySelectorAll('.gt-board-step'));
+    steps.forEach((el, idx) => {
+      const done = idx < gtLayerIndex;
+      const active = idx === gtLayerIndex || (gtLayerIndex >= 3 && idx === 2);
+      el.classList.toggle('is-done', done);
+      el.classList.toggle('is-active', active && !done);
+    });
+  }
+
+  function showGtAhaToast(message, variant = 'fact') {
+    els.gtAhaToast.className = `aha-toast is-${variant}`;
+    els.gtAhaText.textContent = message;
+    els.gtAhaToast.hidden = false;
+  }
+
+  function renderGtBoard() {
+    if (!activeSession || !isGameTheoryModule(activeSession.module)) return;
+    syncGtBoardBar();
+    updateStageProgress();
+
+    els.gtRows.innerHTML = '';
+    gtMappedLayers.forEach((mapped, idx) => {
+      const row = document.createElement('div');
+      row.className = `chain-row-card ${idx === 2 ? 'is-bottom-row' : ''}`;
+      row.innerHTML = `
+        <div class="chain-row-top">
+          <span class="chain-row-label"></span>
+          <span class="chain-valence-badge is-pos"></span>
+        </div>
+        <p class="chain-row-text"></p>
+      `;
+      row.querySelector('.chain-row-label').textContent = mapped.label;
+      row.querySelector('.chain-valence-badge').textContent = mapped.tag;
+      row.querySelector('.chain-row-text').textContent = mapped.text;
+      els.gtRows.appendChild(row);
+    });
+
+    if (gtLayerIndex < activeSession.layers.length) {
+      const current = activeSession.layers[gtLayerIndex];
+      els.gtPrompt.textContent = current.prompt;
+      els.gtStepPill.textContent = `Move ${gtLayerIndex + 1} of ${activeSession.layers.length}`;
+      els.gtChoices.innerHTML = '';
+      els.gtBottomBar.hidden = true;
+
+      current.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chain-choice-btn';
+        btn.innerHTML = `<span class="chain-choice-text"></span><span class="chain-choice-tag"></span>`;
+        btn.querySelector('.chain-choice-text').textContent = choice.text;
+        btn.querySelector('.chain-choice-tag').textContent = choice.tag;
+        btn.addEventListener('click', () => {
+          if (!choice.correct) {
+            sfx.wobble();
+            btn.classList.remove('is-wrong');
+            void btn.offsetWidth;
+            btn.classList.add('is-wrong');
+            showGtAhaToast(choice.nudge, 'habit');
+            return;
+          }
+          sfx.ripple(gtLayerIndex);
+          gtMappedLayers.push({
+            label: current.label,
+            tag: choice.tag,
+            text: choice.text
+          });
+          gtLayerIndex += 1;
+          showGtAhaToast(choice.aha, 'fact');
+          renderGtBoard();
+        });
+        els.gtChoices.appendChild(btn);
+      });
+    } else {
+      els.gtPrompt.textContent = 'Board mapped — inspect the game-changing move';
+      els.gtStepPill.textContent = '3 of 3 mapped';
+      els.gtChoices.innerHTML = '';
+      els.gtBottomBar.hidden = false;
+      els.btnGtShiftLabel.textContent = gtShiftLensActive
+        ? 'Choose your winning move'
+        : 'Spot the game-changing shift';
+    }
+  }
+
+  function handleGtShiftClick() {
+    if (!activeSession || !isGameTheoryModule(activeSession.module)) return;
+    if (!gtShiftLensActive) {
+      gtShiftLensActive = true;
+      sfx.lock();
+      els.gtBoard.classList.add('is-bottom-lens');
+      syncGtBoardBar();
+      showGtAhaToast(activeSession.gameInsight, 'fact');
+      els.btnGtShiftLabel.textContent = 'Choose your winning move';
+      els.gtPrompt.textContent = 'Strategic edge locked — pick your move';
+      return;
+    }
+    openMoveStep();
+  }
+
   function closeSessionModal() {
     clearSessionTransitionTimer();
     peelAnimating = false;
@@ -8570,7 +11150,12 @@
   function updateStageProgress() {
     if (!activeSession) return;
     let progress = 0.12;
-    if (isSystemsModule(activeSession.module)) {
+    if (isGameTheoryModule(activeSession.module)) {
+      const totalSteps = activeSession.layers.length + 2;
+      progress = gtLayerIndex / totalSteps;
+      if (!els.viewMove.hidden) progress = (activeSession.layers.length + 1) / totalSteps;
+      if (!els.viewShare.hidden) progress = 1;
+    } else if (isSystemsModule(activeSession.module)) {
       const totalSteps = activeSession.layers.length + 2;
       progress = sysLayerIndex / totalSteps;
       if (!els.viewMove.hidden) progress = (activeSession.layers.length + 1) / totalSteps;
@@ -8718,13 +11303,35 @@
     els.viewPeel.hidden = true;
     els.viewChain.hidden = true;
     els.viewSystem.hidden = true;
+    if (els.viewGame) els.viewGame.hidden = true;
     els.viewMove.hidden = false;
     els.moveFeedback.hidden = true;
     updateStageProgress();
 
     els.lockedFactsBar.innerHTML = '';
 
-    if (isSystemsModule(activeSession.module)) {
+    if (isGameTheoryModule(activeSession.module)) {
+      els.moveStageHeading.textContent =
+        activeSession.module === 'game-theory-part-2'
+          ? 'Choose the Game Theory Mastery move'
+          : 'Choose the Game Theory move';
+      els.moveStageStory.textContent =
+        'Reading both players’ incentives clearly, which move changes the game in your favor?';
+
+      const trapLayer = gtMappedLayers[1];
+      const shiftLayer = gtMappedLayers[2];
+      [
+        { label: 'Incentive trap', text: trapLayer ? trapLayer.text : '' },
+        { label: 'Game shift', text: shiftLayer ? shiftLayer.text : '' }
+      ].forEach((entry) => {
+        if (!entry.text) return;
+        const row = document.createElement('div');
+        row.className = 'locked-fact-line';
+        row.innerHTML = `${CHECK_SM_SVG}<span></span>`;
+        row.querySelector('span').textContent = `${entry.label}: ${entry.text}`;
+        els.lockedFactsBar.appendChild(row);
+      });
+    } else if (isSystemsModule(activeSession.module)) {
       els.moveStageHeading.textContent =
         activeSession.module === 'systems-thinking-part-2'
           ? 'Choose the Systems Mastery move'
@@ -8827,7 +11434,17 @@
 
     // Save progress immediately and record today's streak activity
     let newlyCompleted = false;
-    if (activeSession.module === 'systems-thinking-part-2') {
+    if (activeSession.module === 'game-theory-part-2') {
+      if (!state.completedGt2Ids.includes(activeSession.id)) {
+        state.completedGt2Ids.push(activeSession.id);
+        newlyCompleted = true;
+      }
+    } else if (activeSession.module === 'game-theory') {
+      if (!state.completedGameTheoryIds.includes(activeSession.id)) {
+        state.completedGameTheoryIds.push(activeSession.id);
+        newlyCompleted = true;
+      }
+    } else if (activeSession.module === 'systems-thinking-part-2') {
       if (!state.completedSys2Ids.includes(activeSession.id)) {
         state.completedSys2Ids.push(activeSession.id);
         newlyCompleted = true;
@@ -8880,12 +11497,18 @@
     els.viewShare.hidden = false;
     updateStageProgress();
 
+    const isGT2 = activeSession.module === 'game-theory-part-2';
+    const isGT = activeSession.module === 'game-theory';
     const isSys2 = activeSession.module === 'systems-thinking-part-2';
     const isSys = activeSession.module === 'systems-thinking';
     const isSO2 = activeSession.module === 'second-order-part-2';
     const isSO = activeSession.module === 'second-order';
     const isFP2 = activeSession.module === 'first-principles-part-2';
-    const list = isSys2
+    const list = isGT2
+      ? GT2_SESSIONS
+      : isGT
+      ? GT_SESSIONS
+      : isSys2
       ? SYS2_SESSIONS
       : isSys
       ? SYS_SESSIONS
@@ -8896,7 +11519,11 @@
       : isFP2
       ? FP2_SESSIONS
       : FP_SESSIONS;
-    const done = isSys2
+    const done = isGT2
+      ? state.completedGt2Ids
+      : isGT
+      ? state.completedGameTheoryIds
+      : isSys2
       ? state.completedSys2Ids
       : isSys
       ? state.completedSystemsIds
@@ -8909,7 +11536,33 @@
       : state.completedIds;
     const allDone = done.length >= list.length;
 
-    if (isSys2) {
+    if (isGT2) {
+      els.celebrateTitle.textContent = allDone
+        ? 'All 5 Game Theory Mastery stones complete'
+        : `Game Theory Mastery stone ${activeSession.step} complete`;
+      els.celebrateSub.textContent = allDone
+        ? 'You mastered every Game Theory Part 2 case! Try the Strategic Mechanism Designer or preview Inversion.'
+        : 'Your Daily Habit Ring moved forward. Save or share this strategy rule.';
+      els.shareCardPill.textContent = `Game Theory II · ${activeSession.step} of ${list.length}`;
+      els.shareCardCanvasArt.hidden = true;
+      els.shareCardImg.hidden = false;
+      els.shareCardImg.src = './assets/sunlit-gt2-hero.jpg';
+      els.shareCardImg.alt =
+        'An emerald matte-clay dais holding a coral auction gavel, a glowing butter-gold signal seal, a terracotta boat with flame beacon, and floating pastel mirror rings';
+    } else if (isGT) {
+      els.celebrateTitle.textContent = allDone
+        ? 'All 5 Game Theory Part 1 stones complete'
+        : `Game Theory stone ${activeSession.step} complete`;
+      els.celebrateSub.textContent = allDone
+        ? 'You unlocked Game Theory · Part 2 Mastery at the bottom of your path!'
+        : 'Your Daily Habit Ring moved forward. Save or share this strategy rule.';
+      els.shareCardPill.textContent = `Game Theory · ${activeSession.step} of ${list.length}`;
+      els.shareCardCanvasArt.hidden = true;
+      els.shareCardImg.hidden = false;
+      els.shareCardImg.src = './assets/sunlit-gt-hero.jpg';
+      els.shareCardImg.alt =
+        'A sculpted matte-clay strategy board with a coral pawn and emerald pawn facing each other across a floating butter-gold segmented pie';
+    } else if (isSys2) {
       els.celebrateTitle.textContent = allDone
         ? 'All 5 Systems Mastery stones complete'
         : `Systems Mastery stone ${activeSession.step} complete`;
@@ -9038,12 +11691,18 @@
 
   function copyShareTakeaway() {
     if (!activeSession) return;
+    const isGT2 = activeSession.module === 'game-theory-part-2';
+    const isGT = activeSession.module === 'game-theory';
     const isSys2 = activeSession.module === 'systems-thinking-part-2';
     const isSys = activeSession.module === 'systems-thinking';
     const isSO2 = activeSession.module === 'second-order-part-2';
     const isSO = activeSession.module === 'second-order';
     const isFP2 = activeSession.module === 'first-principles-part-2';
-    const total = isSys2
+    const total = isGT2
+      ? GT2_SESSIONS.length
+      : isGT
+      ? GT_SESSIONS.length
+      : isSys2
       ? SYS2_SESSIONS.length
       : isSys
       ? SYS_SESSIONS.length
@@ -9054,7 +11713,11 @@
       : isFP2
       ? FP2_SESSIONS.length
       : FP_SESSIONS.length;
-    const tag = isSys2
+    const tag = isGT2
+      ? 'Game Theory Part 2'
+      : isGT
+      ? 'Game Theory'
+      : isSys2
       ? 'Systems Thinking Part 2'
       : isSys
       ? 'Systems Thinking'
@@ -9267,12 +11930,18 @@
     const ctx = canvas.getContext('2d');
     if (!ctx || !activeSession) return null;
 
+    const isGT2 = activeSession.module === 'game-theory-part-2';
+    const isGT = activeSession.module === 'game-theory';
     const isSys2 = activeSession.module === 'systems-thinking-part-2';
     const isSys = activeSession.module === 'systems-thinking';
     const isSO2 = activeSession.module === 'second-order-part-2';
     const isSO = activeSession.module === 'second-order';
     const isFP2 = activeSession.module === 'first-principles-part-2';
-    const total = isSys2
+    const total = isGT2
+      ? GT2_SESSIONS.length
+      : isGT
+      ? GT_SESSIONS.length
+      : isSys2
       ? SYS2_SESSIONS.length
       : isSys
       ? SYS_SESSIONS.length
@@ -9331,7 +12000,11 @@
     }
 
     const pillText = `${
-      isSys2
+      isGT2
+        ? 'Game Theory II'
+        : isGT
+        ? 'Game Theory'
+        : isSys2
         ? 'Systems Thinking II'
         : isSys
         ? 'Systems Thinking'
@@ -9485,6 +12158,14 @@
   }
 
   function openApplyModal(mode, triggerEl, prefillRule = null) {
+    if (isGtPart2Active()) {
+      openApplyGt2Modal(mode, triggerEl, prefillRule);
+      return;
+    }
+    if (state.activeTopic === 'game-theory') {
+      openApplyGtModal(mode, triggerEl, prefillRule);
+      return;
+    }
     if (isSysPart2Active()) {
       openApplySys2Modal(mode, triggerEl, prefillRule);
       return;
@@ -10420,6 +13101,276 @@
     closeApplySys2Modal();
   }
 
+  // =========================================================================
+  // Apply to Your Life: Game Theory Part 1 (Playbook) & Part 2 (Mechanism)
+  // =========================================================================
+
+  let applyGtMode = 'work';
+  let applyGtStep = 1;
+  let applyGtType = 'Zero-Sum Trap';
+
+  function syncApplyGtTypePills() {
+    els.applyGtTypePills.querySelectorAll('.gate-pill').forEach((btn) => {
+      const active = btn.dataset.gameType === applyGtType;
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    els.applyGtTypeHint.textContent = GT_TYPE_HINTS[applyGtType] || '';
+  }
+
+  function renderApplyGtStep() {
+    els.applyGtStep1.hidden = applyGtStep !== 1;
+    els.applyGtStep2.hidden = applyGtStep !== 2;
+    els.applyGtStep3.hidden = applyGtStep !== 3;
+    els.applyGtStepDots.setAttribute('aria-label', `Step ${applyGtStep} of 3`);
+    Array.from(els.applyGtStepDots.querySelectorAll('.step-dot')).forEach((dot, idx) => {
+      dot.classList.toggle('is-active', idx + 1 === applyGtStep);
+      dot.classList.toggle('is-done', idx + 1 < applyGtStep);
+    });
+  }
+
+  function openApplyGtModal(mode, triggerEl, prefillRule = null) {
+    applyGtMode = mode === 'personal' ? 'personal' : 'work';
+    applyGtStep = 1;
+    applyGtType = 'Zero-Sum Trap';
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+
+    syncApplyRuleBanner(els.applyGtRuleBanner, els.applyGtRuleEyebrow, els.applyGtRuleQuote, prefillRule);
+
+    els.applyGtModeChip.textContent = applyGtMode === 'personal' ? 'Personal' : 'Work';
+    els.applyGtModeChip.classList.toggle('is-personal', applyGtMode === 'personal');
+
+    els.applyGtSituation.value = '';
+    els.applyGtPlayer.value = '';
+    els.applyGtTrap.value = '';
+    els.applyGtMove.value = '';
+    els.applyGtFirstStep.value = '';
+    els.applyGtError1.hidden = true;
+    els.applyGtError2.hidden = true;
+    els.applyGtError3.hidden = true;
+
+    syncApplyGtTypePills();
+
+    els.applyGtStarters.innerHTML = '';
+    APPLY_GT_STARTERS[applyGtMode].forEach((starter) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'starter-chip';
+      btn.textContent = starter.label;
+      btn.addEventListener('click', () => {
+        sfx.click();
+        els.applyGtSituation.value = starter.situation;
+        applyGtType = starter.gameType;
+        syncApplyGtTypePills();
+        els.applyGtPlayer.value = starter.player;
+        els.applyGtTrap.value = starter.trap;
+        els.applyGtMove.value = starter.move;
+        els.applyGtFirstStep.value = starter.firstStep;
+        els.applyGtError1.hidden = true;
+        els.applyGtStarters.querySelectorAll('.starter-chip').forEach((c) => c.classList.remove('is-picked'));
+        btn.classList.add('is-picked');
+      });
+      els.applyGtStarters.appendChild(btn);
+    });
+
+    renderApplyGtStep();
+    els.applyGtModal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.applyGtSituation.focus();
+  }
+
+  function closeApplyGtModal() {
+    els.applyGtModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function saveUserGtPlaybook() {
+    const move = els.applyGtMove.value.trim();
+    const firstStep = els.applyGtFirstStep.value.trim();
+    if (!move || !firstStep) {
+      els.applyGtError3.hidden = false;
+      sfx.wobble();
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const entry = {
+      id: `gt-${Date.now()}`,
+      mode: applyGtMode,
+      situation: els.applyGtSituation.value.trim(),
+      gameType: applyGtType,
+      player: els.applyGtPlayer.value.trim(),
+      trap: els.applyGtTrap.value.trim(),
+      move,
+      firstStep,
+      date: nowIso.slice(0, 10),
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+    state.savedGtPlaybooks.unshift(entry);
+    state.savedGtPlaybooks = state.savedGtPlaybooks.slice(0, WORKBENCH_MAX_ITEMS);
+    recordActivityToday();
+    saveState();
+    sfx.celebrate();
+    fireConfettiBurst();
+    renderHeaderAndHero();
+    renderSavedItems();
+    closeApplyGtModal();
+  }
+
+  let applyGt2Mode = 'work';
+  let applyGt2Step = 1;
+  let applyGt2Mech = 'Costly Signal';
+
+  function syncApplyGt2MechPills() {
+    els.applyGt2MechPills.querySelectorAll('.gate-pill').forEach((btn) => {
+      const active = btn.dataset.mech === applyGt2Mech;
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    els.applyGt2MechHint.textContent = GT2_MECH_HINTS[applyGt2Mech] || '';
+  }
+
+  function renderApplyGt2Step() {
+    els.applyGt2Step1.hidden = applyGt2Step !== 1;
+    els.applyGt2Step2.hidden = applyGt2Step !== 2;
+    els.applyGt2Step3.hidden = applyGt2Step !== 3;
+    els.applyGt2StepDots.setAttribute('aria-label', `Step ${applyGt2Step} of 3`);
+    Array.from(els.applyGt2StepDots.querySelectorAll('.step-dot')).forEach((dot, idx) => {
+      dot.classList.toggle('is-active', idx + 1 === applyGt2Step);
+      dot.classList.toggle('is-done', idx + 1 < applyGt2Step);
+    });
+  }
+
+  function openApplyGt2Modal(mode, triggerEl, prefillRule = null) {
+    applyGt2Mode = mode === 'personal' ? 'personal' : 'work';
+    applyGt2Step = 1;
+    applyGt2Mech = 'Costly Signal';
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+
+    syncApplyRuleBanner(els.applyGt2RuleBanner, els.applyGt2RuleEyebrow, els.applyGt2RuleQuote, prefillRule);
+
+    els.applyGt2ModeChip.textContent = applyGt2Mode === 'personal' ? 'Personal' : 'Work';
+    els.applyGt2ModeChip.classList.toggle('is-personal', applyGt2Mode === 'personal');
+
+    els.applyGt2Situation.value = '';
+    els.applyGt2Trap.value = '';
+    els.applyGt2Truth.value = '';
+    els.applyGt2Mechanism.value = '';
+    els.applyGt2Cap.value = '';
+    els.applyGt2Error1.hidden = true;
+    els.applyGt2Error2.hidden = true;
+    els.applyGt2Error3.hidden = true;
+
+    syncApplyGt2MechPills();
+
+    els.applyGt2Starters.innerHTML = '';
+    APPLY_GT2_STARTERS[applyGt2Mode].forEach((starter) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'starter-chip';
+      btn.textContent = starter.label;
+      btn.addEventListener('click', () => {
+        sfx.click();
+        els.applyGt2Situation.value = starter.situation;
+        applyGt2Mech = starter.mech;
+        syncApplyGt2MechPills();
+        els.applyGt2Trap.value = starter.trap;
+        els.applyGt2Truth.value = starter.truth;
+        els.applyGt2Mechanism.value = starter.mechanism;
+        els.applyGt2Cap.value = starter.cap;
+        els.applyGt2Error1.hidden = true;
+        els.applyGt2Starters.querySelectorAll('.starter-chip').forEach((c) => c.classList.remove('is-picked'));
+        btn.classList.add('is-picked');
+      });
+      els.applyGt2Starters.appendChild(btn);
+    });
+
+    renderApplyGt2Step();
+    els.applyGt2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.applyGt2Situation.focus();
+  }
+
+  function closeApplyGt2Modal() {
+    els.applyGt2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function saveUserGt2Mechanism() {
+    const move = els.applyGt2Mechanism.value.trim();
+    const cap = els.applyGt2Cap.value.trim();
+    if (!move || !cap) {
+      els.applyGt2Error3.hidden = false;
+      sfx.wobble();
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const entry = {
+      id: `gt2-${Date.now()}`,
+      mode: applyGt2Mode,
+      situation: els.applyGt2Situation.value.trim(),
+      mech: applyGt2Mech,
+      trap: els.applyGt2Trap.value.trim(),
+      truth: els.applyGt2Truth.value.trim(),
+      move,
+      cap,
+      date: nowIso.slice(0, 10),
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+    state.savedGt2Mechanisms.unshift(entry);
+    state.savedGt2Mechanisms = state.savedGt2Mechanisms.slice(0, WORKBENCH_MAX_ITEMS);
+    recordActivityToday();
+    saveState();
+    sfx.celebrate();
+    fireConfettiBurst();
+    renderHeaderAndHero();
+    renderSavedItems();
+    closeApplyGt2Modal();
+  }
+
+  function openGtTeaserModal(triggerEl) {
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+    const sysDone = state.completedSystemsIds.length;
+    els.gtProgressNote.textContent = `${sysDone} / ${SYS_SESSIONS.length} Systems Thinking stones done`;
+    els.gtModal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.unlockGtEarlyBtn.focus();
+  }
+
+  function closeGtTeaserModal() {
+    els.gtModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
+  function openGt2TeaserModal(triggerEl) {
+    lastTriggerEl = triggerEl || document.activeElement;
+    sfx.click();
+    const gtDone = state.completedGameTheoryIds.length;
+    els.gt2ProgressNote.textContent = `${gtDone} / ${GT_SESSIONS.length} Part 1 stones done`;
+    els.gt2Modal.hidden = false;
+    document.body.classList.add('modal-open');
+    els.unlockGt2EarlyBtn.focus();
+  }
+
+  function closeGt2TeaserModal() {
+    els.gt2Modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+    }
+  }
+
   function openSo2TeaserModal(triggerEl) {
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
@@ -10479,23 +13430,20 @@
     lastTriggerEl = triggerEl || document.activeElement;
     sfx.click();
 
-    const isSys2 = isSysPart2Active();
-    const doneCount = isSys2 ? state.completedSys2Ids.length : state.completedSystemsIds.length;
-    const total = isSys2 ? SYS2_SESSIONS.length : SYS_SESSIONS.length;
+    const isGT2 = isGtPart2Active();
+    const doneCount = isGT2 ? state.completedGt2Ids.length : state.completedGameTheoryIds.length;
+    const total = isGT2 ? GT2_SESSIONS.length : GT_SESSIONS.length;
     const remaining = total - doneCount;
 
     if (remaining <= 0) {
       els.invStatusChip.textContent = 'Unlocked Preview';
-      els.invProgressNote.textContent = isSys2
-        ? 'You completed all 5 Systems Mastery stones. Inversion sessions arrive in your next pack.'
-        : 'You completed all 5 Systems Thinking stones. Inversion sessions arrive in your next pack.';
+      els.invProgressNote.textContent =
+        'You completed all 5 Game Theory Mastery stones. Inversion sessions arrive in your next pack.';
       els.invCtaBtn.textContent = 'Back to Sunlit Studio';
     } else {
       els.invStatusChip.textContent = 'Up Next';
-      els.invProgressNote.textContent = isSys2
-        ? `Finish ${remaining} more Systems Mastery ${remaining === 1 ? 'stone' : 'stones'} to unlock Inversion.`
-        : `Finish ${remaining} more Systems Thinking ${remaining === 1 ? 'stone' : 'stones'} to unlock Inversion.`;
-      els.invCtaBtn.textContent = isSys2 ? 'Continue Systems Mastery' : 'Continue Systems Thinking';
+      els.invProgressNote.textContent = `Finish ${remaining} more Game Theory Mastery ${remaining === 1 ? 'stone' : 'stones'} to unlock Inversion.`;
+      els.invCtaBtn.textContent = 'Continue Game Theory Mastery';
     }
 
     els.inversionModal.hidden = false;
@@ -10557,6 +13505,17 @@
       openSystemsTeaserModal(els.topicBtn);
     }
   });
+
+  if (els.topicGtRow) {
+    els.topicGtRow.addEventListener('click', () => {
+      toggleTopicPopover(false);
+      if (isGameTheoryUnlocked()) {
+        switchTopic('game-theory');
+      } else {
+        openGtTeaserModal(els.topicBtn);
+      }
+    });
+  }
 
   // Sound toggle buttons
   function handleToggleSound() {
@@ -10701,10 +13660,73 @@
       } else {
         openSys2TeaserModal(els.portalBtn);
       }
+    } else if (state.activeTopic === 'systems-thinking' && isSysPart2Active()) {
+      if (isGameTheoryUnlocked()) {
+        switchTopic('game-theory', { playChime: true });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      } else {
+        openGtTeaserModal(els.portalBtn);
+      }
+    } else if (state.activeTopic === 'game-theory' && !isGtPart2Active()) {
+      if (isGt2Unlocked()) {
+        switchModulePart(2, { playChime: true });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      } else {
+        openGt2TeaserModal(els.portalBtn);
+      }
     } else {
       openInversionModal(els.portalBtn);
     }
   });
+
+  // Game Theory Teaser Modal buttons (Part 1 & Part 2)
+  if (els.gtModalCloseBtn) els.gtModalCloseBtn.addEventListener('click', closeGtTeaserModal);
+  if (els.gtBackSysBtn) els.gtBackSysBtn.addEventListener('click', closeGtTeaserModal);
+  if (els.gtModal) {
+    els.gtModal.addEventListener('click', (e) => {
+      if (e.target === els.gtModal) closeGtTeaserModal();
+    });
+  }
+  if (els.unlockGtEarlyBtn) {
+    els.unlockGtEarlyBtn.addEventListener('click', () => {
+      state.gameTheoryUnlockedEarly = true;
+      state.activeTopic = 'game-theory';
+      state.activeGtPart = 1;
+      resetFieldGuideUiState();
+      saveState();
+      closeGtTeaserModal();
+      if (els.heroArtFrame) {
+        els.heroArtFrame.setAttribute('data-scene-mode', getHeroSceneMode());
+      }
+      sfx.celebrate();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
+
+  if (els.gt2ModalCloseBtn) els.gt2ModalCloseBtn.addEventListener('click', closeGt2TeaserModal);
+  if (els.gt2BackP1Btn) els.gt2BackP1Btn.addEventListener('click', closeGt2TeaserModal);
+  if (els.gt2Modal) {
+    els.gt2Modal.addEventListener('click', (e) => {
+      if (e.target === els.gt2Modal) closeGt2TeaserModal();
+    });
+  }
+  if (els.unlockGt2EarlyBtn) {
+    els.unlockGt2EarlyBtn.addEventListener('click', () => {
+      state.gt2UnlockedEarly = true;
+      state.activeTopic = 'game-theory';
+      state.activeGtPart = 2;
+      resetFieldGuideUiState();
+      saveState();
+      closeGt2TeaserModal();
+      if (els.heroArtFrame) {
+        els.heroArtFrame.setAttribute('data-scene-mode', getHeroSceneMode());
+      }
+      sfx.celebrate();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
 
   // Systems Thinking Teaser Modal buttons
   els.sysModalCloseBtn.addEventListener('click', closeSystemsTeaserModal);
@@ -11057,6 +14079,174 @@
   }
   els.btnReadBottomRow.addEventListener('click', handleBottomRowLensClick);
   els.btnZoomLeverage.addEventListener('click', handleZoomLeverageClick);
+  if (els.btnGtShiftGame) els.btnGtShiftGame.addEventListener('click', handleGtShiftClick);
+  if (els.gt2AuctionSlider) {
+    els.gt2AuctionSlider.addEventListener('input', () => {
+      updateGt2AuctionSlider(els.gt2AuctionSlider.value);
+    });
+  }
+
+  // Game Theory Part 1 Playbook Modal controls
+  if (els.applyGtCloseBtn) els.applyGtCloseBtn.addEventListener('click', closeApplyGtModal);
+  if (els.applyGtModal) {
+    els.applyGtModal.addEventListener('click', (e) => {
+      if (e.target === els.applyGtModal) closeApplyGtModal();
+    });
+  }
+  if (els.applyGtTypePills) {
+    els.applyGtTypePills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gate-pill');
+      if (!btn) return;
+      applyGtType = btn.dataset.gameType;
+      sfx.click();
+      syncApplyGtTypePills();
+    });
+  }
+  if (els.applyGtNext1) {
+    els.applyGtNext1.addEventListener('click', () => {
+      if (!els.applyGtSituation.value.trim()) {
+        els.applyGtError1.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applyGtError1.hidden = true;
+      sfx.click();
+      applyGtStep = 2;
+      renderApplyGtStep();
+      els.applyGtPlayer.focus();
+    });
+  }
+  if (els.applyGtBack2) {
+    els.applyGtBack2.addEventListener('click', () => {
+      sfx.click();
+      applyGtStep = 1;
+      renderApplyGtStep();
+    });
+  }
+  if (els.applyGtNext2) {
+    els.applyGtNext2.addEventListener('click', () => {
+      if (!els.applyGtPlayer.value.trim() || !els.applyGtTrap.value.trim()) {
+        els.applyGtError2.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applyGtError2.hidden = true;
+      sfx.click();
+      applyGtStep = 3;
+      renderApplyGtStep();
+      els.applyGtMove.focus();
+    });
+  }
+  if (els.applyGtBack3) {
+    els.applyGtBack3.addEventListener('click', () => {
+      sfx.click();
+      applyGtStep = 2;
+      renderApplyGtStep();
+    });
+  }
+  if (els.applyGtSaveBtn) els.applyGtSaveBtn.addEventListener('click', saveUserGtPlaybook);
+  if (els.applyGtSituation) {
+    els.applyGtSituation.addEventListener('input', () => {
+      if (els.applyGtSituation.value.trim()) els.applyGtError1.hidden = true;
+    });
+  }
+  [els.applyGtPlayer, els.applyGtTrap].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applyGtPlayer.value.trim() && els.applyGtTrap.value.trim()) {
+        els.applyGtError2.hidden = true;
+      }
+    });
+  });
+  [els.applyGtMove, els.applyGtFirstStep].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applyGtMove.value.trim() && els.applyGtFirstStep.value.trim()) {
+        els.applyGtError3.hidden = true;
+      }
+    });
+  });
+
+  // Game Theory Part 2 Mechanism Designer Modal controls
+  if (els.applyGt2CloseBtn) els.applyGt2CloseBtn.addEventListener('click', closeApplyGt2Modal);
+  if (els.applyGt2Modal) {
+    els.applyGt2Modal.addEventListener('click', (e) => {
+      if (e.target === els.applyGt2Modal) closeApplyGt2Modal();
+    });
+  }
+  if (els.applyGt2MechPills) {
+    els.applyGt2MechPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gate-pill');
+      if (!btn) return;
+      applyGt2Mech = btn.dataset.mech;
+      sfx.click();
+      syncApplyGt2MechPills();
+    });
+  }
+  if (els.applyGt2Next1) {
+    els.applyGt2Next1.addEventListener('click', () => {
+      if (!els.applyGt2Situation.value.trim()) {
+        els.applyGt2Error1.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applyGt2Error1.hidden = true;
+      sfx.click();
+      applyGt2Step = 2;
+      renderApplyGt2Step();
+      els.applyGt2Trap.focus();
+    });
+  }
+  if (els.applyGt2Back2) {
+    els.applyGt2Back2.addEventListener('click', () => {
+      sfx.click();
+      applyGt2Step = 1;
+      renderApplyGt2Step();
+    });
+  }
+  if (els.applyGt2Next2) {
+    els.applyGt2Next2.addEventListener('click', () => {
+      if (!els.applyGt2Trap.value.trim() || !els.applyGt2Truth.value.trim()) {
+        els.applyGt2Error2.hidden = false;
+        sfx.wobble();
+        return;
+      }
+      els.applyGt2Error2.hidden = true;
+      sfx.click();
+      applyGt2Step = 3;
+      renderApplyGt2Step();
+      els.applyGt2Mechanism.focus();
+    });
+  }
+  if (els.applyGt2Back3) {
+    els.applyGt2Back3.addEventListener('click', () => {
+      sfx.click();
+      applyGt2Step = 2;
+      renderApplyGt2Step();
+    });
+  }
+  if (els.applyGt2SaveBtn) els.applyGt2SaveBtn.addEventListener('click', saveUserGt2Mechanism);
+  if (els.applyGt2Situation) {
+    els.applyGt2Situation.addEventListener('input', () => {
+      if (els.applyGt2Situation.value.trim()) els.applyGt2Error1.hidden = true;
+    });
+  }
+  [els.applyGt2Trap, els.applyGt2Truth].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applyGt2Trap.value.trim() && els.applyGt2Truth.value.trim()) {
+        els.applyGt2Error2.hidden = true;
+      }
+    });
+  });
+  [els.applyGt2Mechanism, els.applyGt2Cap].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      if (els.applyGt2Mechanism.value.trim() && els.applyGt2Cap.value.trim()) {
+        els.applyGt2Error3.hidden = true;
+      }
+    });
+  });
   els.copyShareBtn.addEventListener('click', copyShareTakeaway);
   els.savePngBtn.addEventListener('click', downloadSharePng);
   els.nextSessionBtn.addEventListener('click', () => {
@@ -11792,6 +14982,14 @@
         closeApplySo2Modal();
       } else if (els.applySys2Modal && !els.applySys2Modal.hidden) {
         closeApplySys2Modal();
+      } else if (els.applyGtModal && !els.applyGtModal.hidden) {
+        closeApplyGtModal();
+      } else if (els.applyGt2Modal && !els.applyGt2Modal.hidden) {
+        closeApplyGt2Modal();
+      } else if (els.gtModal && !els.gtModal.hidden) {
+        closeGtTeaserModal();
+      } else if (els.gt2Modal && !els.gt2Modal.hidden) {
+        closeGt2TeaserModal();
       } else if (els.fp2Modal && !els.fp2Modal.hidden) {
         closeFp2TeaserModal();
       } else if (els.so2Modal && !els.so2Modal.hidden) {

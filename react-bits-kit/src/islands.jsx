@@ -14,6 +14,8 @@ import SecondOrderClayScene from './components/SecondOrderClayScene.jsx';
 import SecondOrderPart2ClayScene from './components/SecondOrderPart2ClayScene.jsx';
 import SystemsClayScene from './components/SystemsClayScene.jsx';
 import SystemsPart2ClayScene from './components/SystemsPart2ClayScene.jsx';
+import GameTheoryClayScene from './components/GameTheoryClayScene.jsx';
+import GameTheoryPart2ClayScene from './components/GameTheoryPart2ClayScene.jsx';
 import ApplyCompassClayScene from './components/ApplyCompassClayScene.jsx';
 
 import './islands.css';
@@ -609,6 +611,10 @@ const DEFAULT_SYS_ALT =
   'Floating matte-clay emerald stock hub connected to four warm pastel nodes along a glowing orbital flow loop';
 const DEFAULT_SYS2_ALT =
   'A matte-clay emerald triangular fulcrum supporting a sage balance beam where one butter-gold leverage sphere lifts a tall stack of coral clay blocks beside four ascending pastel stepping spheres';
+const DEFAULT_GT_ALT =
+  'A sculpted matte-clay strategy board with a coral pawn and emerald pawn facing each other across a floating butter-gold segmented pie';
+const DEFAULT_GT2_ALT =
+  'An emerald matte-clay dais holding a coral auction gavel, a glowing butter-gold signal seal, a terracotta boat with flame beacon, and floating pastel mirror rings';
 const DEFAULT_FP2_ALT =
   'A floating coral matte-clay glider soaring above three stacked emerald, sage, and butter-gold foundational clay layers';
 const DEFAULT_APPLY_ALT =
@@ -621,6 +627,8 @@ function readClayMode(el) {
   if (raw === 'second-order') return 'second-order';
   if (raw === 'systems-thinking-part-2') return 'systems-thinking-part-2';
   if (raw === 'systems-thinking') return 'systems-thinking';
+  if (raw === 'game-theory-part-2') return 'game-theory-part-2';
+  if (raw === 'game-theory') return 'game-theory';
   if (raw === 'apply-compass') return 'apply-compass';
   return 'first-principles';
 }
@@ -654,6 +662,18 @@ function readClayFallback(el, mode, initialSrc, initialAlt) {
     return {
       src: el.getAttribute('data-fallback-systems') || el.getAttribute('data-fallback-src') || initialSrc || '',
       alt: el.getAttribute('data-alt-systems') || DEFAULT_SYS_ALT
+    };
+  }
+  if (mode === 'game-theory-part-2') {
+    return {
+      src: el.getAttribute('data-fallback-gt2') || el.getAttribute('data-fallback-gt') || el.getAttribute('data-fallback-src') || initialSrc || '',
+      alt: el.getAttribute('data-alt-gt2') || DEFAULT_GT2_ALT
+    };
+  }
+  if (mode === 'game-theory') {
+    return {
+      src: el.getAttribute('data-fallback-gt') || el.getAttribute('data-fallback-src') || initialSrc || '',
+      alt: el.getAttribute('data-alt-gt') || DEFAULT_GT_ALT
     };
   }
   if (mode === 'apply-compass') {
@@ -695,6 +715,12 @@ function ClaySceneSwitch({ el, initialSrc, initialAlt, interactive }) {
   }
   if (mode === 'systems-thinking') {
     return <SystemsClayScene key="systems-thinking" fallbackSrc={src} alt={alt} interactive={interactive} />;
+  }
+  if (mode === 'game-theory-part-2') {
+    return <GameTheoryPart2ClayScene key="game-theory-part-2" fallbackSrc={src} alt={alt} interactive={interactive} />;
+  }
+  if (mode === 'game-theory') {
+    return <GameTheoryClayScene key="game-theory" fallbackSrc={src} alt={alt} interactive={interactive} />;
   }
   if (mode === 'apply-compass') {
     return <ApplyCompassClayScene key="apply-compass" fallbackSrc={src} alt={alt} interactive={interactive} />;
@@ -739,12 +765,16 @@ function mountClayScene(el) {
         'data-fallback-so2',
         'data-fallback-systems',
         'data-fallback-sys2',
+        'data-fallback-gt',
+        'data-fallback-gt2',
         'data-alt',
         'data-alt-fp2',
         'data-alt-second-order',
         'data-alt-so2',
         'data-alt-systems',
-        'data-alt-sys2'
+        'data-alt-sys2',
+        'data-alt-gt',
+        'data-alt-gt2'
       ]
     });
     cleanupHandlers.add(() => observer.disconnect());

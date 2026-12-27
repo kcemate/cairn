@@ -5672,3 +5672,154 @@ input {
     display: flex;
   }
 }
+
+/* ==========================================================================
+   Game Theory Stage: 3-Tile Strategy Board Bar & 2x2 Nash Payoff Matrix
+   ========================================================================== */
+
+.gt-board-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FBF4EB 0%, #F4E9DC 100%);
+  border: 1px solid var(--border-soft);
+}
+
+.gt-board-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(92, 68, 44, 0.1);
+  transition: transform 0.2s var(--ease-out), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.gt-board-step.is-active {
+  background: var(--surface);
+  border-color: rgba(255, 122, 48, 0.45);
+  box-shadow: 0 6px 16px rgba(255, 122, 48, 0.12);
+  transform: translateY(-2px);
+}
+
+.gt-board-step.is-done {
+  background: #EDF8F2;
+  border-color: rgba(38, 155, 108, 0.38);
+}
+
+.gt-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #EFE4D6;
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.gt-board-step.is-active .gt-step-num {
+  background: var(--tangerine);
+  color: #FFFFFF;
+}
+
+.gt-board-step.is-done .gt-step-num {
+  background: var(--emerald);
+  color: #FFFFFF;
+}
+
+.gt-step-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.gt-step-hint {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.gt-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gt-matrix-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 13px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s, background 0.16s, box-shadow 0.16s;
+}
+
+.gt-matrix-cell:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 122, 48, 0.42);
+}
+
+.gt-matrix-cell.is-active {
+  border-color: var(--tangerine);
+  background: #FFF7F1;
+  box-shadow: 0 6px 14px rgba(255, 122, 48, 0.12);
+}
+
+.gt-matrix-cell.is-nash.is-active {
+  border-color: #D95F38;
+  background: #FFF1EB;
+}
+
+.gt-matrix-cell.is-optimal.is-active {
+  border-color: var(--emerald);
+  background: #EDF8F2;
+}
+
+.gt-matrix-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.gt-matrix-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.28;
+}
+
+.gt-matrix-payoff {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--emerald-deep);
+}
+
+.gt-matrix-cell.is-nash .gt-matrix-payoff {
+  color: #B94827;
+}
+
+@media (max-width: 680px) {
+  .gt-board-bar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .gt-matrix-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,14 +6,14 @@
 
 **Learn mental models in 2 minutes a day—and use them on real work and personal decisions.**
 
-An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)**, **Second-Order Thinking (Part 1 & Part 2)**, and **Systems Thinking (Part 1 & Part 2)**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 91-rule Pocket Field Guide, daily streak tracking, personal Apply & One-Page Mastery workbenches, offline PWA support, and strictly opt-in Google Sign-In cross-device sync.
+An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)**, **Second-Order Thinking (Part 1 & Part 2)**, **Systems Thinking (Part 1 & Part 2)**, and **Game Theory (Part 1 & Part 2)**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 119-rule Pocket Field Guide, daily streak tracking, personal Apply & Mastery workbenches, offline PWA support, and strictly opt-in Google Sign-In cross-device sync.
 
 **Live Studio:** [https://ground-truth.cloud.run](https://ground-truth.cloud.run)
 
 [![Live Studio](https://img.shields.io/badge/Live-ground--truth.cloud.run-269B6C?style=flat-square)](https://ground-truth.cloud.run)
-[![Modules](https://img.shields.io/badge/Modules-6%20Interactive%20Paths-FF7A30?style=flat-square)](./public/app.js)
-[![Field Guide](https://img.shields.io/badge/Field%20Guide-91%20Flip%20Cards-1B7D56?style=flat-square)](./public/index.html)
-[![3D Scenes](https://img.shields.io/badge/3D%20Clay-7%20Three.js%20Scenes-F5B73B?style=flat-square&labelColor=221F1C)](./react-bits-kit/src/islands.jsx)
+[![Modules](https://img.shields.io/badge/Modules-8%20Interactive%20Paths-FF7A30?style=flat-square)](./public/app.js)
+[![Field Guide](https://img.shields.io/badge/Field%20Guide-119%20Flip%20Cards-1B7D56?style=flat-square)](./public/index.html)
+[![3D Scenes](https://img.shields.io/badge/3D%20Clay-9%20Three.js%20Scenes-F5B73B?style=flat-square&labelColor=221F1C)](./react-bits-kit/src/islands.jsx)
 [![PWA Ready](https://img.shields.io/badge/Offline-PWA%20Ready-594E44?style=flat-square)](./public/sw.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-221F1C?style=flat-square)](./LICENSE)
 
@@ -84,9 +84,25 @@ Most mental-model content is passive reading—you nod along on Sunday and fall 
       <sub>Find keystone links, tame bullwhip delays, escape Shifting the Burden, govern commons, and climb Meadows's ladder.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="./public/assets/sunlit-gt-hero.jpg" alt="Game Theory matte clay strategy board, pawns, and growing gold pie" width="100%" />
+      <br />
+      <strong>4A. Game Theory · Foundations</strong>
+      <br />
+      <sub>Grow the pie, escape Nash traps, play for repeated trust, run Tit for Tat, and solve Stag Hunt leaps.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="./public/assets/sunlit-gt2-hero.jpg" alt="Game Theory Part 2 matte clay gavel, golden signal seal, boat flame, and mirror rings" width="100%" />
+      <br />
+      <strong>4B. Game Theory · Mastery</strong>
+      <br />
+      <sub>Trust costly signals, burn retreat boats credibly, dodge Winner's Curse bids, fix Free Riders, and read Keynes's Beauty Contest.</sub>
+    </td>
+  </tr>
 </table>
 
-> **Coming next:** **Inversion** — previewed at the end of the Systems Thinking path.
+> **Coming next:** **Inversion** — previewed at the end of the Game Theory path.
 
 ---
 
@@ -102,6 +118,8 @@ Each module follows the same focused, high-retention blueprint—starting with *
 | **2B. Second-Order · Mastery** | *Haifa Daycare Fine* · *Goodhart's 8-Account Quota* · *24-Month Lease vs. 30-Day Trial* · *Chesterton's Friday Freeze* · *Pre-Mortem & 2% Weekly Drift* | **Incentive Backfire Audit** · *Goodhart KPI Stress-Test* · *Type 1/2 Door Classifier* · *Stakeholder Map* · **52-Week Drift Slider** | **14 Rules** *(Incentives · Doors · Pre-Mortem)* | **Decision Pre-Mortem Brief** (Type 1/2 door, reactions, Goodhart guardrail, tripwire + `Copy Brief`) |
 | **3A. Systems Thinking · Foundations** | *Tom's $600 Pay Rise* · *Month-End Credit Card Gap* · *15-Meal Kitchen Grill* · *Six-Step Morning Habit* · *Anna's Half-Finished Projects* | **3-Tier Clay Iceberg** · *5-Bar Kitchen Bottleneck Visualizer* · *4-Level Leverage Staircase* | **17 Rules** *(See · Loops · Leverage)* | Stock/Inflow/Outflow/Bottleneck map → **4-Level Leverage Staircase** move |
 | **3B. Systems Thinking · Mastery** | *Yellowstone's 14 Wolves* · *MIT's Beer Distribution Game* · *Heroic Firefighting Trap* · *Everyone's "Quick 15-Min Sync"* · *Hospital ER Discharge Bottleneck* | **Keystone Node Finder** · *Bullwhip Delay Simulator* · *Shifting-the-Burden 3-Loop Inspector* · *Shared Commons Meter* · **Meadows 6-Rung Ladder** | **14 Rules** *(Archetypes · Delays · Meadows)* | **System Architecture Blueprint** (archetype, keystone, info flow, Meadows lever, planned slack + `Copy Blueprint`) |
+| **4A. Game Theory · Foundations** | *Fixed-Pie Negotiation* · *Standing at the Concert (Nash)* · *Tourist Café vs. Corner Bistro* · *Axelrod's Tit for Tat* · *Co-Founding Stag Hunt* | **Fixed vs. Bigger Pie Switch** · **2×2 Nash Matrix** · *Repeat Horizon Dial* · *4-Strategy Scoreboard* · *Stag Trust Ladder* | **14 Rules** *(Read Game · Trust · Payoffs)* | **Game Theory Playbook** (game pattern, player payoffs, incentive trap, game-changing move + `Copy Playbook`) |
+| **4B. Game Theory · Mastery** | *10-Year Warranty (Signalling)* · *Burning the Boats* · *10-Bidder Auction (Winner's Curse)* · *4-Person Group Project (Free Riders)* · *Keynes's Beauty Contest* | **Costly vs. Cheap Signal Sorter** · *Commitment Ladder* · **Winner's Curse Bid Slider** · *Free-Rider Turnstile* · *Mirror Levels* | **14 Rules** *(Signals · Auctions · Crowds)* | **Strategic Mechanism Designer** (signal/commitment/cap/turnstile lens, hidden trap, hard walk-away cap + `Copy Mechanism`) |
 
 ---
 
@@ -115,9 +133,11 @@ Seven bespoke, real-time WebGL matte-clay scenes with procedural bump/roughness 
 - **`SecondOrderPart2ClayScene`** — Solid coral one-way clay archway paired with an open butter-gold reversible swinging doorway and gliding emerald sphere over concentric ripple rings.
 - **`SystemsClayScene`** — Glowing emerald central stock hub linked to four pastel nodes on an orbital flow loop with gliding golden flow beads and a synchronized leverage pulse.
 - **`SystemsPart2ClayScene`** — Emerald triangular clay fulcrum balancing a sage beam where one butter-gold leverage orb lifts a stack of coral blocks beside four ascending pastel stepping spheres.
+- **`GameTheoryClayScene`** — Sculpted matte-clay strategy board with coral and emerald pawns facing off across a floating, expanding butter-gold segmented pie.
+- **`GameTheoryPart2ClayScene`** — Emerald matte-clay dais holding a coral auction gavel, glowing butter-gold signal medallion, terracotta boat with flame beacon, and orbiting pastel mirror rings.
 - **`ApplyCompassClayScene`** — Handmade cream clay compass with sage bezel, magnetic cursor-tracking coral needle, click spin, and three floating clay stepping stones.
 
-### Interactive 91-Rule Pocket Field Guide
+### Interactive 119-Rule Pocket Field Guide
 - **Daily Pocket Card Spotlight:** Draw and shuffle a single rule before a tough call, pause to recall the principle, then reveal the rule.
 - **3D Flip Cards:** Card fronts present the real-world hook; tapping flips to an emerald-tinted rule back face (clean non-spinning swap under reduced motion).
 - **Personal Pocket Deck (`Saved`) & Practice Tracking (`Used`):** Pin your go-to rules into a personal `Saved` tab and mark rules as `Used`—persisted in `localStorage`.
