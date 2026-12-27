@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "python3 -m http.server 8788 --directory public",
+    "build:firebase": "bun build src/firebase-sync.js --outfile=public/assets/firebase-sync.js --target=browser --format=iife --minify",
     "test": "node --test tests/app_core.test.mjs && node tests/mastery_integrity.test.mjs"
   },
   "keywords": [
@@ -20,6 +21,7 @@
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
+    "firebase": "^13.5.1",
     "wrangler": "^4.174.0"
   }
 }

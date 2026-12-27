@@ -7,7 +7,7 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
 const PORT = Number(process.env.PORT) || 8080;
-const HOST = '0.0.0.0';
+const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 
 const MIME_TYPES = {
@@ -135,9 +135,10 @@ function getSecurityHeaders(req) {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://lh3.googleusercontent.com",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com",
+    "frame-src 'self' https://iron-kite-85zxv.firebaseapp.com https://accounts.google.com",
     "manifest-src 'self'",
     "worker-src 'self'",
     "object-src 'none'",
@@ -155,7 +156,7 @@ function getSecurityHeaders(req) {
     'X-Frame-Options': 'DENY',
     'Permissions-Policy':
       'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
-    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     'Content-Security-Policy': cspParts.join('; '),
   };
 
@@ -368,7 +369,8 @@ server.on('error', (err) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Ground Truth listening on http://${HOST}:${PORT} (${STATIC_ASSETS.size} static assets preloaded)`);
+  const displayUrl = process.env.K_SERVICE ? `http://${HOST}:${PORT}` : `http://localhost:${PORT}`;
+  console.log(`Ground Truth listening on ${displayUrl} (${STATIC_ASSETS.size} static assets preloaded)`);
 });
 
 function shutdown() {

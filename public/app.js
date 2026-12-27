@@ -4600,8 +4600,96 @@
   </svg>`;
 
   // =========================================================================
-  // Persistent State (localStorage: gt-v4-sunlit)
+  // Persistent State (localStorage: gt-v4-sunlit + optional account sync)
   // =========================================================================
+
+  const WORKBENCH_MAX_ITEMS = 100;
+  const ACTIVITY_DATE_MAX = 400;
+  const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const SAFE_ID_RE = /^[a-zA-Z0-9_-]+$/;
+
+  function getLocalDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function dateKeyToDayIndex(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  }
+
+  function sanitizeActivityDates(arr) {
+    if (!Array.isArray(arr)) return [];
+    const unique = Array.from(
+      new Set(arr.filter((d) => typeof d === 'string' && DATE_KEY_RE.test(d)))
+    ).sort();
+    return unique.length > ACTIVITY_DATE_MAX ? unique.slice(-ACTIVITY_DATE_MAX) : unique;
+  }
+
+  function computeStreakStats(dates, todayKey = getLocalDateKey()) {
+    const clean = sanitizeActivityDates(dates);
+    if (clean.length === 0) {
+      return { streakCurrent: 0, streakLongest: 0 };
+    }
+    const indices = clean.map(dateKeyToDayIndex);
+    let longest = 1;
+    let run = 1;
+    for (let i = 1; i < indices.length; i++) {
+      if (indices[i] - indices[i - 1] === 1) {
+        run += 1;
+        if (run > longest) longest = run;
+      } else {
+        run = 1;
+      }
+    }
+    const todayIdx = dateKeyToDayIndex(todayKey);
+    const lastIdx = indices[indices.length - 1];
+    let current = 0;
+    if (lastIdx === todayIdx || lastIdx === todayIdx - 1) {
+      current = 1;
+      for (let i = indices.length - 2; i >= 0; i--) {
+        if (indices[i + 1] - indices[i] === 1) {
+          current += 1;
+        } else {
+          break;
+        }
+      }
+    }
+    return { streakCurrent: current, streakLongest: longest };
+  }
+
+  function makeEntryId(prefix) {
+    const rand = Math.random().toString(36).slice(2, 6);
+    return `${prefix}-${Date.now().toString(36)}-${rand}`;
+  }
+
+  function sanitizeWorkbenchList(arr, prefix) {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const raw of arr) {
+      if (!raw || typeof raw !== 'object') continue;
+      const candidateId =
+        typeof raw.id === 'string' && SAFE_ID_RE.test(raw.id) && raw.id.length <= 80
+          ? raw.id
+          : makeEntryId(prefix);
+      if (seen.has(candidateId)) continue;
+      seen.add(candidateId);
+      const createdAt =
+        typeof raw.createdAt === 'string' && raw.createdAt
+          ? raw.createdAt
+          : typeof raw.date === 'string' && DATE_KEY_RE.test(raw.date)
+          ? `${raw.date}T00:00:00.000Z`
+          : new Date().toISOString();
+      const updatedAt =
+        typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : createdAt;
+      out.push({ ...raw, id: candidateId, createdAt, updatedAt });
+      if (out.length >= WORKBENCH_MAX_ITEMS) break;
+    }
+    return out;
+  }
 
   function loadState() {
     const fallback = {
@@ -4629,6 +4717,9 @@
       savedSys2Blueprints: [],
       savedRules: [],
       usedRules: [],
+      activityDates: [],
+      streakCurrent: 0,
+      streakLongest: 0,
       day: 1
     };
     try {
@@ -4649,6 +4740,18 @@
         Array.isArray(arr) ? Array.from(new Set(arr.filter((id) => validSet.has(id)))) : [];
       const sanitizeStringList = (arr) =>
         Array.isArray(arr) ? Array.from(new Set(arr.filter((k) => typeof k === 'string'))) : [];
+      const activityDates = sanitizeActivityDates(parsed.activityDates);
+      const computed = computeStreakStats(activityDates);
+      const streakLongest = Math.max(
+        computed.streakLongest,
+        typeof parsed.streakLongest === 'number' && parsed.streakLongest >= 0
+          ? Math.floor(parsed.streakLongest)
+          : 0
+      );
+      const day = Math.max(
+        1,
+        computed.streakCurrent || activityDates.length || (typeof parsed.day === 'number' ? parsed.day : 1)
+      );
       return {
         activeTopic: validTopic,
         activeFpPart: parsed.activeFpPart === 2 ? 2 : 1,
@@ -4666,26 +4769,88 @@
         secondOrderUnlockedEarly: Boolean(parsed.secondOrderUnlockedEarly),
         systemsUnlockedEarly: Boolean(parsed.systemsUnlockedEarly),
         soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
-        savedPeels: Array.isArray(parsed.savedPeels) ? parsed.savedPeels : [],
-        savedBreakdowns: Array.isArray(parsed.savedBreakdowns) ? parsed.savedBreakdowns : [],
-        savedChains: Array.isArray(parsed.savedChains) ? parsed.savedChains : [],
-        savedSo2Maps: Array.isArray(parsed.savedSo2Maps) ? parsed.savedSo2Maps : [],
-        savedSystems: Array.isArray(parsed.savedSystems) ? parsed.savedSystems : [],
-        savedSys2Blueprints: Array.isArray(parsed.savedSys2Blueprints) ? parsed.savedSys2Blueprints : [],
+        savedPeels: sanitizeWorkbenchList(parsed.savedPeels, 'peel'),
+        savedBreakdowns: sanitizeWorkbenchList(parsed.savedBreakdowns, 'bd'),
+        savedChains: sanitizeWorkbenchList(parsed.savedChains, 'chain'),
+        savedSo2Maps: sanitizeWorkbenchList(parsed.savedSo2Maps, 'so2'),
+        savedSystems: sanitizeWorkbenchList(parsed.savedSystems, 'sys'),
+        savedSys2Blueprints: sanitizeWorkbenchList(parsed.savedSys2Blueprints, 'sys2'),
         savedRules: sanitizeStringList(parsed.savedRules),
         usedRules: sanitizeStringList(parsed.usedRules),
-        day: typeof parsed.day === 'number' && parsed.day >= 1 ? parsed.day : 1
+        activityDates,
+        streakCurrent: computed.streakCurrent,
+        streakLongest,
+        day
       };
     } catch (_err) {
       return fallback;
     }
   }
 
-  function saveState() {
+  let profileSyncTimer = null;
+  let isApplyingRemoteMerge = false;
+  let syncNudgeDismissed = false;
+
+  function getSyncBridge() {
+    return typeof window !== 'undefined' && window.GroundTruthSync ? window.GroundTruthSync : null;
+  }
+
+  function isUserSignedIn() {
+    const bridge = getSyncBridge();
+    return Boolean(bridge && typeof bridge.getUser === 'function' && bridge.getUser());
+  }
+
+  function scheduleProfileSync() {
+    if (isApplyingRemoteMerge || !isUserSignedIn()) return;
+    const bridge = getSyncBridge();
+    if (!bridge || typeof bridge.saveProfile !== 'function') return;
+    if (profileSyncTimer) window.clearTimeout(profileSyncTimer);
+    profileSyncTimer = window.setTimeout(() => {
+      profileSyncTimer = null;
+      if (!isUserSignedIn()) return;
+      Promise.resolve(bridge.saveProfile(state)).catch(() => {});
+    }, 450);
+  }
+
+  function syncWorkbenchSave(kind, entry) {
+    if (isUserSignedIn()) {
+      const bridge = getSyncBridge();
+      if (bridge && typeof bridge.saveWorkbenchEntry === 'function') {
+        Promise.resolve(bridge.saveWorkbenchEntry(kind, entry)).catch(() => {});
+      }
+      if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
+    } else if (!syncNudgeDismissed && els.syncNudgeBanner && getSyncBridge()) {
+      els.syncNudgeBanner.hidden = false;
+    }
+  }
+
+  function syncWorkbenchDelete(kind, clientId) {
+    if (!isUserSignedIn()) return;
+    const bridge = getSyncBridge();
+    if (bridge && typeof bridge.deleteWorkbenchEntry === 'function') {
+      Promise.resolve(bridge.deleteWorkbenchEntry(kind, clientId)).catch(() => {});
+    }
+  }
+
+  function recordActivityToday() {
+    const todayKey = getLocalDateKey();
+    if (!state.activityDates.includes(todayKey)) {
+      state.activityDates = sanitizeActivityDates([...state.activityDates, todayKey]);
+    }
+    const stats = computeStreakStats(state.activityDates, todayKey);
+    state.streakCurrent = stats.streakCurrent;
+    state.streakLongest = Math.max(state.streakLongest || 0, stats.streakLongest);
+    state.day = Math.max(1, state.streakCurrent || state.activityDates.length || 1);
+  }
+
+  function saveState(opts = {}) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_err) {
       // Storage unavailable; state remains live in memory
+    }
+    if (!opts || opts.skipCloud !== true) {
+      scheduleProfileSync();
     }
   }
 
@@ -4996,6 +5161,26 @@
     habitRingText: document.getElementById('habit-ring-text'),
     globalSoundBtn: document.getElementById('global-sound-btn'),
     stageSoundBtn: document.getElementById('stage-sound-btn'),
+    authSyncWrap: document.getElementById('auth-sync-wrap'),
+    authSyncBtn: document.getElementById('auth-sync-btn'),
+    authStatusDot: document.getElementById('auth-status-dot'),
+    authAvatar: document.getElementById('auth-avatar'),
+    authUserIcon: document.getElementById('auth-user-icon'),
+    authSyncLabel: document.getElementById('auth-sync-label'),
+    authPopover: document.getElementById('auth-popover'),
+    authPopoverSignedOut: document.getElementById('auth-popover-signed-out'),
+    authSigninAction: document.getElementById('auth-signin-action'),
+    authPopoverSignedIn: document.getElementById('auth-popover-signed-in'),
+    authPopoverAvatar: document.getElementById('auth-popover-avatar'),
+    authAccountName: document.getElementById('auth-account-name'),
+    authAccountEmail: document.getElementById('auth-account-email'),
+    authSyncStatusText: document.getElementById('auth-sync-status-text'),
+    authSignoutAction: document.getElementById('auth-signout-action'),
+    authPopoverError: document.getElementById('auth-popover-error'),
+    authBrowserLink: document.getElementById('auth-browser-link'),
+    syncNudgeBanner: document.getElementById('sync-nudge-banner'),
+    syncNudgeSignin: document.getElementById('sync-nudge-signin'),
+    syncNudgeDismiss: document.getElementById('sync-nudge-dismiss'),
 
     fpPartSwitch: document.getElementById('fp-part-switch'),
     fpPart1Tab: document.getElementById('fp-part1-tab'),
@@ -5707,7 +5892,18 @@
     // Daily Habit Ring
     els.habitRingFill.style.strokeDasharray = String(RING_CIRCUMFERENCE.toFixed(2));
     els.habitRingFill.style.strokeDashoffset = String((RING_CIRCUMFERENCE * (1 - pct)).toFixed(2));
-    els.habitRingText.textContent = `Day ${state.day} · ${doneCount}/${total} sessions`;
+    const streakLabel =
+      state.streakCurrent >= 2
+        ? `${state.streakCurrent}-day streak · ${doneCount}/${total}`
+        : `Day ${Math.max(1, state.streakCurrent || state.day || 1)} · ${doneCount}/${total} sessions`;
+    els.habitRingText.textContent = streakLabel;
+    const habitPill = els.habitRingText.closest('.habit-pill');
+    if (habitPill) {
+      habitPill.title =
+        state.streakLongest > 0
+          ? `Current streak: ${state.streakCurrent}d · Best: ${state.streakLongest}d · ${state.activityDates.length} active days`
+          : 'Daily practice progress';
+    }
 
     // Hero Card Copy
     const nextSession = getNextUnfinishedSession();
@@ -6203,6 +6399,17 @@
       delBtn.textContent = 'Remove';
       delBtn.setAttribute('aria-label', `Remove saved item: ${item.move}`);
       delBtn.addEventListener('click', () => {
+        const deletedKind = isSys2
+          ? 'savedSys2Blueprints'
+          : isSys
+          ? 'savedSystems'
+          : isSO2
+          ? 'savedSo2Maps'
+          : isSO
+          ? 'savedChains'
+          : isFP2
+          ? 'savedBreakdowns'
+          : 'savedPeels';
         if (isSys2) {
           state.savedSys2Blueprints = state.savedSys2Blueprints.filter((b) => b.id !== item.id);
         } else if (isSys) {
@@ -6217,6 +6424,7 @@
           state.savedPeels = state.savedPeels.filter((p) => p.id !== item.id);
         }
         saveState();
+        syncWorkbenchDelete(deletedKind, item.id);
         renderSavedItems();
       });
 
@@ -6347,9 +6555,11 @@
       sfx.click();
     } else {
       state.usedRules.push(key);
+      recordActivityToday();
       sfx.lock();
     }
     saveState();
+    renderHeaderAndHero();
     renderFieldGuide();
   }
 
@@ -8474,39 +8684,41 @@
       b.disabled = true;
     });
 
-    // Save progress immediately
+    // Save progress immediately and record today's streak activity
+    let newlyCompleted = false;
     if (activeSession.module === 'systems-thinking-part-2') {
       if (!state.completedSys2Ids.includes(activeSession.id)) {
         state.completedSys2Ids.push(activeSession.id);
-        saveState();
-        renderAll();
+        newlyCompleted = true;
       }
     } else if (activeSession.module === 'systems-thinking') {
       if (!state.completedSystemsIds.includes(activeSession.id)) {
         state.completedSystemsIds.push(activeSession.id);
-        saveState();
-        renderAll();
+        newlyCompleted = true;
       }
     } else if (activeSession.module === 'second-order-part-2') {
       if (!state.completedSo2Ids.includes(activeSession.id)) {
         state.completedSo2Ids.push(activeSession.id);
-        saveState();
-        renderAll();
+        newlyCompleted = true;
       }
     } else if (activeSession.module === 'second-order') {
       if (!state.completedSecondOrderIds.includes(activeSession.id)) {
         state.completedSecondOrderIds.push(activeSession.id);
-        saveState();
-        renderAll();
+        newlyCompleted = true;
       }
     } else if (activeSession.module === 'first-principles-part-2') {
       if (!state.completedFp2Ids.includes(activeSession.id)) {
         state.completedFp2Ids.push(activeSession.id);
-        saveState();
-        renderAll();
+        newlyCompleted = true;
       }
     } else if (!state.completedIds.includes(activeSession.id)) {
       state.completedIds.push(activeSession.id);
+      newlyCompleted = true;
+    }
+
+    const hadToday = state.activityDates.includes(getLocalDateKey());
+    recordActivityToday();
+    if (newlyCompleted || !hadToday) {
       saveState();
       renderAll();
     }
@@ -9225,8 +9437,9 @@
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const entry = {
-      id: `peel-${Date.now()}`,
+      id: makeEntryId('peel'),
       mode: applyMode,
       problem,
       gates: Array.from(applyFpGates),
@@ -9234,12 +9447,18 @@
       fact,
       move,
       test,
-      createdAt: new Date().toISOString()
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     state.savedPeels.unshift(entry);
-    if (state.savedPeels.length > 8) state.savedPeels = state.savedPeels.slice(0, 8);
+    if (state.savedPeels.length > WORKBENCH_MAX_ITEMS) {
+      state.savedPeels = state.savedPeels.slice(0, WORKBENCH_MAX_ITEMS);
+    }
+    recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedPeels', entry);
+    renderHeaderAndHero();
     renderSavedItems();
 
     sfx.celebrate();
@@ -9385,8 +9604,9 @@
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const entry = {
-      id: `chain-${Date.now()}`,
+      id: makeEntryId('chain'),
       mode: applySoMode,
       decision,
       gates: Array.from(applySoGates),
@@ -9400,12 +9620,18 @@
       h10mo,
       h10y,
       move,
-      createdAt: new Date().toISOString()
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     state.savedChains.unshift(entry);
-    if (state.savedChains.length > 8) state.savedChains = state.savedChains.slice(0, 8);
+    if (state.savedChains.length > WORKBENCH_MAX_ITEMS) {
+      state.savedChains = state.savedChains.slice(0, WORKBENCH_MAX_ITEMS);
+    }
+    recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedChains', entry);
+    renderHeaderAndHero();
     renderSavedItems();
 
     sfx.celebrate();
@@ -9515,8 +9741,9 @@
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const entry = {
-      id: `sys-${Date.now()}`,
+      id: makeEntryId('sys'),
       mode: applySysMode,
       problem,
       stock,
@@ -9525,12 +9752,18 @@
       bottleneck,
       level: applySysLevel,
       move,
-      createdAt: new Date().toISOString()
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     state.savedSystems.unshift(entry);
-    if (state.savedSystems.length > 8) state.savedSystems = state.savedSystems.slice(0, 8);
+    if (state.savedSystems.length > WORKBENCH_MAX_ITEMS) {
+      state.savedSystems = state.savedSystems.slice(0, WORKBENCH_MAX_ITEMS);
+    }
+    recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedSystems', entry);
+    renderHeaderAndHero();
     renderSavedItems();
 
     sfx.celebrate();
@@ -9688,10 +9921,11 @@
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const entry = {
-      id: `bd-${Date.now()}`,
+      id: makeEntryId('bd'),
       mode: applyFp2Mode,
-      date: new Date().toISOString().slice(0, 10),
+      date: nowIso.slice(0, 10),
       problem,
       goal,
       beliefs,
@@ -9701,12 +9935,19 @@
       stdRight,
       test,
       goIf,
-      dropIf
+      dropIf,
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     state.savedBreakdowns.unshift(entry);
-    if (state.savedBreakdowns.length > 8) state.savedBreakdowns = state.savedBreakdowns.slice(0, 8);
+    if (state.savedBreakdowns.length > WORKBENCH_MAX_ITEMS) {
+      state.savedBreakdowns = state.savedBreakdowns.slice(0, WORKBENCH_MAX_ITEMS);
+    }
+    recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedBreakdowns', entry);
+    renderHeaderAndHero();
     renderSavedItems();
 
     sfx.celebrate();
@@ -9840,10 +10081,11 @@
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const entry = {
-      id: `so2-${Date.now()}`,
+      id: makeEntryId('so2'),
       mode: applySo2Mode,
-      date: new Date().toISOString().slice(0, 10),
+      date: nowIso.slice(0, 10),
       decision,
       door: applySo2Door,
       reaction,
@@ -9851,12 +10093,19 @@
       guardrail,
       premortem,
       move,
-      tripwire
+      tripwire,
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     state.savedSo2Maps.unshift(entry);
-    if (state.savedSo2Maps.length > 8) state.savedSo2Maps = state.savedSo2Maps.slice(0, 8);
+    if (state.savedSo2Maps.length > WORKBENCH_MAX_ITEMS) {
+      state.savedSo2Maps = state.savedSo2Maps.slice(0, WORKBENCH_MAX_ITEMS);
+    }
+    recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedSo2Maps', entry);
+    renderHeaderAndHero();
     renderSavedItems();
 
     sfx.celebrate();
@@ -9982,10 +10231,11 @@
       return;
     }
 
+    const nowIso = new Date().toISOString();
     const entry = {
-      id: `sys2-${Date.now()}`,
+      id: makeEntryId('sys2'),
       mode: applySys2Mode,
-      date: new Date().toISOString().slice(0, 10),
+      date: nowIso.slice(0, 10),
       problem,
       archetype: applySys2Archetype,
       keystone,
@@ -9993,12 +10243,19 @@
       infoflow,
       lever: applySys2Lever,
       move,
-      slack
+      slack,
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
     state.savedSys2Blueprints.unshift(entry);
-    if (state.savedSys2Blueprints.length > 8) state.savedSys2Blueprints = state.savedSys2Blueprints.slice(0, 8);
+    if (state.savedSys2Blueprints.length > WORKBENCH_MAX_ITEMS) {
+      state.savedSys2Blueprints = state.savedSys2Blueprints.slice(0, WORKBENCH_MAX_ITEMS);
+    }
+    recordActivityToday();
     saveState();
+    syncWorkbenchSave('savedSys2Blueprints', entry);
+    renderHeaderAndHero();
     renderSavedItems();
 
     sfx.celebrate();
@@ -10102,6 +10359,9 @@
 
   function toggleTopicPopover(forceState) {
     const isOpen = typeof forceState === 'boolean' ? forceState : els.topicPopover.hidden;
+    if (isOpen && els.authPopover && !els.authPopover.hidden) {
+      toggleAuthPopover(false);
+    }
     els.topicPopover.hidden = !isOpen;
     els.topicBtn.setAttribute('aria-expanded', String(isOpen));
   }
@@ -10955,10 +11215,382 @@
     });
   }
 
+  // =========================================================================
+  // Optional Account & Cross-Device Sync UI (Zero-Friction, Strictly Opt-In)
+  // =========================================================================
+
+  let authBusy = false;
+
+  function toggleAuthPopover(forceState) {
+    if (!els.authPopover || !els.authSyncBtn) return;
+    const isOpen = typeof forceState === 'boolean' ? forceState : els.authPopover.hidden;
+    if (isOpen && els.topicPopover && !els.topicPopover.hidden) {
+      toggleTopicPopover(false);
+    }
+    els.authPopover.hidden = !isOpen;
+    els.authSyncBtn.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  function showAuthError(message, showBrowserLink = false, standaloneUrl = '') {
+    if (els.authPopoverError) {
+      els.authPopoverError.textContent = message || '';
+      els.authPopoverError.hidden = !message;
+    }
+    if (els.authBrowserLink) {
+      if (standaloneUrl) {
+        els.authBrowserLink.href = standaloneUrl;
+      }
+      els.authBrowserLink.hidden = !showBrowserLink;
+    }
+  }
+
+  function updateAuthUi(user) {
+    const bridge = getSyncBridge();
+    if (!els.authSyncWrap) return;
+
+    if (!bridge) {
+      els.authSyncWrap.hidden = true;
+      if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
+      return;
+    }
+    els.authSyncWrap.hidden = false;
+
+    const embedded = typeof bridge.isEmbedded === 'function' && bridge.isEmbedded();
+    const standaloneUrl =
+      typeof bridge.getStandaloneUrl === 'function'
+        ? bridge.getStandaloneUrl()
+        : window.location.href;
+    if (els.authBrowserLink && standaloneUrl) {
+      els.authBrowserLink.href = standaloneUrl;
+    }
+
+    if (user) {
+      els.authSyncBtn.classList.add('is-signed-in');
+      els.authSyncBtn.setAttribute(
+        'aria-label',
+        `Signed in as ${user.email || user.displayName || 'your Google account'}. Synced across devices.`
+      );
+      els.authSyncBtn.title = `Synced (${user.email || user.displayName || 'Google'})`;
+      if (els.authSyncLabel) els.authSyncLabel.textContent = 'Synced';
+      if (els.authStatusDot) els.authStatusDot.hidden = false;
+
+      if (user.photoURL && els.authAvatar) {
+        els.authAvatar.src = user.photoURL;
+        els.authAvatar.alt = user.displayName || 'Account avatar';
+        els.authAvatar.hidden = false;
+        if (els.authUserIcon) els.authUserIcon.hidden = true;
+      } else {
+        if (els.authAvatar) els.authAvatar.hidden = true;
+        if (els.authUserIcon) els.authUserIcon.hidden = false;
+      }
+
+      if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = true;
+      if (els.authPopoverSignedIn) els.authPopoverSignedIn.hidden = false;
+      if (els.authAccountName) {
+        els.authAccountName.textContent = user.displayName || 'Google Account';
+      }
+      if (els.authAccountEmail) {
+        els.authAccountEmail.textContent = user.email || '';
+      }
+      if (user.photoURL && els.authPopoverAvatar) {
+        els.authPopoverAvatar.src = user.photoURL;
+        els.authPopoverAvatar.alt = user.displayName || 'Account avatar';
+        els.authPopoverAvatar.hidden = false;
+      } else if (els.authPopoverAvatar) {
+        els.authPopoverAvatar.hidden = true;
+      }
+      if (els.authSyncStatusText) {
+        els.authSyncStatusText.textContent = 'Synced across devices';
+      }
+      if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
+      showAuthError('', false);
+    } else {
+      els.authSyncBtn.classList.remove('is-signed-in');
+      els.authSyncBtn.setAttribute('aria-label', 'Sign in with Google to sync progress across devices');
+      els.authSyncBtn.title = 'Sync progress across devices';
+      if (els.authSyncLabel) els.authSyncLabel.textContent = 'Sign in';
+      if (els.authStatusDot) els.authStatusDot.hidden = true;
+      if (els.authAvatar) els.authAvatar.hidden = true;
+      if (els.authUserIcon) els.authUserIcon.hidden = false;
+
+      if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = false;
+      if (els.authPopoverSignedIn) els.authPopoverSignedIn.hidden = true;
+      if (els.authBrowserLink) {
+        els.authBrowserLink.hidden = !embedded;
+      }
+    }
+  }
+
+  function applyRemoteTopic(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    const slug = remote.activeTopic;
+    if (slug === 'fp') {
+      state.activeTopic = 'first-principles';
+      state.activeFpPart = 1;
+    } else if (slug === 'fp2') {
+      state.activeTopic = 'first-principles';
+      state.activeFpPart = 2;
+    } else if (slug === 'so') {
+      state.activeTopic = 'second-order';
+      state.activeSoPart = 1;
+    } else if (slug === 'so2') {
+      state.activeTopic = 'second-order';
+      state.activeSoPart = 2;
+    } else if (slug === 'sys') {
+      state.activeTopic = 'systems-thinking';
+      state.activeSysPart = 1;
+    } else if (slug === 'sys2') {
+      state.activeTopic = 'systems-thinking';
+      state.activeSysPart = 2;
+    } else if (
+      slug === 'first-principles' ||
+      slug === 'second-order' ||
+      slug === 'systems-thinking'
+    ) {
+      state.activeTopic = slug;
+      if (remote.activeFpPart === 1 || remote.activeFpPart === 2) {
+        state.activeFpPart = remote.activeFpPart;
+      }
+      if (remote.activeSoPart === 1 || remote.activeSoPart === 2) {
+        state.activeSoPart = remote.activeSoPart;
+      }
+      if (remote.activeSysPart === 1 || remote.activeSysPart === 2) {
+        state.activeSysPart = remote.activeSysPart;
+      }
+    }
+  }
+
+  function applyRemoteMerge(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    isApplyingRemoteMerge = true;
+    try {
+      const validFpIds = new Set(FP_SESSIONS.map((s) => s.id));
+      const validFp2Ids = new Set(FP2_SESSIONS.map((s) => s.id));
+      const validSoIds = new Set(SO_SESSIONS.map((s) => s.id));
+      const validSo2Ids = new Set(SO2_SESSIONS.map((s) => s.id));
+      const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
+      const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
+      const mergeIds = (localArr, remoteArr, validSet) =>
+        Array.from(
+          new Set(
+            [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].filter(
+              (id) => validSet.has(id)
+            )
+          )
+        );
+      const mergeStrings = (localArr, remoteArr) =>
+        Array.from(
+          new Set(
+            [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].filter(
+              (s) => typeof s === 'string' && s.trim()
+            )
+          )
+        );
+
+      state.completedIds = mergeIds(state.completedIds, remote.completedIds, validFpIds);
+      state.completedFp2Ids = mergeIds(state.completedFp2Ids, remote.completedFp2Ids, validFp2Ids);
+      state.completedSecondOrderIds = mergeIds(
+        state.completedSecondOrderIds,
+        remote.completedSecondOrderIds,
+        validSoIds
+      );
+      state.completedSo2Ids = mergeIds(state.completedSo2Ids, remote.completedSo2Ids, validSo2Ids);
+      state.completedSystemsIds = mergeIds(
+        state.completedSystemsIds,
+        remote.completedSystemsIds,
+        validSysIds
+      );
+      state.completedSys2Ids = mergeIds(state.completedSys2Ids, remote.completedSys2Ids, validSys2Ids);
+
+      state.fp2UnlockedEarly = Boolean(state.fp2UnlockedEarly || remote.fp2UnlockedEarly);
+      state.so2UnlockedEarly = Boolean(state.so2UnlockedEarly || remote.so2UnlockedEarly);
+      state.sys2UnlockedEarly = Boolean(state.sys2UnlockedEarly || remote.sys2UnlockedEarly);
+      state.secondOrderUnlockedEarly = Boolean(
+        state.secondOrderUnlockedEarly || remote.secondOrderUnlockedEarly
+      );
+      state.systemsUnlockedEarly = Boolean(
+        state.systemsUnlockedEarly || remote.systemsUnlockedEarly
+      );
+
+      state.savedRules = mergeStrings(state.savedRules, remote.savedRules);
+      state.usedRules = mergeStrings(state.usedRules, remote.usedRules);
+
+      state.activityDates = sanitizeActivityDates([
+        ...state.activityDates,
+        ...(Array.isArray(remote.activityDates) ? remote.activityDates : [])
+      ]);
+      const stats = computeStreakStats(state.activityDates);
+      state.streakCurrent = stats.streakCurrent;
+      state.streakLongest = Math.max(
+        state.streakLongest || 0,
+        stats.streakLongest,
+        typeof remote.streakLongest === 'number' ? Math.floor(remote.streakLongest) : 0
+      );
+      state.day = Math.max(1, state.streakCurrent || state.activityDates.length || 1);
+
+      if (typeof remote.soundOn === 'boolean') {
+        state.soundOn = remote.soundOn;
+      }
+      if (!document.body.classList.contains('modal-open')) {
+        applyRemoteTopic(remote);
+      }
+
+      if (Array.isArray(remote.savedPeels)) {
+        state.savedPeels = sanitizeWorkbenchList(remote.savedPeels, 'peel');
+      }
+      if (Array.isArray(remote.savedBreakdowns)) {
+        state.savedBreakdowns = sanitizeWorkbenchList(remote.savedBreakdowns, 'bd');
+      }
+      if (Array.isArray(remote.savedChains)) {
+        state.savedChains = sanitizeWorkbenchList(remote.savedChains, 'chain');
+      }
+      if (Array.isArray(remote.savedSo2Maps)) {
+        state.savedSo2Maps = sanitizeWorkbenchList(remote.savedSo2Maps, 'so2');
+      }
+      if (Array.isArray(remote.savedSystems)) {
+        state.savedSystems = sanitizeWorkbenchList(remote.savedSystems, 'sys');
+      }
+      if (Array.isArray(remote.savedSys2Blueprints)) {
+        state.savedSys2Blueprints = sanitizeWorkbenchList(remote.savedSys2Blueprints, 'sys2');
+      }
+
+      saveState({ skipCloud: true });
+      syncSoundButtons();
+      renderHeaderAndHero();
+      renderPath();
+      renderSavedItems();
+      renderFieldGuide();
+      if (els.authSyncStatusText) {
+        els.authSyncStatusText.textContent = 'Synced across devices';
+      }
+    } finally {
+      isApplyingRemoteMerge = false;
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    const bridge = getSyncBridge();
+    if (!bridge || typeof bridge.signIn !== 'function' || authBusy) return;
+    authBusy = true;
+    showAuthError('', false);
+    if (els.authSigninAction) els.authSigninAction.disabled = true;
+    if (els.syncNudgeSignin) els.syncNudgeSignin.disabled = true;
+
+    try {
+      const res = await bridge.signIn();
+      if (res && res.ok) {
+        sfx.lock();
+        toggleAuthPopover(false);
+        return;
+      }
+      if (res && res.redirected) {
+        return;
+      }
+      const needsBrowser = Boolean(res && res.needsExternalBrowser);
+      const standaloneUrl =
+        (res && res.standaloneUrl) ||
+        (typeof bridge.getStandaloneUrl === 'function' ? bridge.getStandaloneUrl() : '');
+      const msg = needsBrowser
+        ? 'Pop-up sign-in is blocked in this view. Open Ground Truth in a full browser tab to sign in.'
+        : res && res.code === 'auth/popup-closed-by-user'
+        ? 'Sign-in was canceled. Your progress stays saved on this device.'
+        : 'Could not sign in right now. Your progress stays saved on this device.';
+      toggleAuthPopover(true);
+      showAuthError(msg, needsBrowser, standaloneUrl);
+    } catch (_err) {
+      toggleAuthPopover(true);
+      showAuthError(
+        'Could not sign in right now. Your progress stays saved on this device.',
+        typeof bridge.isEmbedded === 'function' && bridge.isEmbedded(),
+        typeof bridge.getStandaloneUrl === 'function' ? bridge.getStandaloneUrl() : ''
+      );
+    } finally {
+      authBusy = false;
+      if (els.authSigninAction) els.authSigninAction.disabled = false;
+      if (els.syncNudgeSignin) els.syncNudgeSignin.disabled = false;
+    }
+  }
+
+  async function handleGoogleSignOut() {
+    const bridge = getSyncBridge();
+    if (!bridge || typeof bridge.signOut !== 'function' || authBusy) return;
+    authBusy = true;
+    if (els.authSignoutAction) els.authSignoutAction.disabled = true;
+    try {
+      await bridge.signOut();
+      sfx.click();
+      toggleAuthPopover(false);
+    } catch (_err) {
+      showAuthError('Could not sign out right now. Please try again.', false);
+    } finally {
+      authBusy = false;
+      if (els.authSignoutAction) els.authSignoutAction.disabled = false;
+    }
+  }
+
+  function initCloudSync() {
+    const bridge = getSyncBridge();
+    if (!bridge) {
+      updateAuthUi(null);
+      return;
+    }
+    updateAuthUi(typeof bridge.getUser === 'function' ? bridge.getUser() : null);
+    if (typeof bridge.onAuthChange === 'function') {
+      bridge.onAuthChange((user) => {
+        updateAuthUi(user);
+      });
+    }
+    if (typeof bridge.startSync === 'function') {
+      bridge.startSync(() => state, applyRemoteMerge);
+    }
+  }
+
+  if (els.authSyncBtn) {
+    els.authSyncBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.click();
+      toggleAuthPopover();
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (
+      els.authPopover &&
+      !els.authPopover.hidden &&
+      !els.authPopover.contains(e.target) &&
+      !els.authSyncBtn.contains(e.target)
+    ) {
+      toggleAuthPopover(false);
+    }
+  });
+
+  if (els.authSigninAction) {
+    els.authSigninAction.addEventListener('click', handleGoogleSignIn);
+  }
+
+  if (els.authSignoutAction) {
+    els.authSignoutAction.addEventListener('click', handleGoogleSignOut);
+  }
+
+  if (els.syncNudgeSignin) {
+    els.syncNudgeSignin.addEventListener('click', handleGoogleSignIn);
+  }
+
+  if (els.syncNudgeDismiss) {
+    els.syncNudgeDismiss.addEventListener('click', () => {
+      sfx.click();
+      syncNudgeDismissed = true;
+      if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
+    });
+  }
+
   // Global Escape key closes any open modal/popover
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!els.topicPopover.hidden) {
+      if (els.authPopover && !els.authPopover.hidden) {
+        toggleAuthPopover(false);
+        if (els.authSyncBtn) els.authSyncBtn.focus();
+      } else if (!els.topicPopover.hidden) {
         toggleTopicPopover(false);
         els.topicBtn.focus();
       } else if (!els.sessionModal.hidden) {
@@ -11008,6 +11640,7 @@
   // =========================================================================
 
   renderAll();
+  initCloudSync();
 
   if (
     typeof navigator !== 'undefined' &&

@@ -1,17 +1,18 @@
 // Ground Truth service worker: caches core studio shell for offline use and lazily caches hero artwork. Never caches /api/ or /health.
-const CACHE = "ground-truth-v11";
+const CACHE = "ground-truth-v12";
 const ASSETS = [
   "./index.html",
-  "./styles.css?v=11",
-  "./app.js?v=11",
+  "./styles.css?v=12",
+  "./app.js?v=12",
   "./manifest.webmanifest",
   "./favicon-32.png",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./assets/react-bits-islands.css?v=11",
-  "./assets/react-bits-islands.js?v=11"
+  "./assets/firebase-sync.js?v=12",
+  "./assets/react-bits-islands.css?v=12",
+  "./assets/react-bits-islands.js?v=12"
 ];
 
 self.addEventListener("install", (event) => {

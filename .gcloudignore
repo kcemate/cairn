@@ -13,6 +13,7 @@ coverage/
 *.map
 *.d.ts
 *.tsbuildinfo
+src/
 react-bits-kit/
 functions/
 tests/
@@ -20,7 +21,10 @@ wrangler.toml
 README.md
 LICENSE
 package-lock.json
+bun.lock
 .firebaserc
+firebase-blueprint.json
+firestore.rules
 public/style.css
 public/course.js
 public/lessons.js

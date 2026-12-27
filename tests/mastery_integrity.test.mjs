@@ -66,6 +66,7 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
   const versionedFiles = [
     'react-bits-islands.css',
     'styles.css',
+    'firebase-sync.js',
     'app.js',
     'react-bits-islands.js'
   ];
@@ -78,6 +79,31 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
     assert.equal(htmlVer, expectedVer, `index.html version mismatch for ${file}`);
     assert.equal(swVer, expectedVer, `sw.js version mismatch for ${file}`);
   }
+});
+
+test('real date-based streaks, 100-item workbench cap, and opt-in sync hooks are wired cleanly', () => {
+  assert.match(appJs, /const WORKBENCH_MAX_ITEMS = 100;/, 'Workbench cap should be lifted to 100');
+  assert.doesNotMatch(
+    appJs,
+    /\.slice\(0,\s*8\)/,
+    'Legacy 8-item workbench cap should be removed from app.js'
+  );
+  assert.match(appJs, /activityDates/, 'activityDates missing in app.js');
+  assert.match(appJs, /computeStreakStats/, 'computeStreakStats missing in app.js');
+  assert.match(appJs, /recordActivityToday/, 'recordActivityToday missing in app.js');
+  assert.match(appJs, /window\.GroundTruthSync/, 'GroundTruthSync hook missing in app.js');
+  assert.match(appJs, /startSync\(/, 'startSync call missing in app.js');
+  assert.match(appJs, /saveWorkbenchEntry\(/, 'saveWorkbenchEntry call missing in app.js');
+  assert.match(appJs, /deleteWorkbenchEntry\(/, 'deleteWorkbenchEntry call missing in app.js');
+
+  // Verify zero internal cloud/tech-stack jargon appears in visible UI text in index.html
+  const bodyOnly = html.slice(html.indexOf('<body'), html.lastIndexOf('<script'));
+  const visibleText = bodyOnly.replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(
+    visibleText,
+    /\b(Firebase|Firestore|Cloud Run|GCP)\b/i,
+    'Visible UI copy in index.html must not expose underlying cloud stack names'
+  );
 });
 
 test('compiled react-bits-islands.js registers all Part 2 clay scenes', () => {

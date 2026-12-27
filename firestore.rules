@@ -1,0 +1,203 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection studioProfiles (ID: {userId} == Firebase Auth UID):
+//    - ownerId: string (required, immutable, == userId == request.auth.uid, size 1..128)
+//    - completedIds, completedFp2Ids, completedSecondOrderIds, completedSo2Ids,
+//      completedSystemsIds, completedSys2Ids: list of strings (required, size <= 50 each)
+//    - fp2UnlockedEarly, secondOrderUnlockedEarly, so2UnlockedEarly,
+//      systemsUnlockedEarly, sys2UnlockedEarly: bool (required)
+//    - savedRules, usedRules: list of strings (required, size <= 200 each)
+//    - activityDates: list of YYYY-MM-DD strings (required, size <= 400)
+//    - streakCurrent, streakLongest: int (required, 0..10000, streakLongest >= streakCurrent)
+//    - activeTopic: string enum ['fp', 'fp2', 'so', 'so2', 'sys', 'sys2'] (required)
+//    - soundOn: bool (required)
+//    - updatedAt: string ISO-8601 UTC timestamp (required, size 20..64)
+// 2. Collection workbenchEntries (ID: {uid}_{kind}_{clientId}):
+//    - ownerId: string (required, immutable, == request.auth.uid, size 1..128)
+//    - kind: string enum ['savedPeels', 'savedBreakdowns', 'savedChains', 'savedSo2Maps',
+//      'savedSystems', 'savedSys2Blueprints'] (required, immutable)
+//    - clientId: string (required, immutable, size 1..80, pattern ^[a-zA-Z0-9_-]+$)
+//    - title: string (required, size 1..240)
+//    - payloadJson: string (required, size 2..20000)
+//    - createdAt: string ISO-8601 UTC timestamp (required, immutable, size 20..64)
+//    - updatedAt: string ISO-8601 UTC timestamp (required, size 20..64)
+//
+// Access Matrix:
+// - /studioProfiles/{userId}:
+//   - get: owner (request.auth.uid == userId)
+//   - list: denied (client only fetches its own doc by UID)
+//   - create: owner (ownerId == userId == request.auth.uid) + isValidStudioProfile
+//   - update: owner + isValidStudioProfile + ownerId immutable
+//   - delete: owner
+// - /workbenchEntries/{entryId}:
+//   - get, list: owner (resource.data.ownerId == request.auth.uid; aligned with where('ownerId', '==', user.uid))
+//   - create: owner (ownerId == request.auth.uid, deterministic doc ID) + isValidWorkbenchEntry
+//   - update: owner + isValidWorkbenchEntry + ownerId/kind/clientId/createdAt immutable
+//   - delete: owner (resource.data.ownerId == request.auth.uid)
+// - All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string
+        && val.size() >= 20
+        && val.size() <= 64
+        && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}.*Z$');
+    }
+
+    function isValidStringList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    function isValidTopic(topic) {
+      return topic is string && topic in ['fp', 'fp2', 'so', 'so2', 'sys', 'sys2'];
+    }
+
+    function isValidWorkbenchKind(kind) {
+      return kind is string && kind in [
+        'savedPeels',
+        'savedBreakdowns',
+        'savedChains',
+        'savedSo2Maps',
+        'savedSystems',
+        'savedSys2Blueprints'
+      ];
+    }
+
+    function isValidStudioProfile(data) {
+      let allowedFields = [
+        'ownerId',
+        'completedIds',
+        'completedFp2Ids',
+        'completedSecondOrderIds',
+        'completedSo2Ids',
+        'completedSystemsIds',
+        'completedSys2Ids',
+        'fp2UnlockedEarly',
+        'secondOrderUnlockedEarly',
+        'so2UnlockedEarly',
+        'systemsUnlockedEarly',
+        'sys2UnlockedEarly',
+        'savedRules',
+        'usedRules',
+        'activityDates',
+        'streakCurrent',
+        'streakLongest',
+        'activeTopic',
+        'soundOn',
+        'updatedAt'
+      ];
+      return hasRequiredFields(data, allowedFields)
+        && hasOnlyAllowedFields(data, allowedFields)
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && isValidStringList(data.completedIds, 50)
+        && isValidStringList(data.completedFp2Ids, 50)
+        && isValidStringList(data.completedSecondOrderIds, 50)
+        && isValidStringList(data.completedSo2Ids, 50)
+        && isValidStringList(data.completedSystemsIds, 50)
+        && isValidStringList(data.completedSys2Ids, 50)
+        && data.fp2UnlockedEarly is bool
+        && data.secondOrderUnlockedEarly is bool
+        && data.so2UnlockedEarly is bool
+        && data.systemsUnlockedEarly is bool
+        && data.sys2UnlockedEarly is bool
+        && isValidStringList(data.savedRules, 200)
+        && isValidStringList(data.usedRules, 200)
+        && isValidStringList(data.activityDates, 400)
+        && data.streakCurrent is int
+        && data.streakCurrent >= 0
+        && data.streakCurrent <= 10000
+        && data.streakLongest is int
+        && data.streakLongest >= 0
+        && data.streakLongest <= 10000
+        && data.streakLongest >= data.streakCurrent
+        && isValidTopic(data.activeTopic)
+        && data.soundOn is bool
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkbenchEntry(data) {
+      let allowedFields = [
+        'ownerId',
+        'kind',
+        'clientId',
+        'title',
+        'payloadJson',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(data, allowedFields)
+        && hasOnlyAllowedFields(data, allowedFields)
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && isValidWorkbenchKind(data.kind)
+        && data.clientId is string
+        && data.clientId.size() >= 1
+        && data.clientId.size() <= 80
+        && data.clientId.matches('^[a-zA-Z0-9_-]+$')
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 240
+        && data.payloadJson is string
+        && data.payloadJson.size() >= 2
+        && data.payloadJson.size() <= 20000
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    match /studioProfiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidStudioProfile(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidStudioProfile(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId']);
+      allow delete: if isOwner(userId);
+    }
+
+    match /workbenchEntries/{entryId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidWorkbenchEntry(request.resource.data)
+        && entryId == request.auth.uid + '_' + request.resource.data.kind + '_' + request.resource.data.clientId;
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidWorkbenchEntry(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'kind', 'clientId', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

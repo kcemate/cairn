@@ -23,8 +23,8 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#FBF6EC">
-  <link rel="stylesheet" href="./assets/react-bits-islands.css?v=11">
-  <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./assets/react-bits-islands.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=12">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -166,6 +166,64 @@
             <path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
           </svg>
         </button>
+
+        <!-- Optional Account & Cross-Device Sync -->
+        <div class="auth-sync-wrap" id="auth-sync-wrap">
+          <button
+            type="button"
+            class="auth-sync-btn"
+            id="auth-sync-btn"
+            aria-expanded="false"
+            aria-controls="auth-popover"
+            aria-label="Sign in with Google to sync progress across devices"
+            title="Sync progress across devices"
+          >
+            <span class="auth-status-dot" id="auth-status-dot" aria-hidden="true" hidden></span>
+            <img class="auth-avatar" id="auth-avatar" src="" alt="" width="22" height="22" referrerpolicy="no-referrer" hidden>
+            <svg class="icon-xs auth-user-icon" id="auth-user-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="6.8" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M4.2 16.2c.9-2.8 3.2-4.2 5.8-4.2s4.9 1.4 5.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="auth-sync-label" id="auth-sync-label">Sign in</span>
+          </button>
+
+          <div class="auth-popover" id="auth-popover" hidden role="region" aria-label="Account sync">
+            <div class="auth-popover-signed-out" id="auth-popover-signed-out">
+              <p class="auth-popover-title">Sync progress across devices</p>
+              <p class="auth-popover-sub">Keep your streaks, saved rules, and Apply briefs backed up across phone and desktop. Optional—your work stays saved here either way.</p>
+              <button type="button" class="btn-tactile btn-emerald btn-sm-tactile auth-signin-action" id="auth-signin-action">
+                <span>Sign in with Google</span>
+              </button>
+            </div>
+
+            <div class="auth-popover-signed-in" id="auth-popover-signed-in" hidden>
+              <div class="auth-account-row">
+                <img class="auth-popover-avatar" id="auth-popover-avatar" src="" alt="" width="34" height="34" referrerpolicy="no-referrer" hidden>
+                <div class="auth-account-meta">
+                  <span class="auth-account-name" id="auth-account-name">Signed in</span>
+                  <span class="auth-account-email" id="auth-account-email"></span>
+                </div>
+              </div>
+              <div class="auth-sync-status-row">
+                <span class="auth-status-dot is-synced" aria-hidden="true"></span>
+                <span class="auth-sync-status-text" id="auth-sync-status-text">Synced across devices</span>
+              </div>
+              <button type="button" class="btn-tactile btn-cream btn-sm-tactile auth-signout-action" id="auth-signout-action">
+                <span>Sign out</span>
+              </button>
+            </div>
+
+            <p class="auth-popover-error" id="auth-popover-error" role="status" aria-live="polite" hidden></p>
+            <a
+              class="auth-browser-link"
+              id="auth-browser-link"
+              href="https://ground-truth.cloud.run/"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >Open in Browser to Sign In</a>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -340,6 +398,13 @@
           </div>
 
           <div class="saved-peels" id="saved-peels" hidden>
+            <div class="sync-nudge-banner" id="sync-nudge-banner" hidden role="status" aria-live="polite">
+              <span class="sync-nudge-copy">Saved on this browser. Keep your briefs backed up across devices?</span>
+              <div class="sync-nudge-actions">
+                <button type="button" class="sync-nudge-signin" id="sync-nudge-signin">Sign in with Google</button>
+                <button type="button" class="sync-nudge-dismiss" id="sync-nudge-dismiss" aria-label="Dismiss sync reminder">Not now</button>
+              </div>
+            </div>
             <div class="saved-peels-head">
               <h3 class="saved-peels-title" id="saved-peels-title">Your saved ground truths</h3>
               <span class="saved-count" id="saved-count">0 saved</span>
@@ -2187,7 +2252,8 @@
     </div>
   </div>
 
-  <script src="./app.js?v=11" defer></script>
-  <script src="./assets/react-bits-islands.js?v=11" defer></script>
+  <script src="./assets/firebase-sync.js?v=12" defer></script>
+  <script src="./app.js?v=12" defer></script>
+  <script src="./assets/react-bits-islands.js?v=12" defer></script>
 </body>
 </html>

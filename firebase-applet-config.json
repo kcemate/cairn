@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyDoDqdONuOpS_CaW1M52XxZI3vnI49fxGQ",
+  "appId": "1:394670623627:web:a188d71863a7ea5dd57d8e",
+  "authDomain": "iron-kite-85zxv.firebaseapp.com",
+  "messagingSenderId": "394670623627",
+  "projectId": "iron-kite-85zxv",
+  "projectNumber": "394670623627",
+  "storageBucket": "iron-kite-85zxv.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "ground-truth-db"
+}

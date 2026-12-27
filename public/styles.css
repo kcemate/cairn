@@ -4892,6 +4892,266 @@ input {
 }
 
 /* ==========================================================================
+   Optional Account & Cross-Device Sync Pill, Popover & Apply Nudge
+   ========================================================================== */
+
+.auth-sync-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.auth-sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 2px 8px rgba(92, 58, 26, 0.06);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s, background 0.2s;
+}
+
+.auth-sync-btn:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 5px 14px rgba(92, 58, 26, 0.1);
+}
+
+.auth-sync-btn.is-signed-in {
+  background: var(--emerald-soft);
+  border-color: rgba(38, 155, 108, 0.28);
+  color: var(--emerald-ink);
+  padding: 5px 12px 5px 8px;
+}
+
+.auth-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(38, 155, 108, 0.35);
+  flex-shrink: 0;
+}
+
+.auth-user-icon {
+  color: var(--ink-secondary);
+}
+
+.auth-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(38, 155, 108, 0.2);
+  flex-shrink: 0;
+}
+
+.auth-status-dot.is-syncing {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 183, 59, 0.28);
+}
+
+.auth-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(304px, calc(100vw - 24px));
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 65;
+  animation: popIn 0.22s var(--ease-spring);
+}
+
+.auth-popover[hidden] {
+  display: none;
+}
+
+.auth-popover-signed-out,
+.auth-popover-signed-in {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.auth-popover-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.auth-popover-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.auth-account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.auth-popover-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(38, 155, 108, 0.35);
+  flex-shrink: 0;
+}
+
+.auth-account-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.auth-account-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.auth-account-email {
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.auth-sync-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: var(--emerald-soft);
+  color: var(--emerald-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.auth-signin-action,
+.auth-signout-action {
+  width: 100%;
+  justify-content: center;
+}
+
+.auth-popover-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--tangerine-soft);
+  color: var(--tangerine-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.auth-browser-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 750;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.16s var(--ease-out), border-color 0.16s;
+}
+
+.auth-browser-link:hover {
+  background: var(--surface-warm);
+  border-color: var(--tangerine-lip);
+}
+
+/* Gentle non-blocking sync nudge shown after saving an Apply brief while signed out */
+.sync-nudge-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(38, 155, 108, 0.24);
+}
+
+.sync-nudge-copy {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--emerald-ink);
+  line-height: 1.38;
+}
+
+.sync-nudge-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sync-nudge-signin {
+  padding: 6px 12px;
+  min-height: 34px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--emerald-btn);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-out), transform 0.16s;
+}
+
+.sync-nudge-signin:hover {
+  background: var(--emerald-btn-top);
+}
+
+.sync-nudge-dismiss {
+  padding: 6px 10px;
+  min-height: 34px;
+  border: 1px solid rgba(21, 102, 69, 0.22);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--emerald-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sync-nudge-dismiss:hover {
+  background: var(--surface);
+}
+
+/* ==========================================================================
    Responsive — Tablet & Mobile (390×844 verified zero horizontal overflow)
    ========================================================================== */
 
@@ -5298,6 +5558,29 @@ input {
 
   .habit-text {
     font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .auth-sync-btn,
+  .auth-sync-btn.is-signed-in {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 9px;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .auth-sync-label {
+    display: none;
+  }
+
+  .auth-popover {
+    right: 0;
+    width: min(296px, calc(100vw - 24px));
   }
 }
 
