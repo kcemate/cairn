@@ -267,6 +267,30 @@ input {
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
+  flex-shrink: 0;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.brand-tagline {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 1080px) {
+  .brand-divider,
+  .brand-tagline {
+    display: none;
+  }
 }
 
 /* Topic Switcher Pill + Popover */
