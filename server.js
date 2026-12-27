@@ -370,7 +370,7 @@ server.on('error', (err) => {
 
 server.listen(PORT, HOST, () => {
   const displayUrl = process.env.K_SERVICE ? `http://${HOST}:${PORT}` : `http://localhost:${PORT}`;
-  console.log(`Ground Truth listening on ${displayUrl} (${STATIC_ASSETS.size} static assets preloaded)`);
+  console.log(`Cairn listening on ${displayUrl} (${STATIC_ASSETS.size} static assets preloaded)`);
 });
 
 function shutdown() {

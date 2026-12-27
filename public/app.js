@@ -8767,7 +8767,7 @@
 
     els.spotlightRuleText.innerHTML = '';
     const strong = document.createElement('strong');
-    strong.textContent = 'Ground Truth Rule: ';
+    strong.textContent = 'Cairn Rule: ';
     els.spotlightRuleText.append(strong, document.createTextNode(item.rule));
 
     els.spotlightRevealBtn.hidden = guideSpotlightRevealed;
@@ -8814,7 +8814,7 @@
 
   function shareRuleCard(item, bundle, triggerBtn, labelEl) {
     sfx.lock();
-    const quoteText = `Ground Truth (${bundle.topicLabel} · Rule #${item.num}): ${item.title} — “${item.rule}”`;
+    const quoteText = `Cairn (${bundle.topicLabel} · Rule #${item.num}): ${item.title} — “${item.rule}”`;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(quoteText).catch(() => {});
     }
@@ -8972,7 +8972,7 @@
       ctx.fillStyle = '#594E44';
       ctx.fillText(item.catLabel, pad + 48, footerY + 10);
 
-      const brandLabel = 'Ground Truth';
+      const brandLabel = 'Cairn';
       const brandW = ctx.measureText(brandLabel).width;
       ctx.fillStyle = '#9A3F0E';
       ctx.fillText(brandLabel, pad + cardW - 48 - brandW, footerY + 10);
@@ -9263,7 +9263,7 @@
 
       const backKicker = document.createElement('span');
       backKicker.className = 'rule-back-kicker';
-      backKicker.textContent = `Ground Truth · #${item.num}`;
+      backKicker.textContent = `Cairn · #${item.num}`;
 
       const backHeadRight = document.createElement('div');
       backHeadRight.className = 'rule-head-actions';
@@ -11728,7 +11728,7 @@
       : isFP2
       ? 'First Principles Part 2'
       : 'First Principles';
-    const text = `Ground Truth (${activeSession.scenario}): "${activeSession.takeaway}" — ${tag} ${activeSession.step}/${total}`;
+    const text = `Cairn (${activeSession.scenario}): "${activeSession.takeaway}" — ${tag} ${activeSession.step}/${total}`;
 
     copyPlainText(text, () => {
       sfx.lock();
@@ -12063,7 +12063,7 @@
     ctx.fillStyle = '#594E44';
     ctx.fillText(`${activeSession.domain} · ${activeSession.scenario}`, pad + 48, footerY + 10);
 
-    const brandLabel = 'Ground Truth';
+    const brandLabel = 'Cairn';
     const brandW = ctx.measureText(brandLabel).width;
     ctx.fillStyle = '#9A3F0E';
     ctx.fillText(brandLabel, pad + cardW - 48 - brandW, footerY + 10);
@@ -14902,7 +14902,7 @@
       const msg = isCanceledByUser
         ? 'Sign-in was canceled. Your progress stays saved on this device.'
         : needsBrowser
-        ? 'Pop-up sign-in is blocked in this view. Open Ground Truth in a full browser tab to sign in.'
+        ? 'Pop-up sign-in is blocked in this view. Open Cairn in a full browser tab to sign in.'
         : 'Could not sign in right now. Your progress stays saved on this device.';
       toggleAuthPopover(true);
       showAuthError(msg, needsBrowser, standaloneUrl);

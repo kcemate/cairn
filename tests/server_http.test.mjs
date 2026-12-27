@@ -73,7 +73,7 @@ describe('server.js HTTP, compression, ETag/304, security headers & SEO', () => 
         stderr += d.toString();
       });
       proc.stdout.on('data', (d) => {
-        if (d.toString().includes('Ground Truth listening on')) {
+        if (d.toString().includes('Cairn listening on')) {
           clearTimeout(timeout);
           resolve();
         }

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Ground Truth — Mental Models Studio",
-  "short_name": "Ground Truth",
-  "description": "Practice First Principles, Second-Order Thinking, and Systems Thinking in two minutes a day and apply them to work and personal life.",
+  "name": "Cairn — Mental Models Studio",
+  "short_name": "Cairn",
+  "description": "Practice First Principles, Second-Order Thinking, Systems Thinking, and Game Theory in two minutes a day and apply them to work and personal life.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

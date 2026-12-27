@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="./public/icon-192.png" alt="Ground Truth mark" width="76" height="76" />
+<img src="./public/icon-192.png" alt="Cairn mark" width="76" height="76" />
 
-# Ground Truth
+# Cairn
 
 **Learn mental models in 2 minutes a day—and use them on real work and personal decisions.**
 
 An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)**, **Second-Order Thinking (Part 1 & Part 2)**, **Systems Thinking (Part 1 & Part 2)**, and **Game Theory (Part 1 & Part 2)**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 119-rule Pocket Field Guide, daily streak tracking, personal Apply & Mastery workbenches, offline PWA support, and strictly opt-in Google Sign-In cross-device sync.
 
-**Live Studio:** [https://ground-truth.cloud.run](https://ground-truth.cloud.run)
+**Live Studio:** [https://cairn-studio.cloud.run](https://cairn-studio.cloud.run)
 
-[![Live Studio](https://img.shields.io/badge/Live-ground--truth.cloud.run-269B6C?style=flat-square)](https://ground-truth.cloud.run)
+[![Live Studio](https://img.shields.io/badge/Live-cairn--studio.cloud.run-269B6C?style=flat-square)](https://cairn-studio.cloud.run)
 [![Modules](https://img.shields.io/badge/Modules-8%20Interactive%20Paths-FF7A30?style=flat-square)](./public/app.js)
 [![Field Guide](https://img.shields.io/badge/Field%20Guide-119%20Flip%20Cards-1B7D56?style=flat-square)](./public/index.html)
 [![3D Scenes](https://img.shields.io/badge/3D%20Clay-9%20Three.js%20Scenes-F5B73B?style=flat-square&labelColor=221F1C)](./react-bits-kit/src/islands.jsx)
@@ -21,11 +21,11 @@ An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)
 
 ---
 
-## Why Ground Truth?
+## Why Cairn?
 
 Most mental-model content is passive reading—you nod along on Sunday and fall back into autopilot by Monday morning.
 
-**Ground Truth** turns classic decision-making frameworks into short, hands-on sessions you can finish in two minutes:
+**Cairn** turns classic decision-making frameworks into short, hands-on sessions you can finish in two minutes:
 
 - **No walls of theory.** Every lesson centers on one concrete work or personal moment with three realistic choices—never telegraphed strawmen.
 - **Physical clay metaphors.** Peel borrowed assumptions off a stack, tip a 3-domino consequence chain, dive beneath a 3-tier system iceberg, or spin a magnetic clay compass.
@@ -153,7 +153,7 @@ Seven bespoke, real-time WebGL matte-clay scenes with procedural bump/roughness 
 
 ## Architecture
 
-Ground Truth keeps the core application lightweight vanilla HTML/CSS/JS served by a zero-dependency Node.js HTTP server (`server.js`), while isolating React + Three.js + React Bits into a precompiled island bundle (`public/assets/react-bits-islands.*`) and Firebase Auth/Firestore sync into a precompiled browser bundle (`public/assets/firebase-sync.js`).
+Cairn keeps the core application lightweight vanilla HTML/CSS/JS served by a zero-dependency Node.js HTTP server (`server.js`), while isolating React + Three.js + React Bits into a precompiled island bundle (`public/assets/react-bits-islands.*`) and Firebase Auth/Firestore sync into a precompiled browser bundle (`public/assets/firebase-sync.js`).
 
 ```text
 ground-truth/
@@ -165,10 +165,10 @@ ground-truth/
 ├── public/                        # Static studio served by server.js
 │   ├── index.html                 # App shell, OG/Twitter/canonical tags, S-curve path, Apply modals, Field Guide
 │   ├── styles.css                 # Sunlit Studio design tokens, 3D flip deck, auth UI, responsive breakpoints
-│   ├── app.js                     # All 6 curricula (30 stones, 91 rules), streaks, workbenches, sync, PNG exporter
+│   ├── app.js                     # All 8 curricula (40 stones, 119 rules), streaks, workbenches, sync, PNG exporter
 │   ├── sw.js                      # Offline PWA service worker (network-first HTML, stale-while-revalidate assets)
 │   ├── manifest.webmanifest       # Standalone PWA manifest
-│   ├── robots.txt & sitemap.xml   # Search indexing & sitemap for https://ground-truth.cloud.run
+│   ├── robots.txt & sitemap.xml   # Search indexing & sitemap for https://cairn-studio.cloud.run
 │   └── assets/
 │       ├── firebase-sync.js       # Compiled Firebase Auth & Firestore sync bundle
 │       ├── react-bits-islands.*   # Compiled Three.js clay scenes + ClickSpark island bundle
@@ -180,7 +180,11 @@ ground-truth/
 │       ├── SunlitClayScene.jsx
 │       ├── FirstPrinciplesPart2ClayScene.jsx
 │       ├── SecondOrderClayScene.jsx
+│       ├── SecondOrderPart2ClayScene.jsx
 │       ├── SystemsClayScene.jsx
+│       ├── SystemsPart2ClayScene.jsx
+│       ├── GameTheoryClayScene.jsx
+│       ├── GameTheoryPart2ClayScene.jsx
 │       └── ApplyCompassClayScene.jsx
 ├── functions/api/                 # Optional Cloudflare Pages Functions (Workers AI coach & practice APIs)
 ├── tests/                         # Unit, HTTP, sync/streak, integrity, and Playwright E2E test suites
@@ -236,14 +240,14 @@ node --check server.js && node --check public/app.js && npm test
 python3 tests/e2e_platform.py
 
 # Non-destructive live QA against the hosted deployment
-python3 tests/e2e_platform.py --live https://ground-truth.cloud.run
+python3 tests/e2e_platform.py --live https://cairn-studio.cloud.run
 ```
 
 ---
 
 ## Deploying to Google Cloud Run
 
-Ground Truth is deployed live at [https://ground-truth.cloud.run](https://ground-truth.cloud.run) using Node.js direct source upload (`--no-build`) and Cloud Firestore security rules:
+Cairn is deployed live at [https://cairn-studio.cloud.run](https://cairn-studio.cloud.run) using Node.js direct source upload (`--no-build`) and Cloud Firestore security rules:
 
 ```bash
 # Release Firestore security rules
