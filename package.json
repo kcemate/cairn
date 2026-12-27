@@ -2,10 +2,11 @@
   "name": "ground-truth",
   "version": "1.0.0",
   "description": "Interactive 2-minute mental models studio for First Principles, Second-Order Thinking, and Systems Thinking.",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
+    "start": "node server.js",
     "dev": "python3 -m http.server 8788 --directory public",
-    "test": "node --test tests/app_core.test.mjs"
+    "test": "node --test tests/app_core.test.mjs && node tests/mastery_integrity.test.mjs"
   },
   "keywords": [
     "mental-models",

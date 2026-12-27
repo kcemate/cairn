@@ -1,31 +1,26 @@
-// Ground Truth service worker: caches the static studio for offline use. Never caches /api/.
-const CACHE = "ground-truth-v10";
+// Ground Truth service worker: caches core studio shell for offline use and lazily caches hero artwork. Never caches /api/ or /health.
+const CACHE = "ground-truth-v11";
 const ASSETS = [
-  "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=11",
+  "./app.js?v=11",
   "./manifest.webmanifest",
   "./favicon-32.png",
   "./icon-192.png",
   "./icon-512.png",
+  "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./assets/react-bits-islands.css",
-  "./assets/react-bits-islands.js?v=10",
-  "./assets/sunlit-hero.jpg",
-  "./assets/sunlit-fp2-hero.jpg",
-  "./assets/sunlit-second-order-hero.jpg",
-  "./assets/sunlit-so2-hero.jpg",
-  "./assets/sunlit-systems-hero.jpg",
-  "./assets/sunlit-sys2-hero.jpg",
-  "./assets/sunlit-apply.jpg"
+  "./assets/react-bits-islands.css?v=11",
+  "./assets/react-bits-islands.js?v=11"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) =>
+        Promise.all(ASSETS.map((asset) => cache.add(new Request(asset, { cache: "reload" }))))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -44,23 +39,52 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) {
+  if (
+    req.method !== "GET" ||
+    url.origin !== location.origin ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname === "/health"
+  ) {
     return;
   }
-  // Network-first with offline cache fallback.
+
+  const isHtmlRequest =
+    req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html");
+
+  if (isHtmlRequest) {
+    // Network-first for HTML navigations with offline cache fallback.
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(CACHE).then((cache) => cache.put("./index.html", copy)));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for static assets and lazily cached hero artwork.
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() =>
-        caches
-          .match(req)
-          .then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
-      )
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(CACHE).then((cache) => cache.put(req, copy)));
+          }
+          return res;
+        })
+        .catch(() => cached);
+
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+      return networkFetch;
+    })
   );
 });

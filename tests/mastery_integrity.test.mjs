@@ -37,8 +37,14 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
   const assetListMatch = swJs.match(/const ASSETS = \[([\s\S]*?)\];/);
   assert.ok(assetListMatch, 'ASSETS array missing in sw.js');
   const paths = [...assetListMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(paths.includes('./assets/sunlit-so2-hero.jpg'), 'sunlit-so2-hero.jpg missing from sw.js');
-  assert.ok(paths.includes('./assets/sunlit-sys2-hero.jpg'), 'sunlit-sys2-hero.jpg missing from sw.js');
+  assert.ok(paths.includes('./icon-maskable-512.png'), 'icon-maskable-512.png missing from sw.js');
+  assert.ok(!paths.includes('./'), 'sw.js should not duplicate ./ alongside ./index.html');
+  assert.match(swJs, /cache:\s*["']reload["']/, 'sw.js install should fetch with cache: reload');
+  assert.match(
+    appJs,
+    /serviceWorker\.register\(['"]\/sw\.js['"]\)/,
+    'public/app.js must register /sw.js'
+  );
 
   for (const raw of paths) {
     if (raw === './') continue;
@@ -47,11 +53,31 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
     assert.ok(fs.existsSync(abs), `Asset listed in sw.js does not exist: ${clean}`);
   }
 
-  // Verify cache-bust version matches between index.html and sw.js
-  const htmlVer = html.match(/react-bits-islands\.js\?v=(\d+)/)?.[1];
-  const swVer = swJs.match(/react-bits-islands\.js\?v=(\d+)/)?.[1];
-  assert.ok(htmlVer && swVer, 'Cache-busting query string missing');
-  assert.equal(htmlVer, swVer, 'index.html and sw.js cache-busting versions must match');
+  // Verify all hero fallback JPEGs referenced in index.html exist on disk (cached lazily by sw.js)
+  const fallbackImgs = [...html.matchAll(/\.\/assets\/sunlit-[a-z0-9-]+\.jpg/g)].map((m) => m[0]);
+  assert.ok(fallbackImgs.includes('./assets/sunlit-so2-hero.jpg'), 'sunlit-so2-hero.jpg missing from index.html');
+  assert.ok(fallbackImgs.includes('./assets/sunlit-sys2-hero.jpg'), 'sunlit-sys2-hero.jpg missing from index.html');
+  for (const imgPath of new Set(fallbackImgs)) {
+    const clean = imgPath.replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.join(publicDir, clean)), `Hero fallback missing on disk: ${clean}`);
+  }
+
+  // Verify cache-bust version matches between index.html and sw.js across all versioned CSS/JS assets
+  const versionedFiles = [
+    'react-bits-islands.css',
+    'styles.css',
+    'app.js',
+    'react-bits-islands.js'
+  ];
+  const expectedVer = html.match(/react-bits-islands\.js\?v=(\d+)/)?.[1];
+  assert.ok(expectedVer, 'Cache-busting query string missing in index.html');
+  for (const file of versionedFiles) {
+    const re = new RegExp(`${file.replace('.', '\\.')}\\?v=(\\d+)`);
+    const htmlVer = html.match(re)?.[1];
+    const swVer = swJs.match(re)?.[1];
+    assert.equal(htmlVer, expectedVer, `index.html version mismatch for ${file}`);
+    assert.equal(swVer, expectedVer, `sw.js version mismatch for ${file}`);
+  }
 });
 
 test('compiled react-bits-islands.js registers all Part 2 clay scenes', () => {
