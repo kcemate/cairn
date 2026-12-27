@@ -5785,15 +5785,28 @@
     switchModulePart(part, opts);
   }
 
+  function setSvgHidden(el, hidden) {
+    if (!el) return;
+    const hide = Boolean(hidden);
+    el.toggleAttribute('hidden', hide);
+    el.style.display = hide ? 'none' : '';
+  }
+
   function syncSoundButtons() {
     [els.globalSoundBtn, els.stageSoundBtn].forEach((btn) => {
       if (!btn) return;
+      const isMuted = !state.soundOn;
       btn.setAttribute('aria-pressed', String(state.soundOn));
       btn.setAttribute('aria-label', state.soundOn ? 'Sound effects on' : 'Sound effects muted');
+      btn.setAttribute(
+        'title',
+        state.soundOn ? 'Sound effects on — tap to mute' : 'Sound effects muted — tap to unmute'
+      );
+      btn.classList.toggle('is-muted', isMuted);
       const onIcon = btn.querySelector('.sound-on-icon');
       const offIcon = btn.querySelector('.sound-off-icon');
-      if (onIcon) onIcon.hidden = !state.soundOn;
-      if (offIcon) offIcon.hidden = state.soundOn;
+      setSvgHidden(onIcon, isMuted);
+      setSvgHidden(offIcon, !isMuted);
     });
   }
 
@@ -5887,8 +5900,8 @@
     // Popover Row 2: Second-Order Thinking
     els.topicSoRow.classList.toggle('is-active', isSO);
     els.topicSoRow.classList.toggle('is-locked', !soUnlocked);
-    els.topicSoLockSvg.hidden = soUnlocked;
-    els.topicSoRippleSvg.hidden = !soUnlocked;
+    setSvgHidden(els.topicSoLockSvg, soUnlocked);
+    setSvgHidden(els.topicSoRippleSvg, !soUnlocked);
     els.topicSoIcon.className = `topic-option-icon ${soUnlocked ? 'is-emerald' : 'is-gold'}`;
 
     if (soUnlocked) {
@@ -5905,8 +5918,8 @@
     // Popover Row 3: Systems Thinking
     els.topicSysRow.classList.toggle('is-active', isSys);
     els.topicSysRow.classList.toggle('is-locked', !sysUnlocked);
-    els.topicSysLockSvg.hidden = sysUnlocked;
-    els.topicSysLoopSvg.hidden = !sysUnlocked;
+    setSvgHidden(els.topicSysLockSvg, sysUnlocked);
+    setSvgHidden(els.topicSysLoopSvg, !sysUnlocked);
     els.topicSysIcon.className = `topic-option-icon ${sysUnlocked ? 'is-emerald' : 'is-gold'}`;
 
     if (sysUnlocked) {
@@ -6108,8 +6121,8 @@
       const unlocked = isFp2Unlocked();
       els.portalTitle.textContent = 'First Principles · Part 2: Mastery';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
-      els.portalLockIcon.hidden = unlocked;
-      els.portalStarIcon.hidden = !unlocked;
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
       els.portalDesc.textContent = unlocked
         ? 'Unlocked — Wright Brothers, McLean, Fosbury, Ohno, Feynman & the Breakdown'
         : `Unlocks after all ${FP_SESSIONS.length} Part 1 stones — or preview now`;
@@ -6118,8 +6131,8 @@
       const unlocked = isSecondOrderUnlocked();
       els.portalTitle.textContent = 'Second-Order Thinking';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
-      els.portalLockIcon.hidden = unlocked;
-      els.portalStarIcon.hidden = !unlocked;
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
       els.portalDesc.textContent = unlocked
         ? 'Unlocked — trace 2nd and 3rd ripples across 5 stones'
         : `Unlocks after all ${FP_SESSIONS.length} First Principles stones — or preview now`;
@@ -6128,8 +6141,8 @@
       const unlocked = isSo2Unlocked();
       els.portalTitle.textContent = 'Second-Order · Part 2: Mastery';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
-      els.portalLockIcon.hidden = unlocked;
-      els.portalStarIcon.hidden = !unlocked;
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
       els.portalDesc.textContent = unlocked
         ? 'Unlocked — Haifa fine, Goodhart’s Law, Type 1/2 Doors, Chesterton’s Fence & Pre-Mortems'
         : `Unlocks after all ${SO_SESSIONS.length} Part 1 stones — or preview now`;
@@ -6138,8 +6151,8 @@
       const unlocked = isSystemsUnlocked();
       els.portalTitle.textContent = 'Systems Thinking';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
-      els.portalLockIcon.hidden = unlocked;
-      els.portalStarIcon.hidden = !unlocked;
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
       els.portalDesc.textContent = unlocked
         ? 'Unlocked — spot hidden loops, bottlenecks, and leverage points'
         : `Unlocks after all ${SO_SESSIONS.length} Second-Order stones — or preview now`;
@@ -6148,8 +6161,8 @@
       const unlocked = isSys2Unlocked();
       els.portalTitle.textContent = 'Systems Thinking · Part 2: Mastery';
       els.portalBtn.classList.toggle('is-unlocked', unlocked);
-      els.portalLockIcon.hidden = unlocked;
-      els.portalStarIcon.hidden = !unlocked;
+      setSvgHidden(els.portalLockIcon, unlocked);
+      setSvgHidden(els.portalStarIcon, !unlocked);
       els.portalDesc.textContent = unlocked
         ? 'Unlocked — Yellowstone wolves, Beer Game bullwhip, Shifting the Burden, Commons & Meadows'
         : `Unlocks after all ${SYS_SESSIONS.length} Part 1 stones — or preview now`;
@@ -6157,8 +6170,8 @@
     } else {
       els.portalTitle.textContent = 'Inversion';
       els.portalBtn.classList.toggle('is-unlocked', allDone);
-      els.portalLockIcon.hidden = allDone;
-      els.portalStarIcon.hidden = !allDone;
+      setSvgHidden(els.portalLockIcon, allDone);
+      setSvgHidden(els.portalStarIcon, !allDone);
       els.portalDesc.textContent = allDone
         ? 'Ready to preview — flip hard problems backwards'
         : `Unlocks after all ${SYS2_SESSIONS.length} Systems Mastery stones`;
@@ -11423,18 +11436,18 @@
         els.authAvatar.onerror = () => {
           els.authAvatar.hidden = true;
           els.authAvatar.removeAttribute('src');
-          if (els.authUserIcon) els.authUserIcon.hidden = false;
+          setSvgHidden(els.authUserIcon, false);
         };
         els.authAvatar.src = user.photoURL;
         els.authAvatar.alt = user.displayName || 'Account avatar';
         els.authAvatar.hidden = false;
-        if (els.authUserIcon) els.authUserIcon.hidden = true;
+        setSvgHidden(els.authUserIcon, true);
       } else {
         if (els.authAvatar) {
           els.authAvatar.hidden = true;
           els.authAvatar.removeAttribute('src');
         }
-        if (els.authUserIcon) els.authUserIcon.hidden = false;
+        setSvgHidden(els.authUserIcon, false);
       }
 
       if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = true;
@@ -11476,7 +11489,7 @@
         els.authPopoverAvatar.hidden = true;
         els.authPopoverAvatar.removeAttribute('src');
       }
-      if (els.authUserIcon) els.authUserIcon.hidden = false;
+      setSvgHidden(els.authUserIcon, false);
 
       if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = false;
       if (els.authPopoverSignedIn) els.authPopoverSignedIn.hidden = true;

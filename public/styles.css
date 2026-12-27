@@ -508,6 +508,20 @@ input {
   transform: scale(0.94);
 }
 
+.icon-btn.is-muted,
+.stage-sound-btn.is-muted {
+  background: #F4EAE0;
+  color: #9A8C7F;
+  border-color: rgba(154, 140, 127, 0.28);
+  box-shadow: none;
+}
+
+.icon-btn.is-muted:hover,
+.stage-sound-btn.is-muted:hover {
+  background: #EFE2D5;
+  color: var(--ink-secondary);
+}
+
 /* ==========================================================================
    Page Shell & Tactile 3D Push-Down Buttons
    ========================================================================== */
