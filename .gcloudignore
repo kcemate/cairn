@@ -30,3 +30,5 @@ public/course.js
 public/lessons.js
 public/js/
 public/_headers
+.agents/
+PROJECT.md

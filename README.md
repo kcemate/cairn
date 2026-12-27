@@ -6,8 +6,11 @@
 
 **Learn mental models in 2 minutes a day—and use them on real work and personal decisions.**
 
-An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)**, **Second-Order Thinking (Part 1 & Part 2)**, and **Systems Thinking (Part 1 & Part 2)**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 91-rule Pocket Field Guide, and personal Apply & One-Page Mastery workbenches.
+An interactive, tactile learning studio for **First Principles (Part 1 & Part 2)**, **Second-Order Thinking (Part 1 & Part 2)**, and **Systems Thinking (Part 1 & Part 2)**. Built with real-time 3D matte-clay WebGL scenes, single-story interactive exercises, a 91-rule Pocket Field Guide, daily streak tracking, personal Apply & One-Page Mastery workbenches, offline PWA support, and strictly opt-in Google Sign-In cross-device sync.
 
+**Live Studio:** [https://ground-truth.cloud.run](https://ground-truth.cloud.run)
+
+[![Live Studio](https://img.shields.io/badge/Live-ground--truth.cloud.run-269B6C?style=flat-square)](https://ground-truth.cloud.run)
 [![Modules](https://img.shields.io/badge/Modules-6%20Interactive%20Paths-FF7A30?style=flat-square)](./public/app.js)
 [![Field Guide](https://img.shields.io/badge/Field%20Guide-91%20Flip%20Cards-1B7D56?style=flat-square)](./public/index.html)
 [![3D Scenes](https://img.shields.io/badge/3D%20Clay-7%20Three.js%20Scenes-F5B73B?style=flat-square&labelColor=221F1C)](./react-bits-kit/src/islands.jsx)
@@ -121,27 +124,35 @@ Seven bespoke, real-time WebGL matte-clay scenes with procedural bump/roughness 
 - **Direct Action & Shareable PNG Cards:** Jump straight from any rule into the pre-seeded **Apply** workbench, or export a `1080×1080` matte-clay quote PNG card for Slack, X, or iMessage.
 
 ### Built for Speed, Craft & Privacy
-- **Zero-account local persistence:** Progress, streaks, saved rules, and personal Apply notes live in `localStorage`—works immediately on first load.
-- **Offline-first PWA:** Network-first service worker (`public/sw.js`) caches the full studio and clay artwork for offline sessions.
-- **Responsive & accessible:** Verified across desktop (`1440×900`), mobile (`390×844`, zero horizontal overflow), keyboard navigation, and `prefers-reduced-motion`.
+- **Instant zero-account start + opt-in cross-device sync:** Progress, daily streaks, saved Pocket Field Guide rules, and up to **100 saved Apply briefs per studio** work immediately in `localStorage` with zero login wall. Optionally sign in with Google from the top bar to losslessly merge and sync across phone and desktop via Cloud Firestore with strict per-user security rules (`firestore.rules`).
+- **Real date-based daily streaks:** DST- and cross-timezone-safe daily streak tracking updates automatically when you finish stones, practice Field Guide rules, or save Apply workbenches.
+- **Fast production delivery & offline-first PWA:** Hosted on Google Cloud Run (`server.js`) with startup in-memory Brotli/Gzip compression, encoding-scoped SHA-256 `ETag`/`304` caching, hardened CSP/COOP/HSTS headers, SEO & Open Graph metadata, progressive hero JPEGs, and an active offline service worker (`public/sw.js`).
+- **Responsive & accessible:** Verified end-to-end with Playwright across desktop (`1440×900`), tablet (`768×1024`), and mobile (`390×844`, zero horizontal overflow), keyboard navigation (`Escape`, `inert` flipped card faces), and `prefers-reduced-motion`.
 
 ---
 
 ## Architecture
 
-Ground Truth keeps the core application lightweight vanilla HTML/CSS/JS while isolating React + Three.js + React Bits into a single precompiled declarative island bundle (`public/assets/react-bits-islands.*`).
+Ground Truth keeps the core application lightweight vanilla HTML/CSS/JS served by a zero-dependency Node.js HTTP server (`server.js`), while isolating React + Three.js + React Bits into a precompiled island bundle (`public/assets/react-bits-islands.*`) and Firebase Auth/Firestore sync into a precompiled browser bundle (`public/assets/firebase-sync.js`).
 
 ```text
 ground-truth/
-├── public/                        # Static studio served directly (GitHub / Cloudflare Pages / here.now)
-│   ├── index.html                 # App shell, S-curve path, Apply modals, Pocket Field Guide
-│   ├── styles.css                 # Sunlit Studio design tokens, 3D flip deck, responsive breakpoints
-│   ├── app.js                     # All 6 curricula (30 stones, 91 rules), state, sound FX, PNG exporter
-│   ├── sw.js                      # Network-first offline PWA service worker
-│   ├── _headers                   # Strict CSP & security headers for Cloudflare Pages
+├── server.js                      # Zero-dependency Node.js Cloud Run server (Brotli/Gzip, ETags, CSP/COOP, /health)
+├── src/
+│   └── firebase-sync.js           # Opt-in Google Sign-In & Firestore sync client (compiled via bun build)
+├── firestore.rules                # Audited per-user Firestore security rules (default deny, owner isolation)
+├── firebase-blueprint.json        # Firestore schema contract (/studioProfiles, /workbenchEntries)
+├── public/                        # Static studio served by server.js
+│   ├── index.html                 # App shell, OG/Twitter/canonical tags, S-curve path, Apply modals, Field Guide
+│   ├── styles.css                 # Sunlit Studio design tokens, 3D flip deck, auth UI, responsive breakpoints
+│   ├── app.js                     # All 6 curricula (30 stones, 91 rules), streaks, workbenches, sync, PNG exporter
+│   ├── sw.js                      # Offline PWA service worker (network-first HTML, stale-while-revalidate assets)
+│   ├── manifest.webmanifest       # Standalone PWA manifest
+│   ├── robots.txt & sitemap.xml   # Search indexing & sitemap for https://ground-truth.cloud.run
 │   └── assets/
+│       ├── firebase-sync.js       # Compiled Firebase Auth & Firestore sync bundle
 │       ├── react-bits-islands.*   # Compiled Three.js clay scenes + ClickSpark island bundle
-│       └── sunlit-*.jpg           # High-res matte-clay renders (reduced-motion fallbacks & PNG share art)
+│       └── sunlit-*.jpg           # Optimized progressive matte-clay renders (fallbacks & PNG share art)
 ├── react-bits-kit/                # Source workspace for 3D Three.js clay scenes & React Bits islands
 │   ├── src/islands.jsx            # Declarative [data-rb-*] island hydration & MutationObserver switcher
 │   └── src/components/
@@ -152,27 +163,35 @@ ground-truth/
 │       ├── SystemsClayScene.jsx
 │       └── ApplyCompassClayScene.jsx
 ├── functions/api/                 # Optional Cloudflare Pages Functions (Workers AI coach & practice APIs)
-├── tests/                         # Core Node unit test suite
-└── wrangler.toml                  # Cloudflare Pages & KV configuration template
+├── tests/                         # Unit, HTTP, sync/streak, integrity, and Playwright E2E test suites
+│   ├── app_core.test.mjs          # Core curriculum & store unit tests
+│   ├── server_http.test.mjs       # HTTP compression, ETag/304, cache matrix, CSP/COOP & SEO integration tests
+│   ├── sync_and_streaks.test.mjs  # Date-based streaks, merge/offline safety, bundle & firestore.rules contract tests
+│   ├── mastery_integrity.test.mjs # DOM/SW/curriculum/asset integrity checks
+│   └── e2e_platform.py            # Full local & live (--live) Playwright E2E platform suite
+├── .gcloudignore                  # Direct-upload Cloud Run exclusions
+└── wrangler.toml                  # Optional Cloudflare Pages & KV configuration template
 ```
 
 ---
 
 ## Getting Started
 
-### 1. Run the Studio Locally (Zero Dependencies)
+### 1. Run the Production Server Locally (Zero Runtime Dependencies)
 
 ```bash
-python3 -m http.server 8788 --directory public
+npm start
 ```
 
-Open [http://localhost:8788](http://localhost:8788).
+Open [http://localhost:8080](http://localhost:8080) (or pass `PORT=8788 npm start`).
 
-### 2. Run with Cloudflare Pages Functions (Optional AI Endpoints)
+### 2. Rebuild the Firebase Sync Bundle
+
+If you edit `src/firebase-sync.js`:
 
 ```bash
-npm install
-npx wrangler pages dev public
+bun install
+npm run build:firebase
 ```
 
 ### 3. Rebuild the 3D Clay / React Bits Bundle
@@ -187,22 +206,38 @@ npm run build
 
 Vite outputs the compiled IIFE bundle directly to `public/assets/react-bits-islands.js` and `public/assets/react-bits-islands.css`.
 
-### 4. Run Tests & Syntax Checks
+### 4. Run Tests & End-to-End Verification
 
 ```bash
-node --check public/app.js && npm test
+# Syntax, unit, HTTP server, sync/streak, and studio integrity checks
+node --check server.js && node --check public/app.js && npm test
+
+# Full Playwright end-to-end suite against a local server
+python3 tests/e2e_platform.py
+
+# Non-destructive live QA against the hosted deployment
+python3 tests/e2e_platform.py --live https://ground-truth.cloud.run
 ```
 
 ---
 
-## Deploying to Cloudflare Pages
+## Deploying to Google Cloud Run
 
-1. Replace `YOUR_KV_NAMESPACE_ID` in [`wrangler.toml`](./wrangler.toml) with your Cloudflare KV namespace ID locally *(never commit real namespace IDs)*.
-2. Deploy the `public/` directory:
+Ground Truth is deployed live at [https://ground-truth.cloud.run](https://ground-truth.cloud.run) using Node.js direct source upload (`--no-build`) and Cloud Firestore security rules:
 
 ```bash
-npx wrangler pages deploy public --project-name ground-truth-coach
+# Release Firestore security rules
+gcloud alpha firebase security-rules release "cloud.firestore/<DATABASE_ID>" \
+  --source=firestore.rules --project="<PROJECT_ID>" --quiet
+
+# Deploy the Node.js static server directly to Cloud Run
+gcloud alpha run deploy ground-truth \
+  --project="<PROJECT_ID>" \
+  --source . --no-build --base-image=nodejs24 --run-upload \
+  --region=us-east1 --allow-unauthenticated --quiet
 ```
+
+*(Optional Cloudflare Pages deployment: replace `YOUR_KV_NAMESPACE_ID` in [`wrangler.toml`](./wrangler.toml) locally and run `npx wrangler pages deploy public --project-name ground-truth-coach`.)*
 
 ---
 

@@ -1,13 +1,13 @@
 {
   "name": "ground-truth",
   "version": "1.0.0",
-  "description": "Interactive 2-minute mental models studio for First Principles, Second-Order Thinking, and Systems Thinking.",
+  "description": "Interactive 2-minute mental models studio — learn and apply First Principles, Second-Order, and Systems Thinking with tactile 3D matte-clay scenes, offline PWA support, daily streaks, and opt-in cross-device sync.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "python3 -m http.server 8788 --directory public",
     "build:firebase": "bun build src/firebase-sync.js --outfile=public/assets/firebase-sync.js --target=browser --format=iife --minify",
-    "test": "node --test tests/app_core.test.mjs && node tests/mastery_integrity.test.mjs"
+    "test": "node --test tests/app_core.test.mjs tests/server_http.test.mjs tests/sync_and_streaks.test.mjs && node tests/mastery_integrity.test.mjs"
   },
   "keywords": [
     "mental-models",
@@ -15,7 +15,9 @@
     "second-order-thinking",
     "systems-thinking",
     "threejs",
-    "pwa"
+    "pwa",
+    "cloud-run",
+    "firestore"
   ],
   "author": "Kyle Cemate",
   "license": "MIT",

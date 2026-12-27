@@ -133,12 +133,12 @@ function getSecurityHeaders(req) {
   const isHttps = isHttpsRequest(req);
   const cspParts = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' https://apis.google.com",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+    "img-src 'self' data: blob: https://*.googleusercontent.com",
     "font-src 'self'",
-    "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com",
-    "frame-src 'self' https://iron-kite-85zxv.firebaseapp.com https://accounts.google.com",
+    "connect-src 'self' https://apis.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com",
+    "frame-src 'self' https://iron-kite-85zxv.firebaseapp.com https://accounts.google.com https://apis.google.com",
     "manifest-src 'self'",
     "worker-src 'self'",
     "object-src 'none'",
@@ -321,7 +321,7 @@ const server = http.createServer((req, res) => {
     ETag: etag,
   };
 
-  if (asset.compressible) {
+  if (asset.br || asset.gz) {
     responseHeaders.Vary = 'Accept-Encoding';
   }
   if (encoding) {

@@ -4605,6 +4605,8 @@
 
   const WORKBENCH_MAX_ITEMS = 100;
   const ACTIVITY_DATE_MAX = 400;
+  const MAX_STREAK_VALUE = 10000;
+  const MAX_RULES_LIST = 200;
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const SAFE_ID_RE = /^[a-zA-Z0-9_-]+$/;
 
@@ -4615,15 +4617,29 @@
     return `${y}-${m}-${d}`;
   }
 
+  function isValidCalendarDate(key) {
+    if (typeof key !== 'string' || !DATE_KEY_RE.test(key)) return false;
+    const [y, m, d] = key.split('-').map(Number);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+
   function dateKeyToDayIndex(key) {
     const [y, m, d] = key.split('-').map(Number);
     return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
   }
 
+  function clampStreakValue(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(MAX_STREAK_VALUE, Math.floor(n));
+  }
+
   function sanitizeActivityDates(arr) {
     if (!Array.isArray(arr)) return [];
     const unique = Array.from(
-      new Set(arr.filter((d) => typeof d === 'string' && DATE_KEY_RE.test(d)))
+      new Set(arr.filter((d) => isValidCalendarDate(d)))
     ).sort();
     return unique.length > ACTIVITY_DATE_MAX ? unique.slice(-ACTIVITY_DATE_MAX) : unique;
   }
@@ -4644,12 +4660,19 @@
         run = 1;
       }
     }
-    const todayIdx = dateKeyToDayIndex(todayKey);
-    const lastIdx = indices[indices.length - 1];
+    const safeTodayKey = isValidCalendarDate(todayKey) ? todayKey : getLocalDateKey();
+    const todayIdx = dateKeyToDayIndex(safeTodayKey);
+    let anchorIdx = -1;
+    for (let i = indices.length - 1; i >= 0; i--) {
+      if (indices[i] <= todayIdx + 1) {
+        anchorIdx = i;
+        break;
+      }
+    }
     let current = 0;
-    if (lastIdx === todayIdx || lastIdx === todayIdx - 1) {
+    if (anchorIdx >= 0 && indices[anchorIdx] >= todayIdx - 1) {
       current = 1;
-      for (let i = indices.length - 2; i >= 0; i--) {
+      for (let i = anchorIdx - 1; i >= 0; i--) {
         if (indices[i + 1] - indices[i] === 1) {
           current += 1;
         } else {
@@ -4657,7 +4680,9 @@
         }
       }
     }
-    return { streakCurrent: current, streakLongest: longest };
+    const streakCurrent = clampStreakValue(current);
+    const streakLongest = Math.max(clampStreakValue(longest), streakCurrent);
+    return { streakCurrent, streakLongest };
   }
 
   function makeEntryId(prefix) {
@@ -4720,7 +4745,8 @@
       activityDates: [],
       streakCurrent: 0,
       streakLongest: 0,
-      day: 1
+      day: 1,
+      updatedAt: ''
     };
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -4738,19 +4764,19 @@
       const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
       const sanitizeIds = (arr, validSet) =>
         Array.isArray(arr) ? Array.from(new Set(arr.filter((id) => validSet.has(id)))) : [];
-      const sanitizeStringList = (arr) =>
-        Array.isArray(arr) ? Array.from(new Set(arr.filter((k) => typeof k === 'string'))) : [];
+      const sanitizeStringList = (arr, maxItems = MAX_RULES_LIST) =>
+        Array.isArray(arr)
+          ? Array.from(new Set(arr.filter((k) => typeof k === 'string' && k.trim()))).slice(0, maxItems)
+          : [];
       const activityDates = sanitizeActivityDates(parsed.activityDates);
       const computed = computeStreakStats(activityDates);
       const streakLongest = Math.max(
         computed.streakLongest,
-        typeof parsed.streakLongest === 'number' && parsed.streakLongest >= 0
-          ? Math.floor(parsed.streakLongest)
-          : 0
+        clampStreakValue(parsed.streakLongest)
       );
       const day = Math.max(
         1,
-        computed.streakCurrent || activityDates.length || (typeof parsed.day === 'number' ? parsed.day : 1)
+        computed.streakCurrent || activityDates.length || (typeof parsed.day === 'number' && Number.isFinite(parsed.day) ? parsed.day : 1)
       );
       return {
         activeTopic: validTopic,
@@ -4775,12 +4801,13 @@
         savedSo2Maps: sanitizeWorkbenchList(parsed.savedSo2Maps, 'so2'),
         savedSystems: sanitizeWorkbenchList(parsed.savedSystems, 'sys'),
         savedSys2Blueprints: sanitizeWorkbenchList(parsed.savedSys2Blueprints, 'sys2'),
-        savedRules: sanitizeStringList(parsed.savedRules),
-        usedRules: sanitizeStringList(parsed.usedRules),
+        savedRules: sanitizeStringList(parsed.savedRules, MAX_RULES_LIST),
+        usedRules: sanitizeStringList(parsed.usedRules, MAX_RULES_LIST),
         activityDates,
         streakCurrent: computed.streakCurrent,
         streakLongest,
-        day
+        day,
+        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : ''
       };
     } catch (_err) {
       return fallback;
@@ -4839,17 +4866,21 @@
     }
     const stats = computeStreakStats(state.activityDates, todayKey);
     state.streakCurrent = stats.streakCurrent;
-    state.streakLongest = Math.max(state.streakLongest || 0, stats.streakLongest);
+    state.streakLongest = Math.max(clampStreakValue(state.streakLongest), stats.streakLongest);
     state.day = Math.max(1, state.streakCurrent || state.activityDates.length || 1);
   }
 
   function saveState(opts = {}) {
+    const skipCloud = Boolean(opts && opts.skipCloud === true);
+    if (!skipCloud) {
+      state.updatedAt = new Date().toISOString();
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_err) {
       // Storage unavailable; state remains live in memory
     }
-    if (!opts || opts.skipCloud !== true) {
+    if (!skipCloud) {
       scheduleProfileSync();
     }
   }
@@ -6641,12 +6672,42 @@
     return svg;
   }
 
+  const shareBtnResetTimers = new WeakMap();
+
+  function truncateCanvasLine(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let trimmed = text.trim();
+    while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
+      trimmed = trimmed.slice(0, -1).trimEnd();
+    }
+    return `${trimmed}…`;
+  }
+
   function shareRuleCard(item, bundle, triggerBtn, labelEl) {
     sfx.lock();
     const quoteText = `Ground Truth (${bundle.topicLabel} · Rule #${item.num}): ${item.title} — “${item.rule}”`;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(quoteText).catch(() => {});
     }
+
+    const markButtonSaved = () => {
+      if (!triggerBtn || !labelEl) return;
+      if (!triggerBtn.dataset.defaultLabel) {
+        triggerBtn.dataset.defaultLabel = labelEl.textContent || 'Share';
+      }
+      const prevTimer = shareBtnResetTimers.get(triggerBtn);
+      if (prevTimer) {
+        window.clearTimeout(prevTimer);
+      }
+      triggerBtn.classList.add('is-done');
+      labelEl.textContent = 'Card saved!';
+      const nextTimer = window.setTimeout(() => {
+        shareBtnResetTimers.delete(triggerBtn);
+        triggerBtn.classList.remove('is-done');
+        labelEl.textContent = triggerBtn.dataset.defaultLabel || 'Share';
+      }, 2000);
+      shareBtnResetTimers.set(triggerBtn, nextTimer);
+    };
 
     const finalizePng = (loadedImg) => {
       const W = 1080;
@@ -6663,6 +6724,7 @@
       const pad = 48;
       const cardW = W - pad * 2;
       const cardH = H - pad * 2;
+      const contentMaxW = cardW - 96;
       ctx.save();
       ctx.shadowColor = 'rgba(92, 58, 26, 0.14)';
       ctx.shadowBlur = 40;
@@ -6678,7 +6740,7 @@
       ctx.roundRect(pad, pad, cardW, cardH, 40);
       ctx.clip();
 
-      const artH = 340;
+      const artH = 330;
       if (loadedImg && loadedImg.naturalWidth > 0) {
         const imgRatio = loadedImg.naturalWidth / loadedImg.naturalHeight;
         const boxRatio = cardW / artH;
@@ -6716,27 +6778,60 @@
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#9A3F0E';
       ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
-      ctx.fillText(item.title, pad + 48, pad + artH + 40);
+      const safeTitle = truncateCanvasLine(ctx, item.title, contentMaxW);
+      ctx.fillText(safeTitle, pad + 48, pad + artH + 36, contentMaxW);
 
       ctx.fillStyle = '#221F1C';
-      ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
-      const ruleLines = wrapCanvasLines(ctx, `“${item.rule}”`, cardW - 96);
-      let y = pad + artH + 88;
-      ruleLines.slice(0, 5).forEach((line) => {
-        ctx.fillText(line, pad + 48, y);
-        y += 48;
-      });
-
-      ctx.fillStyle = '#594E44';
-      ctx.font = '600 23px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
-      const exLines = wrapCanvasLines(ctx, item.example, cardW - 96);
-      let exY = Math.min(y + 18, pad + cardH - 180);
-      exLines.slice(0, 2).forEach((line) => {
-        ctx.fillText(line, pad + 48, exY);
-        exY += 34;
+      let ruleFontSize = 36;
+      let ruleLineH = 46;
+      ctx.font = `800 ${ruleFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif`;
+      let ruleLines = wrapCanvasLines(ctx, `“${item.rule}”`, contentMaxW);
+      if (ruleLines.length > 5) {
+        ruleFontSize = 31;
+        ruleLineH = 40;
+        ctx.font = `800 ${ruleFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif`;
+        ruleLines = wrapCanvasLines(ctx, `“${item.rule}”`, contentMaxW);
+      }
+      const visibleRuleLines = ruleLines.slice(0, 5);
+      if (ruleLines.length > 5) {
+        visibleRuleLines[4] = truncateCanvasLine(ctx, visibleRuleLines[4], contentMaxW);
+      }
+      let y = pad + artH + 82;
+      visibleRuleLines.forEach((line) => {
+        ctx.fillText(line, pad + 48, y, contentMaxW);
+        y += ruleLineH;
       });
 
       const footerY = pad + cardH - 76;
+      const exMaxBottom = footerY - 26;
+      ctx.fillStyle = '#594E44';
+      let exFontSize = 23;
+      let exLineH = 32;
+      ctx.font = `600 ${exFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif`;
+      let exLines = wrapCanvasLines(ctx, item.example, contentMaxW);
+      let exStartY = y + 18;
+      if (exStartY + Math.min(exLines.length, 3) * exLineH > exMaxBottom) {
+        exFontSize = 21;
+        exLineH = 29;
+        ctx.font = `600 ${exFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif`;
+        exLines = wrapCanvasLines(ctx, item.example, contentMaxW);
+        exStartY = Math.min(y + 14, exMaxBottom - Math.min(exLines.length, 3) * exLineH);
+      }
+      const maxExLines = Math.max(1, Math.min(3, Math.floor((exMaxBottom - exStartY) / exLineH)));
+      const visibleExLines = exLines.slice(0, maxExLines);
+      if (exLines.length > maxExLines) {
+        visibleExLines[maxExLines - 1] = truncateCanvasLine(
+          ctx,
+          visibleExLines[maxExLines - 1],
+          contentMaxW
+        );
+      }
+      let exY = exStartY;
+      visibleExLines.forEach((line) => {
+        ctx.fillText(line, pad + 48, exY, contentMaxW);
+        exY += exLineH;
+      });
+
       ctx.strokeStyle = 'rgba(94, 67, 42, 0.14)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -6763,7 +6858,12 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        markButtonSaved();
       } catch (_err) {
+        if (loadedImg !== null) {
+          finalizePng(null);
+          return;
+        }
         // Clipboard text already copied as graceful fallback
       }
     };
@@ -6773,16 +6873,6 @@
     img.onload = () => finalizePng(img);
     img.onerror = () => finalizePng(null);
     img.src = bundle.artSrc;
-
-    if (triggerBtn && labelEl) {
-      const prev = labelEl.textContent;
-      triggerBtn.classList.add('is-done');
-      labelEl.textContent = 'Card saved!';
-      window.setTimeout(() => {
-        triggerBtn.classList.remove('is-done');
-        labelEl.textContent = prev;
-      }, 2000);
-    }
   }
 
   function renderFieldGuide() {
@@ -6936,6 +7026,8 @@
       // --- FRONT FACE ---
       const front = document.createElement('div');
       front.className = 'rule-face rule-face-front';
+      front.inert = flipped;
+      front.setAttribute('aria-hidden', String(flipped));
 
       const head = document.createElement('div');
       head.className = 'rule-card-head';
@@ -7006,10 +7098,20 @@
 
       front.append(head, title, ex, cue);
 
+      // --- BACK FACE ---
+      const back = document.createElement('div');
+      back.className = 'rule-face rule-face-back';
+      back.inert = !flipped;
+      back.setAttribute('aria-hidden', String(!flipped));
+
       const flipToBack = () => {
         sfx.click();
         flippedRuleKeys.add(key);
         li.classList.add('is-flipped');
+        front.inert = true;
+        front.setAttribute('aria-hidden', 'true');
+        back.inert = false;
+        back.setAttribute('aria-hidden', 'false');
         cue.setAttribute('aria-expanded', 'true');
         const allNow = visibleRules.every((r) => flippedRuleKeys.has(makeRuleKey(topic, r.num)));
         if (els.guideFlipAllBtn) {
@@ -7022,10 +7124,6 @@
         if (e.target.closest('.rule-pin-btn')) return;
         flipToBack();
       });
-
-      // --- BACK FACE ---
-      const back = document.createElement('div');
-      back.className = 'rule-face rule-face-back';
 
       const backHead = document.createElement('div');
       backHead.className = 'rule-card-head';
@@ -7046,6 +7144,10 @@
         sfx.click();
         flippedRuleKeys.delete(key);
         li.classList.remove('is-flipped');
+        front.inert = false;
+        front.setAttribute('aria-hidden', 'false');
+        back.inert = true;
+        back.setAttribute('aria-hidden', 'true');
         cue.setAttribute('aria-expanded', 'false');
         if (els.guideFlipAllBtn) {
           els.guideFlipAllBtn.setAttribute('aria-pressed', 'false');
@@ -7160,6 +7262,14 @@
   let peelAnimating = false;
   let peelSideToggle = true;
   let lastTriggerEl = null;
+  let sessionTransitionTimer = null;
+
+  function clearSessionTransitionTimer() {
+    if (sessionTransitionTimer) {
+      window.clearTimeout(sessionTransitionTimer);
+      sessionTransitionTimer = null;
+    }
+  }
 
   // Second-Order stage state
   let soRowIndex = 0;
@@ -7191,6 +7301,7 @@
   }
 
   function openSession(sessionId, triggerEl) {
+    clearSessionTransitionTimer();
     const session = findSessionById(sessionId);
     activeSession = session;
     lastTriggerEl = triggerEl || document.activeElement;
@@ -7495,8 +7606,8 @@
           fpCheckedGates.add(g.id);
           sfx.lock();
         }
-        renderFpSessionGates(gates);
         els.fpGateNote.textContent = g.reason;
+        renderFpSessionGates(gates);
       });
       els.fpGatePills.appendChild(btn);
     });
@@ -7804,8 +7915,8 @@
           soCheckedGates.add(g.id);
           sfx.lock();
         }
-        renderSessionGates(gates);
         els.soGateNote.textContent = g.reason;
+        renderSessionGates(gates);
       });
       els.soGatePills.appendChild(btn);
     });
@@ -8433,6 +8544,8 @@
   }
 
   function closeSessionModal() {
+    clearSessionTransitionTimer();
+    peelAnimating = false;
     els.sessionModal.hidden = true;
     document.body.classList.remove('modal-open');
     activeSession = null;
@@ -8545,7 +8658,10 @@
       peelSideToggle = !peelSideToggle;
       activeCardEl.classList.add(dirClass);
 
-      window.setTimeout(() => {
+      clearSessionTransitionTimer();
+      sessionTransitionTimer = window.setTimeout(() => {
+        sessionTransitionTimer = null;
+        if (!activeSession) return;
         remainingBlocks.shift();
         finishBlockStep();
       }, prefersReducedMotion() ? 60 : 440);
@@ -8555,7 +8671,10 @@
       activeCardEl.classList.add('is-locking');
       els.bedrockTray.classList.add('is-glowing');
 
-      window.setTimeout(() => {
+      clearSessionTransitionTimer();
+      sessionTransitionTimer = window.setTimeout(() => {
+        sessionTransitionTimer = null;
+        if (!activeSession) return;
         keptFacts.push(current);
         remainingBlocks.shift();
         renderBedrockTray();
@@ -8570,7 +8689,9 @@
     updateStageProgress();
 
     if (remainingBlocks.length === 0) {
-      window.setTimeout(() => {
+      clearSessionTransitionTimer();
+      sessionTransitionTimer = window.setTimeout(() => {
+        sessionTransitionTimer = null;
         openMoveStep();
       }, prefersReducedMotion() ? 60 : 520);
     } else {
@@ -8634,8 +8755,15 @@
       });
     } else {
       els.moveStageHeading.textContent = 'Build from solid ground';
-      els.moveStageStory.textContent =
-        'You peeled away the noise. Starting only from these two facts, which move solves the real problem?';
+      const factPhrase =
+        keptFacts.length === 1
+          ? 'this one fact'
+          : keptFacts.length === 2
+          ? 'these two facts'
+          : keptFacts.length === 3
+          ? 'these three facts'
+          : `these ${keptFacts.length} facts`;
+      els.moveStageStory.textContent = `You peeled away the noise. Starting only from ${factPhrase}, which move solves the real problem?`;
 
       keptFacts.forEach((fact) => {
         const row = document.createElement('div');
@@ -8726,7 +8854,9 @@
     sfx.celebrate();
     fireConfettiBurst();
 
-    window.setTimeout(() => {
+    clearSessionTransitionTimer();
+    sessionTransitionTimer = window.setTimeout(() => {
+      sessionTransitionTimer = null;
       openShareStep();
     }, prefersReducedMotion() ? 60 : 420);
   }
@@ -9210,14 +9340,29 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(pillText, pad + 54, pad + 55);
 
+    const contentMaxW = cardW - 96;
     ctx.fillStyle = '#221F1C';
-    ctx.font = '800 38px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif';
     ctx.textBaseline = 'top';
-    const lines = wrapCanvasLines(ctx, `“${activeSession.takeaway}”`, cardW - 96);
-    let textY = pad + artH + 46;
-    lines.slice(0, 4).forEach((line) => {
-      ctx.fillText(line, pad + 48, textY);
-      textY += 52;
+    let fontSize = 38;
+    let lineH = 50;
+    let maxLines = 4;
+    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif`;
+    let lines = wrapCanvasLines(ctx, `“${activeSession.takeaway}”`, contentMaxW);
+    if (lines.length > maxLines) {
+      fontSize = 31;
+      lineH = 42;
+      maxLines = 5;
+      ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif`;
+      lines = wrapCanvasLines(ctx, `“${activeSession.takeaway}”`, contentMaxW);
+    }
+    const visibleLines = lines.slice(0, maxLines);
+    if (lines.length > maxLines) {
+      visibleLines[maxLines - 1] = truncateCanvasLine(ctx, visibleLines[maxLines - 1], contentMaxW);
+    }
+    let textY = pad + artH + (maxLines === 5 ? 34 : 44);
+    visibleLines.forEach((line) => {
+      ctx.fillText(line, pad + 48, textY, contentMaxW);
+      textY += lineH;
     });
 
     const footerY = pad + cardH - 76;
@@ -9925,7 +10070,7 @@
     const entry = {
       id: makeEntryId('bd'),
       mode: applyFp2Mode,
-      date: nowIso.slice(0, 10),
+      date: getLocalDateKey(),
       problem,
       goal,
       beliefs,
@@ -10085,7 +10230,7 @@
     const entry = {
       id: makeEntryId('so2'),
       mode: applySo2Mode,
-      date: nowIso.slice(0, 10),
+      date: getLocalDateKey(),
       decision,
       door: applySo2Door,
       reaction,
@@ -10235,7 +10380,7 @@
     const entry = {
       id: makeEntryId('sys2'),
       mode: applySys2Mode,
-      date: nowIso.slice(0, 10),
+      date: getLocalDateKey(),
       problem,
       archetype: applySys2Archetype,
       keystone,
@@ -11275,12 +11420,20 @@
       if (els.authStatusDot) els.authStatusDot.hidden = false;
 
       if (user.photoURL && els.authAvatar) {
+        els.authAvatar.onerror = () => {
+          els.authAvatar.hidden = true;
+          els.authAvatar.removeAttribute('src');
+          if (els.authUserIcon) els.authUserIcon.hidden = false;
+        };
         els.authAvatar.src = user.photoURL;
         els.authAvatar.alt = user.displayName || 'Account avatar';
         els.authAvatar.hidden = false;
         if (els.authUserIcon) els.authUserIcon.hidden = true;
       } else {
-        if (els.authAvatar) els.authAvatar.hidden = true;
+        if (els.authAvatar) {
+          els.authAvatar.hidden = true;
+          els.authAvatar.removeAttribute('src');
+        }
         if (els.authUserIcon) els.authUserIcon.hidden = false;
       }
 
@@ -11293,11 +11446,16 @@
         els.authAccountEmail.textContent = user.email || '';
       }
       if (user.photoURL && els.authPopoverAvatar) {
+        els.authPopoverAvatar.onerror = () => {
+          els.authPopoverAvatar.hidden = true;
+          els.authPopoverAvatar.removeAttribute('src');
+        };
         els.authPopoverAvatar.src = user.photoURL;
         els.authPopoverAvatar.alt = user.displayName || 'Account avatar';
         els.authPopoverAvatar.hidden = false;
       } else if (els.authPopoverAvatar) {
         els.authPopoverAvatar.hidden = true;
+        els.authPopoverAvatar.removeAttribute('src');
       }
       if (els.authSyncStatusText) {
         els.authSyncStatusText.textContent = 'Synced across devices';
@@ -11310,7 +11468,14 @@
       els.authSyncBtn.title = 'Sync progress across devices';
       if (els.authSyncLabel) els.authSyncLabel.textContent = 'Sign in';
       if (els.authStatusDot) els.authStatusDot.hidden = true;
-      if (els.authAvatar) els.authAvatar.hidden = true;
+      if (els.authAvatar) {
+        els.authAvatar.hidden = true;
+        els.authAvatar.removeAttribute('src');
+      }
+      if (els.authPopoverAvatar) {
+        els.authPopoverAvatar.hidden = true;
+        els.authPopoverAvatar.removeAttribute('src');
+      }
       if (els.authUserIcon) els.authUserIcon.hidden = false;
 
       if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = false;
@@ -11378,14 +11543,15 @@
             )
           )
         );
-      const mergeStrings = (localArr, remoteArr) =>
+      const cleanStrings = (arr) =>
         Array.from(
-          new Set(
-            [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].filter(
-              (s) => typeof s === 'string' && s.trim()
-            )
-          )
-        );
+          new Set((Array.isArray(arr) ? arr : []).filter((s) => typeof s === 'string' && s.trim()))
+        ).slice(0, MAX_RULES_LIST);
+      const mergeStrings = (localArr, remoteArr) =>
+        cleanStrings([
+          ...(Array.isArray(localArr) ? localArr : []),
+          ...(Array.isArray(remoteArr) ? remoteArr : [])
+        ]);
 
       state.completedIds = mergeIds(state.completedIds, remote.completedIds, validFpIds);
       state.completedFp2Ids = mergeIds(state.completedFp2Ids, remote.completedFp2Ids, validFp2Ids);
@@ -11412,8 +11578,17 @@
         state.systemsUnlockedEarly || remote.systemsUnlockedEarly
       );
 
-      state.savedRules = mergeStrings(state.savedRules, remote.savedRules);
-      state.usedRules = mergeStrings(state.usedRules, remote.usedRules);
+      if (remote._authoritativeRules === true) {
+        if (Array.isArray(remote.savedRules)) {
+          state.savedRules = cleanStrings(remote.savedRules);
+        }
+        if (Array.isArray(remote.usedRules)) {
+          state.usedRules = cleanStrings(remote.usedRules);
+        }
+      } else {
+        state.savedRules = mergeStrings(state.savedRules, remote.savedRules);
+        state.usedRules = mergeStrings(state.usedRules, remote.usedRules);
+      }
 
       state.activityDates = sanitizeActivityDates([
         ...state.activityDates,
@@ -11422,9 +11597,9 @@
       const stats = computeStreakStats(state.activityDates);
       state.streakCurrent = stats.streakCurrent;
       state.streakLongest = Math.max(
-        state.streakLongest || 0,
+        clampStreakValue(state.streakLongest),
         stats.streakLongest,
-        typeof remote.streakLongest === 'number' ? Math.floor(remote.streakLongest) : 0
+        clampStreakValue(remote.streakLongest)
       );
       state.day = Math.max(1, state.streakCurrent || state.activityDates.length || 1);
 
@@ -11453,13 +11628,12 @@
       if (Array.isArray(remote.savedSys2Blueprints)) {
         state.savedSys2Blueprints = sanitizeWorkbenchList(remote.savedSys2Blueprints, 'sys2');
       }
+      if (typeof remote.updatedAt === 'string' && remote.updatedAt) {
+        state.updatedAt = remote.updatedAt;
+      }
 
       saveState({ skipCloud: true });
-      syncSoundButtons();
-      renderHeaderAndHero();
-      renderPath();
-      renderSavedItems();
-      renderFieldGuide();
+      renderAll();
       if (els.authSyncStatusText) {
         els.authSyncStatusText.textContent = 'Synced across devices';
       }
@@ -11486,14 +11660,16 @@
       if (res && res.redirected) {
         return;
       }
-      const needsBrowser = Boolean(res && res.needsExternalBrowser);
+      const embedded = typeof bridge.isEmbedded === 'function' && bridge.isEmbedded();
+      const isCanceledByUser = Boolean(res && res.code === 'auth/popup-closed-by-user' && !embedded);
+      const needsBrowser = !isCanceledByUser && Boolean((res && res.needsExternalBrowser) || embedded);
       const standaloneUrl =
         (res && res.standaloneUrl) ||
         (typeof bridge.getStandaloneUrl === 'function' ? bridge.getStandaloneUrl() : '');
-      const msg = needsBrowser
-        ? 'Pop-up sign-in is blocked in this view. Open Ground Truth in a full browser tab to sign in.'
-        : res && res.code === 'auth/popup-closed-by-user'
+      const msg = isCanceledByUser
         ? 'Sign-in was canceled. Your progress stays saved on this device.'
+        : needsBrowser
+        ? 'Pop-up sign-in is blocked in this view. Open Ground Truth in a full browser tab to sign in.'
         : 'Could not sign in right now. Your progress stays saved on this device.';
       toggleAuthPopover(true);
       showAuthError(msg, needsBrowser, standaloneUrl);

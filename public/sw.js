@@ -1,4 +1,4 @@
-// Ground Truth service worker: caches core studio shell for offline use and lazily caches hero artwork. Never caches /api/ or /health.
+// Ground Truth service worker: caches core studio shell and hero artwork for offline use. Never caches /api/ or /health.
 const CACHE = "ground-truth-v12";
 const ASSETS = [
   "./index.html",
@@ -12,7 +12,14 @@ const ASSETS = [
   "./apple-touch-icon.png",
   "./assets/firebase-sync.js?v=12",
   "./assets/react-bits-islands.css?v=12",
-  "./assets/react-bits-islands.js?v=12"
+  "./assets/react-bits-islands.js?v=12",
+  "./assets/sunlit-hero.jpg",
+  "./assets/sunlit-fp2-hero.jpg",
+  "./assets/sunlit-second-order-hero.jpg",
+  "./assets/sunlit-so2-hero.jpg",
+  "./assets/sunlit-systems-hero.jpg",
+  "./assets/sunlit-sys2-hero.jpg",
+  "./assets/sunlit-apply.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -63,12 +70,17 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+        .catch(() =>
+          caches
+            .match(req)
+            .then((hit) => hit || caches.match("./index.html"))
+            .then((hit) => hit || new Response("Offline", { status: 503, statusText: "Offline" }))
+        )
     );
     return;
   }
 
-  // Stale-while-revalidate for static assets and lazily cached hero artwork.
+  // Stale-while-revalidate for static assets and hero artwork with safe 503 offline fallback.
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
@@ -79,7 +91,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response("", { status: 503, statusText: "Offline" }));
 
       if (cached) {
         event.waitUntil(networkFetch);

@@ -20,10 +20,6 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-const auth = getAuth(app);
-
 const OperationType = Object.freeze({
   CREATE: 'create',
   UPDATE: 'update',
@@ -64,44 +60,32 @@ const VALID_TOPIC_SLUGS = new Set(['fp', 'fp2', 'so', 'so2', 'sys', 'sys2']);
 const DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const CLIENT_ID_RE = /^[a-zA-Z0-9_-]+$/;
 const MAX_WORKBENCH_PER_KIND = 100;
+const MAX_COMPLETED_PER_TRACK = 50;
+const MAX_RULES_LIST = 200;
 const MAX_ACTIVITY_DATES = 400;
+const MAX_STREAK_VALUE = 10000;
 const MAX_CLIENT_ID_LEN = 80;
 const MAX_TITLE_LEN = 240;
 const MAX_PAYLOAD_LEN = 20000;
 const MAX_ISO_LEN = 64;
 
-const EXTERNAL_BROWSER_AUTH_CODES = new Set([
+export const EXTERNAL_BROWSER_AUTH_CODES = new Set([
   'auth/popup-blocked',
-  'auth/popup-closed-by-user',
   'auth/cancelled-popup-request',
   'auth/unauthorized-domain',
 ]);
 
-function handleFirestoreError(error, operationType, path) {
-  const currentUser = auth.currentUser;
-  const errInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    operationType,
-    path: path || null,
-    authInfo: {
-      userId: currentUser ? currentUser.uid : null,
-      email: currentUser ? currentUser.email : null,
-      emailVerified: currentUser ? Boolean(currentUser.emailVerified) : false,
-      isAnonymous: currentUser ? Boolean(currentUser.isAnonymous) : false,
-      tenantId: currentUser ? currentUser.tenantId : null,
-      providerInfo:
-        currentUser && Array.isArray(currentUser.providerData)
-          ? currentUser.providerData.map((provider) => ({
-              providerId: provider.providerId,
-              displayName: provider.displayName,
-              email: provider.email,
-              photoUrl: provider.photoURL,
-            }))
-          : [],
-    },
-  };
-  console.error('Firestore Error:', JSON.stringify(errInfo));
-  return errInfo;
+function isOfflineError(err) {
+  if (!err) return false;
+  const code = typeof err.code === 'string' ? err.code.toLowerCase() : '';
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    code === 'unavailable' ||
+    code === 'failed-precondition' ||
+    msg.includes('client is offline') ||
+    msg.includes('network error') ||
+    msg.includes('offline')
+  );
 }
 
 function formatUser(user) {
@@ -114,39 +98,33 @@ function formatUser(user) {
   };
 }
 
-function isEmbedded() {
-  try {
-    return window.self !== window.top;
-  } catch {
-    return true;
-  }
-}
-
-function getStandaloneUrl() {
-  try {
-    const url = new URL(window.location.href);
-    if (url.hostname === '127.0.0.1') {
-      url.hostname = 'localhost';
-    }
-    return url.toString();
-  } catch {
-    return String(window.location.href || '').replace('127.0.0.1', 'localhost');
-  }
-}
-
-function formatLocalDate(dateObj) {
+export function formatLocalDate(dateObj) {
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth() + 1).padStart(2, '0');
   const d = String(dateObj.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
-function dateToUtcDay(dateStr) {
+export function isValidCalendarDate(dateStr) {
+  if (typeof dateStr !== 'string' || !DATE_RE.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+export function dateToUtcDay(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 }
 
-function sanitizeStringArray(arr, maxItemLen, maxItems = 500) {
+export function clampStreakValue(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(MAX_STREAK_VALUE, Math.floor(n));
+}
+
+export function sanitizeStringArray(arr, maxItemLen, maxItems = 200) {
   if (!Array.isArray(arr)) return [];
   const out = [];
   const seen = new Set();
@@ -161,13 +139,13 @@ function sanitizeStringArray(arr, maxItemLen, maxItems = 500) {
   return out;
 }
 
-function sanitizeActivityDates(arr) {
+export function sanitizeActivityDates(arr) {
   if (!Array.isArray(arr)) return [];
   const seen = new Set();
   for (const raw of arr) {
     if (typeof raw !== 'string') continue;
     const val = raw.trim().slice(0, 10);
-    if (DATE_RE.test(val)) {
+    if (isValidCalendarDate(val)) {
       seen.add(val);
     }
   }
@@ -177,13 +155,14 @@ function sanitizeActivityDates(arr) {
     : sorted;
 }
 
-function computeStreaks(activityDates, existingLongest = 0) {
+export function computeStreaks(activityDates, existingLongest = 0, todayKey = null) {
   const sorted = sanitizeActivityDates(activityDates);
+  const safeExistingLongest = clampStreakValue(existingLongest);
   if (sorted.length === 0) {
     return {
       activityDates: [],
       streakCurrent: 0,
-      streakLongest: Math.max(0, Math.floor(Number(existingLongest) || 0)),
+      streakLongest: safeExistingLongest,
     };
   }
 
@@ -199,12 +178,20 @@ function computeStreaks(activityDates, existingLongest = 0) {
     }
   }
 
-  const today = dateToUtcDay(formatLocalDate(new Date()));
-  const lastDay = days[days.length - 1];
+  const resolvedToday =
+    todayKey && isValidCalendarDate(todayKey) ? todayKey : formatLocalDate(new Date());
+  const today = dateToUtcDay(resolvedToday);
+  let anchorIdx = -1;
+  for (let i = days.length - 1; i >= 0; i -= 1) {
+    if (days[i] <= today + 1) {
+      anchorIdx = i;
+      break;
+    }
+  }
   let current = 0;
-  if (lastDay === today || lastDay === today - 1) {
+  if (anchorIdx >= 0 && days[anchorIdx] >= today - 1) {
     current = 1;
-    for (let i = days.length - 2; i >= 0; i -= 1) {
+    for (let i = anchorIdx - 1; i >= 0; i -= 1) {
       if (days[i] === days[i + 1] - 1) {
         current += 1;
       } else {
@@ -213,14 +200,17 @@ function computeStreaks(activityDates, existingLongest = 0) {
     }
   }
 
+  const streakCurrent = clampStreakValue(current);
+  const streakLongest = Math.max(clampStreakValue(longest), streakCurrent, safeExistingLongest);
+
   return {
     activityDates: sorted,
-    streakCurrent: current,
-    streakLongest: Math.max(longest, current, Math.floor(Number(existingLongest) || 0)),
+    streakCurrent,
+    streakLongest,
   };
 }
 
-function toTopicSlug(stateSnapshot) {
+export function toTopicSlug(stateSnapshot) {
   if (!stateSnapshot || typeof stateSnapshot !== 'object') return 'fp';
   const raw = stateSnapshot.activeTopic;
   if (typeof raw === 'string' && VALID_TOPIC_SLUGS.has(raw)) {
@@ -235,7 +225,7 @@ function toTopicSlug(stateSnapshot) {
   return stateSnapshot.activeFpPart === 2 ? 'fp2' : 'fp';
 }
 
-function fromTopicSlug(slug, localState) {
+export function fromTopicSlug(slug, localState) {
   const base = {
     activeTopic:
       localState &&
@@ -264,7 +254,7 @@ function fromTopicSlug(slug, localState) {
   }
 }
 
-function toIsoString(value, fallbackIso) {
+export function toIsoString(value, fallbackIso) {
   if (typeof value === 'string') {
     const trimmed = value.trim();
     if (trimmed) {
@@ -280,7 +270,7 @@ function toIsoString(value, fallbackIso) {
   return (fallbackIso || new Date().toISOString()).slice(0, MAX_ISO_LEN);
 }
 
-function sanitizeClientId(rawId, fallbackPrefix = 'item') {
+export function sanitizeClientId(rawId, fallbackPrefix = 'item') {
   const raw = String(rawId || '').trim();
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, MAX_CLIENT_ID_LEN);
   if (cleaned && CLIENT_ID_RE.test(cleaned)) {
@@ -308,7 +298,7 @@ function extractEntryTitle(kind, entry) {
   return String(kind).slice(0, MAX_TITLE_LEN);
 }
 
-function encodeEntryPayload(normalizedEntry) {
+export function encodeEntryPayload(normalizedEntry) {
   let json = JSON.stringify(normalizedEntry);
   if (json.length <= MAX_PAYLOAD_LEN) {
     return json;
@@ -336,26 +326,30 @@ function encodeEntryPayload(normalizedEntry) {
   }).slice(0, MAX_PAYLOAD_LEN);
 }
 
-function buildProfilePayload(uid, stateSnapshot) {
+export function buildProfilePayload(uid, stateSnapshot) {
   const src = stateSnapshot && typeof stateSnapshot === 'object' ? stateSnapshot : {};
   const streaks = computeStreaks(src.activityDates, src.streakLongest);
   const nowIso = new Date().toISOString();
 
   return {
     ownerId: String(uid).slice(0, 128),
-    completedIds: sanitizeStringArray(src.completedIds, 64),
-    completedFp2Ids: sanitizeStringArray(src.completedFp2Ids, 64),
-    completedSecondOrderIds: sanitizeStringArray(src.completedSecondOrderIds, 64),
-    completedSo2Ids: sanitizeStringArray(src.completedSo2Ids, 64),
-    completedSystemsIds: sanitizeStringArray(src.completedSystemsIds, 64),
-    completedSys2Ids: sanitizeStringArray(src.completedSys2Ids, 64),
+    completedIds: sanitizeStringArray(src.completedIds, 64, MAX_COMPLETED_PER_TRACK),
+    completedFp2Ids: sanitizeStringArray(src.completedFp2Ids, 64, MAX_COMPLETED_PER_TRACK),
+    completedSecondOrderIds: sanitizeStringArray(
+      src.completedSecondOrderIds,
+      64,
+      MAX_COMPLETED_PER_TRACK
+    ),
+    completedSo2Ids: sanitizeStringArray(src.completedSo2Ids, 64, MAX_COMPLETED_PER_TRACK),
+    completedSystemsIds: sanitizeStringArray(src.completedSystemsIds, 64, MAX_COMPLETED_PER_TRACK),
+    completedSys2Ids: sanitizeStringArray(src.completedSys2Ids, 64, MAX_COMPLETED_PER_TRACK),
     fp2UnlockedEarly: Boolean(src.fp2UnlockedEarly),
     secondOrderUnlockedEarly: Boolean(src.secondOrderUnlockedEarly),
     so2UnlockedEarly: Boolean(src.so2UnlockedEarly),
     systemsUnlockedEarly: Boolean(src.systemsUnlockedEarly),
     sys2UnlockedEarly: Boolean(src.sys2UnlockedEarly),
-    savedRules: sanitizeStringArray(src.savedRules, 32),
-    usedRules: sanitizeStringArray(src.usedRules, 32),
+    savedRules: sanitizeStringArray(src.savedRules, 32, MAX_RULES_LIST),
+    usedRules: sanitizeStringArray(src.usedRules, 32, MAX_RULES_LIST),
     activityDates: streaks.activityDates,
     streakCurrent: streaks.streakCurrent,
     streakLongest: streaks.streakLongest,
@@ -365,7 +359,7 @@ function buildProfilePayload(uid, stateSnapshot) {
   };
 }
 
-function buildWorkbenchPayload(uid, kind, entry) {
+export function buildWorkbenchPayload(uid, kind, entry) {
   if (!VALID_WORKBENCH_SET.has(kind) || !entry || typeof entry !== 'object') {
     return null;
   }
@@ -399,7 +393,7 @@ function buildWorkbenchPayload(uid, kind, entry) {
   };
 }
 
-function parseRemoteWorkbenchDoc(docData) {
+export function parseRemoteWorkbenchDoc(docData) {
   if (!docData || typeof docData !== 'object') return null;
   const kind = docData.kind;
   if (!VALID_WORKBENCH_SET.has(kind)) return null;
@@ -428,7 +422,10 @@ function parseRemoteWorkbenchDoc(docData) {
 
 function getEntryTimestamp(entry) {
   if (!entry || typeof entry !== 'object') return 0;
-  const iso = entry.updatedAt || entry.createdAt || (DATE_RE.test(String(entry.date || '')) ? `${entry.date}T00:00:00.000Z` : '');
+  const iso =
+    entry.updatedAt ||
+    entry.createdAt ||
+    (DATE_RE.test(String(entry.date || '')) ? `${entry.date}T00:00:00.000Z` : '');
   const t = Date.parse(iso);
   return Number.isNaN(t) ? 0 : t;
 }
@@ -441,13 +438,16 @@ function emptyWorkbenchMap() {
   return map;
 }
 
-function mergeWorkbenchArrays(kind, localList, remoteList, deletedKeys = null) {
+export function mergeWorkbenchArrays(kind, localList, remoteList, deletedKeys = null) {
   const byId = new Map();
 
   if (Array.isArray(remoteList)) {
     for (const item of remoteList) {
       if (!item || typeof item !== 'object') continue;
       const cid = sanitizeClientId(item.clientId || item.id, kind);
+      if (deletedKeys && deletedKeys.has(`${kind}:${cid}`)) {
+        continue;
+      }
       const createdAt = toIsoString(item.createdAt || item.date);
       const updatedAt = toIsoString(item.updatedAt || createdAt, createdAt);
       const normalized = { ...item, id: cid, createdAt, updatedAt };
@@ -480,55 +480,78 @@ function mergeWorkbenchArrays(kind, localList, remoteList, deletedKeys = null) {
     .slice(0, MAX_WORKBENCH_PER_KIND);
 }
 
-function mergeStates(localState, remoteProfile, remoteWorkbenches, deletedKeys = null) {
+export function mergeStates(
+  localState,
+  remoteProfile,
+  remoteWorkbenches,
+  deletedKeys = null,
+  options = {}
+) {
   const local = localState && typeof localState === 'object' ? localState : {};
   const remote = remoteProfile && typeof remoteProfile === 'object' ? remoteProfile : null;
   const remoteWb = remoteWorkbenches || emptyWorkbenchMap();
+  const isLiveUpdate = Boolean(options && options.isLiveUpdate);
 
   const merged = { ...local };
 
   for (const field of COMPLETED_FIELDS) {
     const union = new Set([
-      ...sanitizeStringArray(local[field], 64),
-      ...(remote ? sanitizeStringArray(remote[field], 64) : []),
+      ...sanitizeStringArray(local[field], 64, MAX_COMPLETED_PER_TRACK),
+      ...(remote ? sanitizeStringArray(remote[field], 64, MAX_COMPLETED_PER_TRACK) : []),
     ]);
-    merged[field] = Array.from(union);
+    merged[field] = Array.from(union).slice(0, MAX_COMPLETED_PER_TRACK);
   }
 
   for (const field of UNLOCK_FIELDS) {
     merged[field] = Boolean(local[field]) || Boolean(remote && remote[field]);
   }
 
-  merged.savedRules = Array.from(
-    new Set([
-      ...sanitizeStringArray(local.savedRules, 32),
-      ...(remote ? sanitizeStringArray(remote.savedRules, 32) : []),
-    ])
-  );
+  const localUpdated = Date.parse(local.updatedAt || '') || 0;
+  const remoteUpdated = remote ? Date.parse(remote.updatedAt || '') || 0 : 0;
 
-  merged.usedRules = Array.from(
-    new Set([
-      ...sanitizeStringArray(local.usedRules, 32),
-      ...(remote ? sanitizeStringArray(remote.usedRules, 32) : []),
-    ])
-  );
+  if (isLiveUpdate) {
+    if (remote && remoteUpdated > localUpdated) {
+      merged.savedRules = sanitizeStringArray(remote.savedRules, 32, MAX_RULES_LIST);
+      merged.usedRules = sanitizeStringArray(remote.usedRules, 32, MAX_RULES_LIST);
+    } else {
+      merged.savedRules = sanitizeStringArray(local.savedRules, 32, MAX_RULES_LIST);
+      merged.usedRules = sanitizeStringArray(local.usedRules, 32, MAX_RULES_LIST);
+    }
+    merged._authoritativeRules = true;
+  } else {
+    merged.savedRules = Array.from(
+      new Set([
+        ...sanitizeStringArray(local.savedRules, 32, MAX_RULES_LIST),
+        ...(remote ? sanitizeStringArray(remote.savedRules, 32, MAX_RULES_LIST) : []),
+      ])
+    ).slice(0, MAX_RULES_LIST);
+
+    merged.usedRules = Array.from(
+      new Set([
+        ...sanitizeStringArray(local.usedRules, 32, MAX_RULES_LIST),
+        ...(remote ? sanitizeStringArray(remote.usedRules, 32, MAX_RULES_LIST) : []),
+      ])
+    ).slice(0, MAX_RULES_LIST);
+    merged._authoritativeRules = false;
+  }
 
   const combinedDates = [
     ...sanitizeActivityDates(local.activityDates),
     ...(remote ? sanitizeActivityDates(remote.activityDates) : []),
   ];
   const longestSeed = Math.max(
-    Number(local.streakLongest) || 0,
-    Number(remote && remote.streakLongest) || 0
+    clampStreakValue(local.streakLongest),
+    clampStreakValue(remote && remote.streakLongest)
   );
   const streaks = computeStreaks(combinedDates, longestSeed);
   merged.activityDates = streaks.activityDates;
   merged.streakCurrent = streaks.streakCurrent;
   merged.streakLongest = streaks.streakLongest;
-  merged.day = Math.max(1, streaks.streakCurrent || streaks.activityDates.length || Number(local.day) || 1);
+  merged.day = Math.max(
+    1,
+    streaks.streakCurrent || streaks.activityDates.length || Number(local.day) || 1
+  );
 
-  const localUpdated = Date.parse(local.updatedAt || '') || 0;
-  const remoteUpdated = remote ? Date.parse(remote.updatedAt || '') || 0 : 0;
   if (remote && remoteUpdated > localUpdated) {
     const topicFields = fromTopicSlug(remote.activeTopic, local);
     merged.activeTopic = topicFields.activeTopic;
@@ -557,303 +580,208 @@ function mergeStates(localState, remoteProfile, remoteWorkbenches, deletedKeys =
   return merged;
 }
 
-// Runtime listener & sync state
-let currentUser = null;
-const authCallbacks = new Set();
-let authUnsub = null;
-let profileUnsub = null;
-let workbenchUnsub = null;
-let syncSessionId = 0;
+export function createGroundTruthSync(deps) {
+  const {
+    auth: authInst,
+    db: dbInst,
+    doc: docFn,
+    collection: collectionFn,
+    query: queryFn,
+    where: whereFn,
+    getDocFromServer: getDocFromServerFn,
+    getDocs: getDocsFn,
+    setDoc: setDocFn,
+    deleteDoc: deleteDocFn,
+    onSnapshot: onSnapshotFn,
+    onAuthStateChanged: onAuthStateChangedFn,
+    signInWithPopup: signInWithPopupFn,
+    signOut: signOutFn,
+    GoogleAuthProvider: GoogleAuthProviderCtor,
+    getWindow = () => (typeof window !== 'undefined' ? window : null),
+  } = deps;
 
-function stopFirestoreListeners() {
-  if (profileUnsub) {
-    try {
-      profileUnsub();
-    } catch {
-      // ignore cleanup errors
+  function handleFirestoreError(error, operationType, path) {
+    if (isOfflineError(error)) {
+      return { offline: true, operationType, path: path || null };
     }
-    profileUnsub = null;
-  }
-  if (workbenchUnsub) {
-    try {
-      workbenchUnsub();
-    } catch {
-      // ignore cleanup errors
-    }
-    workbenchUnsub = null;
-  }
-}
-
-function notifyAuthCallbacks(userObj) {
-  for (const cb of authCallbacks) {
-    try {
-      cb(userObj);
-    } catch (err) {
-      console.error('Auth listener error:', err);
-    }
-  }
-}
-
-// Keep currentUser updated even before startSync is called
-onAuthStateChanged(auth, (user) => {
-  currentUser = formatUser(user);
-  notifyAuthCallbacks(currentUser);
-});
-
-const GroundTruthSync = {
-  isReady() {
-    return true;
-  },
-
-  getUser() {
-    return currentUser ? { ...currentUser } : null;
-  },
-
-  isEmbedded,
-
-  getStandaloneUrl,
-
-  onAuthChange(cb) {
-    if (typeof cb !== 'function') return () => {};
-    authCallbacks.add(cb);
-    try {
-      cb(currentUser ? { ...currentUser } : null);
-    } catch (err) {
-      console.error('Auth listener error:', err);
-    }
-    return () => {
-      authCallbacks.delete(cb);
+    const currentUser = authInst.currentUser;
+    const errInfo = {
+      error: error instanceof Error ? error.message : String(error),
+      operationType,
+      path: path || null,
+      authInfo: {
+        userId: currentUser ? currentUser.uid : null,
+        email: currentUser ? currentUser.email : null,
+        emailVerified: currentUser ? Boolean(currentUser.emailVerified) : false,
+        isAnonymous: currentUser ? Boolean(currentUser.isAnonymous) : false,
+        tenantId: currentUser ? currentUser.tenantId : null,
+        providerInfo:
+          currentUser && Array.isArray(currentUser.providerData)
+            ? currentUser.providerData.map((provider) => ({
+                providerId: provider.providerId,
+                displayName: provider.displayName,
+                email: provider.email,
+                photoUrl: provider.photoURL,
+              }))
+            : [],
+      },
     };
-  },
+    console.error('Firestore Error:', JSON.stringify(errInfo));
+    return errInfo;
+  }
 
-  async signIn() {
-    if (window.location.hostname === '127.0.0.1') {
-      const target = getStandaloneUrl();
-      window.location.replace(target);
-      return { ok: false, redirected: true, standaloneUrl: target };
-    }
-
-    const standaloneUrl = getStandaloneUrl();
-    const provider = new GoogleAuthProvider();
+  function isEmbedded() {
+    const win = getWindow();
+    if (!win) return false;
     try {
-      const result = await signInWithPopup(auth, provider);
-      const userObj = formatUser(result.user);
-      currentUser = userObj;
-      return { ok: true, user: userObj };
-    } catch (err) {
-      const code = err && typeof err.code === 'string' ? err.code : 'auth/unknown';
-      const message = err instanceof Error ? err.message : String(err);
-      const needsExternalBrowser = isEmbedded() || EXTERNAL_BROWSER_AUTH_CODES.has(code);
-      return {
-        ok: false,
-        code,
-        message,
-        needsExternalBrowser,
-        standaloneUrl,
-      };
+      return win.self !== win.top;
+    } catch {
+      return true;
     }
-  },
+  }
 
-  async signOut() {
-    syncSessionId += 1;
-    stopFirestoreListeners();
+  function getStandaloneUrl() {
+    const win = getWindow();
+    const href = win && win.location ? String(win.location.href || '') : '';
     try {
-      await firebaseSignOut(auth);
-      currentUser = null;
-      return { ok: true };
-    } catch (err) {
-      console.error('Sign out error:', err);
-      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+      const url = new URL(href);
+      if (url.hostname === '127.0.0.1') {
+        url.hostname = 'localhost';
+      }
+      return url.toString();
+    } catch {
+      return href.replace('127.0.0.1', 'localhost');
     }
-  },
+  }
 
-  startSync(localStateGetter, onRemoteMerge) {
-    if (typeof localStateGetter !== 'function' || typeof onRemoteMerge !== 'function') {
-      return () => {};
-    }
+  // Runtime listener & sync state
+  let currentUser = null;
+  const authCallbacks = new Set();
+  let authUnsub = null;
+  let profileUnsub = null;
+  let workbenchUnsub = null;
+  let syncSessionId = 0;
 
-    if (authUnsub) {
+  // Session-scoped remote cache & pending delete tracking (prevents delete resurrection)
+  let activePendingDeletedKeys = new Set();
+  let activeRemoteWorkbenches = emptyWorkbenchMap();
+  let activeSyncedKeys = new Set();
+
+  function resetActiveSessionCaches() {
+    activePendingDeletedKeys = new Set();
+    activeRemoteWorkbenches = emptyWorkbenchMap();
+    activeSyncedKeys = new Set();
+  }
+
+  function stopFirestoreListeners() {
+    if (profileUnsub) {
       try {
-        authUnsub();
+        profileUnsub();
       } catch {
-        // ignore
+        // ignore cleanup errors
       }
-      authUnsub = null;
+      profileUnsub = null;
     }
-    stopFirestoreListeners();
-
-    authUnsub = onAuthStateChanged(auth, async (user) => {
-      const mySession = ++syncSessionId;
-      stopFirestoreListeners();
-
-      if (!user) {
-        return;
-      }
-
-      const uid = user.uid;
-      const profileRef = doc(db, 'studioProfiles', uid);
-      const profilePath = `studioProfiles/${uid}`;
-      const wbQuery = query(collection(db, 'workbenchEntries'), where('ownerId', '==', uid));
-
-      let latestRemoteProfile = null;
-      let latestRemoteWorkbenches = emptyWorkbenchMap();
-      const remoteDocMap = new Map();
-      const syncedKeys = new Set();
-
-      // 1. Validate live connection & fetch remote profile from server
+    if (workbenchUnsub) {
       try {
-        const snap = await getDocFromServer(profileRef);
-        if (mySession !== syncSessionId) return;
-        if (snap.exists()) {
-          latestRemoteProfile = snap.data();
-        }
-      } catch (err) {
-        if (err && typeof err.message === 'string' && err.message.includes('the client is offline')) {
-          console.error('Please check your Firebase configuration.');
-        }
-        handleFirestoreError(err, OperationType.GET, profilePath);
+        workbenchUnsub();
+      } catch {
+        // ignore cleanup errors
       }
+      workbenchUnsub = null;
+    }
+  }
 
-      if (mySession !== syncSessionId) return;
-
-      // 2. Fetch existing workbench entries
+  function notifyAuthCallbacks(userObj) {
+    for (const cb of authCallbacks) {
       try {
-        const snap = await getDocs(wbQuery);
-        if (mySession !== syncSessionId) return;
-        snap.forEach((docSnap) => {
-          const parsed = parseRemoteWorkbenchDoc(docSnap.data());
-          if (!parsed) return;
-          latestRemoteWorkbenches[parsed.kind].push(parsed.entry);
-          const key = `${parsed.kind}:${parsed.clientId}`;
-          syncedKeys.add(key);
-          remoteDocMap.set(key, parsed);
-        });
+        cb(userObj);
       } catch (err) {
-        handleFirestoreError(err, OperationType.LIST, 'workbenchEntries');
+        console.error('Auth listener error:', err);
       }
+    }
+  }
 
-      if (mySession !== syncSessionId) return;
+  onAuthStateChangedFn(authInst, (user) => {
+    currentUser = formatUser(user);
+    notifyAuthCallbacks(currentUser);
+  });
 
-      // 3. Lossless initial merge
-      const localState = localStateGetter() || {};
-      const merged = mergeStates(localState, latestRemoteProfile, latestRemoteWorkbenches);
+  return {
+    isReady() {
+      return true;
+    },
 
-      // 4. Persist merged profile + any local-only/newer workbench entries to Firestore
-      const profilePayload = buildProfilePayload(uid, merged);
+    getUser() {
+      return currentUser ? { ...currentUser } : null;
+    },
+
+    isEmbedded,
+
+    getStandaloneUrl,
+
+    onAuthChange(cb) {
+      if (typeof cb !== 'function') return () => {};
+      authCallbacks.add(cb);
       try {
-        await setDoc(profileRef, profilePayload);
+        cb(currentUser ? { ...currentUser } : null);
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, profilePath);
+        console.error('Auth listener error:', err);
+      }
+      return () => {
+        authCallbacks.delete(cb);
+      };
+    },
+
+    async signIn() {
+      const win = getWindow();
+      if (win && win.location && win.location.hostname === '127.0.0.1') {
+        const target = getStandaloneUrl();
+        win.location.replace(target);
+        return { ok: false, redirected: true, standaloneUrl: target };
       }
 
-      if (mySession !== syncSessionId) return;
-
-      const writePromises = [];
-      for (const kind of WORKBENCH_KINDS) {
-        const list = Array.isArray(merged[kind]) ? merged[kind] : [];
-        for (const item of list) {
-          const built = buildWorkbenchPayload(uid, kind, item);
-          if (!built) continue;
-          const key = `${kind}:${built.clientId}`;
-          const existingRemote = remoteDocMap.get(key);
-          const localTs = getEntryTimestamp(built.normalizedEntry);
-          const remoteTs = existingRemote ? getEntryTimestamp(existingRemote.entry) : -1;
-          if (!existingRemote || localTs > remoteTs) {
-            const entryPath = `workbenchEntries/${built.docId}`;
-            syncedKeys.add(key);
-            writePromises.push(
-              setDoc(doc(db, 'workbenchEntries', built.docId), built.payload).catch((err) => {
-                handleFirestoreError(err, OperationType.WRITE, entryPath);
-              })
-            );
-          }
-        }
-      }
-      if (writePromises.length > 0) {
-        await Promise.all(writePromises);
-      }
-
-      if (mySession !== syncSessionId) return;
-
-      // 5. Push merged state to app
+      const standaloneUrl = getStandaloneUrl();
+      const provider = new GoogleAuthProviderCtor();
       try {
-        onRemoteMerge(merged);
+        const result = await signInWithPopupFn(authInst, provider);
+        const userObj = formatUser(result.user);
+        currentUser = userObj;
+        return { ok: true, user: userObj };
       } catch (err) {
-        console.error('onRemoteMerge callback error:', err);
+        const code = err && typeof err.code === 'string' ? err.code : 'auth/unknown';
+        const message = err instanceof Error ? err.message : String(err);
+        const embedded = isEmbedded();
+        const needsExternalBrowser = embedded || EXTERNAL_BROWSER_AUTH_CODES.has(code);
+        return {
+          ok: false,
+          code,
+          message,
+          needsExternalBrowser,
+          standaloneUrl,
+        };
       }
+    },
 
-      // 6. Attach live listeners for cross-device updates
-      profileUnsub = onSnapshot(
-        profileRef,
-        (snap) => {
-          if (mySession !== syncSessionId) return;
-          if (snap.metadata && snap.metadata.hasPendingWrites) return;
-          if (!snap.exists()) return;
-          latestRemoteProfile = snap.data();
-          const currentLocal = localStateGetter() || {};
-          const nextMerged = mergeStates(currentLocal, latestRemoteProfile, latestRemoteWorkbenches);
-          try {
-            onRemoteMerge(nextMerged);
-          } catch (err) {
-            console.error('onRemoteMerge profile snapshot error:', err);
-          }
-        },
-        (err) => {
-          handleFirestoreError(err, OperationType.GET, profilePath);
-        }
-      );
-
-      workbenchUnsub = onSnapshot(
-        wbQuery,
-        (snap) => {
-          if (mySession !== syncSessionId) return;
-          if (snap.metadata && snap.metadata.hasPendingWrites) return;
-
-          const nextRemoteWb = emptyWorkbenchMap();
-          const currentRemoteKeys = new Set();
-          snap.forEach((docSnap) => {
-            const parsed = parseRemoteWorkbenchDoc(docSnap.data());
-            if (!parsed) return;
-            nextRemoteWb[parsed.kind].push(parsed.entry);
-            currentRemoteKeys.add(`${parsed.kind}:${parsed.clientId}`);
-          });
-
-          const deletedKeys = new Set();
-          for (const key of syncedKeys) {
-            if (!currentRemoteKeys.has(key)) {
-              deletedKeys.add(key);
-            }
-          }
-          for (const key of deletedKeys) {
-            syncedKeys.delete(key);
-          }
-          for (const key of currentRemoteKeys) {
-            syncedKeys.add(key);
-          }
-
-          latestRemoteWorkbenches = nextRemoteWb;
-          const currentLocal = localStateGetter() || {};
-          const nextMerged = mergeStates(
-            currentLocal,
-            latestRemoteProfile,
-            latestRemoteWorkbenches,
-            deletedKeys
-          );
-          try {
-            onRemoteMerge(nextMerged);
-          } catch (err) {
-            console.error('onRemoteMerge workbench snapshot error:', err);
-          }
-        },
-        (err) => {
-          handleFirestoreError(err, OperationType.LIST, 'workbenchEntries');
-        }
-      );
-    });
-
-    return () => {
+    async signOut() {
       syncSessionId += 1;
       stopFirestoreListeners();
+      resetActiveSessionCaches();
+      try {
+        await signOutFn(authInst);
+        currentUser = null;
+        return { ok: true };
+      } catch (err) {
+        console.error('Sign out error:', err);
+        return { ok: false, message: err instanceof Error ? err.message : String(err) };
+      }
+    },
+
+    startSync(localStateGetter, onRemoteMerge) {
+      if (typeof localStateGetter !== 'function' || typeof onRemoteMerge !== 'function') {
+        return () => {};
+      }
+
       if (authUnsub) {
         try {
           authUnsub();
@@ -862,57 +790,305 @@ const GroundTruthSync = {
         }
         authUnsub = null;
       }
-    };
-  },
+      stopFirestoreListeners();
 
-  async saveProfile(stateSnapshot) {
-    const user = auth.currentUser;
-    if (!user) return { ok: false, skipped: true };
-    const profilePath = `studioProfiles/${user.uid}`;
-    const payload = buildProfilePayload(user.uid, stateSnapshot);
-    try {
-      await setDoc(doc(db, 'studioProfiles', user.uid), payload);
-      return { ok: true };
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, profilePath);
-      return { ok: false, error: err instanceof Error ? err.message : String(err) };
-    }
-  },
+      authUnsub = onAuthStateChangedFn(authInst, async (user) => {
+        const mySession = ++syncSessionId;
+        stopFirestoreListeners();
+        resetActiveSessionCaches();
 
-  async saveWorkbenchEntry(kind, entry) {
-    const user = auth.currentUser;
-    if (!user) return { ok: false, skipped: true };
-    const built = buildWorkbenchPayload(user.uid, kind, entry);
-    if (!built) return { ok: false, error: 'Invalid workbench entry' };
-    const entryPath = `workbenchEntries/${built.docId}`;
-    try {
-      await setDoc(doc(db, 'workbenchEntries', built.docId), built.payload);
-      return { ok: true, id: built.clientId, docId: built.docId };
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, entryPath);
-      return { ok: false, error: err instanceof Error ? err.message : String(err) };
-    }
-  },
+        if (!user) {
+          return;
+        }
 
-  async deleteWorkbenchEntry(kind, clientId) {
-    const user = auth.currentUser;
-    if (!user) return { ok: false, skipped: true };
-    if (!VALID_WORKBENCH_SET.has(kind)) return { ok: false, error: 'Invalid workbench kind' };
-    const safeId = sanitizeClientId(clientId, kind);
-    const docId = `${user.uid}_${kind}_${safeId}`;
-    const entryPath = `workbenchEntries/${docId}`;
-    try {
-      await deleteDoc(doc(db, 'workbenchEntries', docId));
-      return { ok: true, docId };
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, entryPath);
-      return { ok: false, error: err instanceof Error ? err.message : String(err) };
-    }
-  },
-};
+        const uid = user.uid;
+        const profileRef = docFn(dbInst, 'studioProfiles', uid);
+        const profilePath = `studioProfiles/${uid}`;
+        const wbQuery = queryFn(collectionFn(dbInst, 'workbenchEntries'), whereFn('ownerId', '==', uid));
 
+        let latestRemoteProfile = null;
+        let profileFetchedOk = false;
+        let wbFetchedOk = false;
+        const remoteDocMap = new Map();
+        const sessionRemoteWb = activeRemoteWorkbenches;
+        const sessionSyncedKeys = activeSyncedKeys;
+        const sessionPendingDeletes = activePendingDeletedKeys;
+
+        // 1. Validate live connection & fetch remote profile from server
+        try {
+          const snap = await getDocFromServerFn(profileRef);
+          if (mySession !== syncSessionId) return;
+          profileFetchedOk = true;
+          if (snap.exists()) {
+            latestRemoteProfile = snap.data();
+          }
+        } catch (err) {
+          handleFirestoreError(err, OperationType.GET, profilePath);
+        }
+
+        if (mySession !== syncSessionId) return;
+
+        // 2. Fetch existing workbench entries
+        try {
+          const snap = await getDocsFn(wbQuery);
+          if (mySession !== syncSessionId) return;
+          wbFetchedOk = true;
+          snap.forEach((docSnap) => {
+            const parsed = parseRemoteWorkbenchDoc(docSnap.data());
+            if (!parsed) return;
+            const key = `${parsed.kind}:${parsed.clientId}`;
+            if (sessionPendingDeletes.has(key)) return;
+            sessionRemoteWb[parsed.kind].push(parsed.entry);
+            sessionSyncedKeys.add(key);
+            remoteDocMap.set(key, parsed);
+          });
+        } catch (err) {
+          handleFirestoreError(err, OperationType.LIST, 'workbenchEntries');
+        }
+
+        if (mySession !== syncSessionId) return;
+
+        // 3 & 4. Only run initial lossless merge + cloud writeback if server reads succeeded.
+        // Never overwrite cloud profile data when offline/initial read fails.
+        if (profileFetchedOk && wbFetchedOk) {
+          const localState = localStateGetter() || {};
+          const merged = mergeStates(
+            localState,
+            latestRemoteProfile,
+            sessionRemoteWb,
+            sessionPendingDeletes,
+            { isLiveUpdate: false }
+          );
+
+          const profilePayload = buildProfilePayload(uid, merged);
+          try {
+            await setDocFn(profileRef, profilePayload);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, profilePath);
+          }
+
+          if (mySession !== syncSessionId) return;
+
+          const writePromises = [];
+          for (const kind of WORKBENCH_KINDS) {
+            const list = Array.isArray(merged[kind]) ? merged[kind] : [];
+            for (const item of list) {
+              const built = buildWorkbenchPayload(uid, kind, item);
+              if (!built) continue;
+              const key = `${kind}:${built.clientId}`;
+              if (sessionPendingDeletes.has(key)) continue;
+              const existingRemote = remoteDocMap.get(key);
+              const localTs = getEntryTimestamp(built.normalizedEntry);
+              const remoteTs = existingRemote ? getEntryTimestamp(existingRemote.entry) : -1;
+              if (!existingRemote || localTs > remoteTs) {
+                const entryPath = `workbenchEntries/${built.docId}`;
+                sessionSyncedKeys.add(key);
+                writePromises.push(
+                  setDocFn(docFn(dbInst, 'workbenchEntries', built.docId), built.payload).catch(
+                    (err) => {
+                      handleFirestoreError(err, OperationType.WRITE, entryPath);
+                    }
+                  )
+                );
+              }
+            }
+          }
+          if (writePromises.length > 0) {
+            await Promise.all(writePromises);
+          }
+
+          if (mySession !== syncSessionId) return;
+
+          // 5. Push merged state to app
+          try {
+            onRemoteMerge(merged);
+          } catch (err) {
+            console.error('onRemoteMerge callback error:', err);
+          }
+        }
+
+        // 6. Attach live listeners for cross-device updates (even if initial fetch failed offline)
+        profileUnsub = onSnapshotFn(
+          profileRef,
+          (snap) => {
+            if (mySession !== syncSessionId) return;
+            if (snap.metadata && snap.metadata.hasPendingWrites) return;
+            if (!snap.exists()) return;
+            latestRemoteProfile = snap.data();
+            const currentLocal = localStateGetter() || {};
+            const nextMerged = mergeStates(
+              currentLocal,
+              latestRemoteProfile,
+              activeRemoteWorkbenches,
+              activePendingDeletedKeys,
+              { isLiveUpdate: true }
+            );
+            try {
+              onRemoteMerge(nextMerged);
+            } catch (err) {
+              console.error('onRemoteMerge profile snapshot error:', err);
+            }
+          },
+          (err) => {
+            handleFirestoreError(err, OperationType.GET, profilePath);
+          }
+        );
+
+        workbenchUnsub = onSnapshotFn(
+          wbQuery,
+          (snap) => {
+            if (mySession !== syncSessionId) return;
+            if (snap.metadata && snap.metadata.hasPendingWrites) return;
+
+            const nextRemoteWb = emptyWorkbenchMap();
+            const currentRemoteKeys = new Set();
+            snap.forEach((docSnap) => {
+              const parsed = parseRemoteWorkbenchDoc(docSnap.data());
+              if (!parsed) return;
+              const key = `${parsed.kind}:${parsed.clientId}`;
+              if (activePendingDeletedKeys.has(key)) return;
+              nextRemoteWb[parsed.kind].push(parsed.entry);
+              currentRemoteKeys.add(key);
+            });
+
+            const deletedKeys = new Set(activePendingDeletedKeys);
+            for (const key of activeSyncedKeys) {
+              if (!currentRemoteKeys.has(key)) {
+                deletedKeys.add(key);
+              }
+            }
+            for (const key of deletedKeys) {
+              activeSyncedKeys.delete(key);
+            }
+            for (const key of Array.from(activePendingDeletedKeys)) {
+              if (!currentRemoteKeys.has(key)) {
+                activePendingDeletedKeys.delete(key);
+              }
+            }
+            for (const key of currentRemoteKeys) {
+              activeSyncedKeys.add(key);
+            }
+
+            activeRemoteWorkbenches = nextRemoteWb;
+            const currentLocal = localStateGetter() || {};
+            const nextMerged = mergeStates(
+              currentLocal,
+              latestRemoteProfile,
+              activeRemoteWorkbenches,
+              deletedKeys,
+              { isLiveUpdate: true }
+            );
+            try {
+              onRemoteMerge(nextMerged);
+            } catch (err) {
+              console.error('onRemoteMerge workbench snapshot error:', err);
+            }
+          },
+          (err) => {
+            handleFirestoreError(err, OperationType.LIST, 'workbenchEntries');
+          }
+        );
+      });
+
+      return () => {
+        syncSessionId += 1;
+        stopFirestoreListeners();
+        resetActiveSessionCaches();
+        if (authUnsub) {
+          try {
+            authUnsub();
+          } catch {
+            // ignore
+          }
+          authUnsub = null;
+        }
+      };
+    },
+
+    async saveProfile(stateSnapshot) {
+      const user = authInst.currentUser;
+      if (!user) return { ok: false, skipped: true };
+      const profilePath = `studioProfiles/${user.uid}`;
+      const payload = buildProfilePayload(user.uid, stateSnapshot);
+      try {
+        await setDocFn(docFn(dbInst, 'studioProfiles', user.uid), payload);
+        return { ok: true };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, profilePath);
+        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+      }
+    },
+
+    async saveWorkbenchEntry(kind, entry) {
+      const user = authInst.currentUser;
+      if (!user) return { ok: false, skipped: true };
+      const built = buildWorkbenchPayload(user.uid, kind, entry);
+      if (!built) return { ok: false, error: 'Invalid workbench entry' };
+      const key = `${kind}:${built.clientId}`;
+      activePendingDeletedKeys.delete(key);
+      const entryPath = `workbenchEntries/${built.docId}`;
+      try {
+        await setDocFn(docFn(dbInst, 'workbenchEntries', built.docId), built.payload);
+        return { ok: true, id: built.clientId, docId: built.docId };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, entryPath);
+        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+      }
+    },
+
+    async deleteWorkbenchEntry(kind, clientId) {
+      const user = authInst.currentUser;
+      if (!user) return { ok: false, skipped: true };
+      if (!VALID_WORKBENCH_SET.has(kind)) return { ok: false, error: 'Invalid workbench kind' };
+      const safeId = sanitizeClientId(clientId, kind);
+      const key = `${kind}:${safeId}`;
+      activePendingDeletedKeys.add(key);
+      activeSyncedKeys.delete(key);
+      if (Array.isArray(activeRemoteWorkbenches[kind])) {
+        activeRemoteWorkbenches[kind] = activeRemoteWorkbenches[kind].filter(
+          (item) => sanitizeClientId(item && (item.clientId || item.id), kind) !== safeId
+        );
+      }
+      const docId = `${user.uid}_${kind}_${safeId}`;
+      const entryPath = `workbenchEntries/${docId}`;
+      try {
+        await deleteDocFn(docFn(dbInst, 'workbenchEntries', docId));
+        return { ok: true, docId };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, entryPath);
+        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  };
+}
+
+let GroundTruthSync = null;
 if (typeof window !== 'undefined') {
-  window.GroundTruthSync = GroundTruthSync;
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    const auth = getAuth(app);
+    GroundTruthSync = createGroundTruthSync({
+      auth,
+      db,
+      doc,
+      collection,
+      query,
+      where,
+      getDocFromServer,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      onAuthStateChanged,
+      signInWithPopup,
+      signOut: firebaseSignOut,
+      GoogleAuthProvider,
+    });
+    window.GroundTruthSync = GroundTruthSync;
+  } catch (err) {
+    console.error('GroundTruthSync initialization skipped:', err);
+  }
 }
 
 export default GroundTruthSync;
