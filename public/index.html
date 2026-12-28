@@ -19,12 +19,13 @@
   <meta name="twitter:title" content="Cairn — 2-Minute Mental Models Studio">
   <meta name="twitter:description" content="Practice First Principles, Second-Order Thinking, Systems Thinking, and Game Theory in two minutes a day.">
   <meta name="twitter:image" content="https://cairn-studio.cloud.run/og-image.png">
-  <link rel="icon" type="image/png" href="./favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./cairn-mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#FBF6EC">
-  <link rel="stylesheet" href="./assets/react-bits-islands.css?v=17">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link rel="stylesheet" href="./assets/react-bits-islands.css?v=18">
+  <link rel="stylesheet" href="./styles.css?v=18">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -49,10 +50,43 @@
       <div class="topbar-left">
         <a class="brand" href="#main-content" aria-label="Cairn home — stacked-stone trail markers for clear decisions">
           <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none">
-              <rect x="3" y="16" width="22" height="8" rx="4" fill="#269B6C"/>
-              <rect x="6" y="7" width="10" height="8" rx="3.5" fill="#FF7A30" transform="rotate(-8 6 7)"/>
-              <rect x="15" y="4" width="8" height="8" rx="3" fill="#F5B73B" transform="rotate(10 15 4)"/>
+            <svg viewBox="0 0 32 32" fill="none" focusable="false">
+              <defs>
+                <radialGradient id="cairnG" cx="0.34" cy="0.26" r="0.85">
+                  <stop offset="0" stop-color="#5FC79A"/><stop offset="0.55" stop-color="#269B6C"/><stop offset="1" stop-color="#12583C"/>
+                </radialGradient>
+                <radialGradient id="cairnO" cx="0.34" cy="0.24" r="0.85">
+                  <stop offset="0" stop-color="#FFB283"/><stop offset="0.55" stop-color="#FF7A30"/><stop offset="1" stop-color="#C2591E"/>
+                </radialGradient>
+                <radialGradient id="cairnY" cx="0.34" cy="0.24" r="0.85">
+                  <stop offset="0" stop-color="#FCE3A0"/><stop offset="0.55" stop-color="#F5B73B"/><stop offset="1" stop-color="#BA8418"/>
+                </radialGradient>
+                <radialGradient id="cairnP" cx="0.36" cy="0.26" r="0.85">
+                  <stop offset="0" stop-color="#FFE6D6"/><stop offset="0.6" stop-color="#F8C5A5"/><stop offset="1" stop-color="#E0957A"/>
+                </radialGradient>
+                <radialGradient id="cairnS" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0" stop-color="#5C3A1A" stop-opacity="0.32"/><stop offset="1" stop-color="#5C3A1A" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <ellipse class="cairn-shadow" cx="16" cy="29.6" rx="10" ry="1.9" fill="url(#cairnS)"/>
+              <g class="cairn-stones">
+                <g class="cairn-stone cairn-stone--1">
+                  <path d="M5.2 23.4c0-3 4.6-5.1 10.9-5.1s10.7 2 10.7 4.9c0 3-4.7 4.9-10.9 4.9S5.2 26.3 5.2 23.4z" fill="url(#cairnG)"/>
+                  <ellipse cx="12.4" cy="20.6" rx="3.4" ry="0.9" fill="#fff" opacity="0.38"/>
+                </g>
+                <g class="cairn-stone cairn-stone--2">
+                  <path d="M8.3 16.2c-.2-2.4 3.1-4.2 7.4-4.4 4.3-.2 7.6 1.2 7.8 3.6.2 2.4-3.1 3.9-7.4 4.1-4.4.2-7.6-1-7.8-3.3z" fill="url(#cairnO)"/>
+                  <ellipse cx="13.2" cy="13.5" rx="2.5" ry="0.75" fill="#fff" opacity="0.42" transform="rotate(-4 13.2 13.5)"/>
+                </g>
+                <g class="cairn-stone cairn-stone--3">
+                  <path d="M11.4 9.6c0-1.9 2.2-3.2 5.1-3.2s5 1.4 5 3.2c0 1.9-2.2 2.9-5 2.9s-5.1-1-5.1-2.9z" fill="url(#cairnY)" transform="rotate(6 16.4 9.4)"/>
+                  <ellipse cx="14.8" cy="7.7" rx="1.7" ry="0.55" fill="#fff" opacity="0.5" transform="rotate(6 14.8 7.7)"/>
+                </g>
+                <g class="cairn-stone cairn-stone--4">
+                  <ellipse cx="16" cy="4.3" rx="2.6" ry="1.75" fill="url(#cairnP)" transform="rotate(-8 16 4.3)"/>
+                  <ellipse cx="15.2" cy="3.6" rx="0.9" ry="0.4" fill="#fff" opacity="0.6"/>
+                </g>
+              </g>
             </svg>
           </span>
           <span class="brand-name">Cairn</span>
@@ -2764,8 +2798,8 @@
     </div>
   </div>
 
-  <script src="./assets/firebase-sync.js?v=17" defer></script>
-  <script src="./app.js?v=17" defer></script>
-  <script src="./assets/react-bits-islands.js?v=17" defer></script>
+  <script src="./assets/firebase-sync.js?v=18" defer></script>
+  <script src="./app.js?v=18" defer></script>
+  <script src="./assets/react-bits-islands.js?v=18" defer></script>
 </body>
 </html>

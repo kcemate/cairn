@@ -251,15 +251,49 @@ input {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 11px;
-  background: var(--surface);
-  box-shadow: 0 3px 10px rgba(92, 58, 26, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--border-soft);
+  flex-shrink: 0;
 }
 
 .brand-mark svg {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+
+.brand-mark .cairn-stone,
+.brand-mark .cairn-shadow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.brand-mark .cairn-stone {
+  animation: cairn-float 3.8s ease-in-out infinite;
+}
+
+.brand-mark .cairn-stone--2 { animation-delay: -0.18s; }
+.brand-mark .cairn-stone--3 { animation-delay: -0.36s; }
+.brand-mark .cairn-stone--4 { animation-delay: -0.54s; }
+
+.brand-mark .cairn-shadow {
+  transform-origin: 50% 50%;
+  animation: cairn-shadow 3.8s ease-in-out infinite;
+}
+
+@keyframes cairn-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6px); }
+}
+
+@keyframes cairn-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.82); opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark .cairn-stone,
+  .brand-mark .cairn-shadow {
+    animation: none;
+  }
 }
 
 .brand-name {
