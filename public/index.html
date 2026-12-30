@@ -24,8 +24,8 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#FBF6EC">
-  <link rel="stylesheet" href="./assets/react-bits-islands.css?v=18">
-  <link rel="stylesheet" href="./styles.css?v=18">
+  <link rel="stylesheet" href="./assets/react-bits-islands.css?v=19">
+  <link rel="stylesheet" href="./styles.css?v=19">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -248,8 +248,26 @@
               <p class="auth-popover-title">Sync progress across devices</p>
               <p class="auth-popover-sub">Keep your streaks, saved rules, and Apply briefs backed up across phone and desktop. Optional—your work stays saved here either way.</p>
               <button type="button" class="btn-tactile btn-emerald btn-sm-tactile auth-signin-action" id="auth-signin-action">
+                <svg class="icon-xs auth-google-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path fill="#fff" d="M16.51 9.2c0-.56-.05-1.1-.14-1.62H9v3.07h4.21a3.6 3.6 0 0 1-1.56 2.36v1.96h2.52c1.48-1.36 2.34-3.36 2.34-5.77z"/>
+                  <path fill="#fff" opacity=".9" d="M9 16.85c2.11 0 3.88-.7 5.17-1.88l-2.52-1.96c-.7.47-1.6.75-2.65.75-2.04 0-3.77-1.38-4.38-3.23H2.02v2.02A7.84 7.84 0 0 0 9 16.85z"/>
+                  <path fill="#fff" opacity=".8" d="M4.62 10.53A4.7 4.7 0 0 1 4.37 9c0-.53.09-1.05.25-1.53V5.45H2.02A7.84 7.84 0 0 0 1.15 9c0 1.27.3 2.47.87 3.55l2.6-2.02z"/>
+                  <path fill="#fff" opacity=".95" d="M9 4.24c1.15 0 2.18.4 3 1.17l2.25-2.25A7.82 7.82 0 0 0 9 1.15a7.84 7.84 0 0 0-6.98 4.3l2.6 2.02C5.23 5.62 6.96 4.24 9 4.24z"/>
+                </svg>
                 <span>Sign in with Google</span>
               </button>
+              <div class="auth-local-tools" aria-label="Local backup tools">
+                <button type="button" class="auth-text-btn" id="auth-export-backup-btn">Export backup</button>
+                <span class="auth-meta-sep" aria-hidden="true">·</span>
+                <button type="button" class="auth-text-btn" id="auth-import-backup-btn">Import</button>
+                <span class="auth-meta-sep" aria-hidden="true">·</span>
+                <button type="button" class="auth-text-btn is-danger-link" id="auth-reset-local-btn">Reset local</button>
+              </div>
+              <p class="auth-legal-note">
+                <a href="./privacy.html">Privacy</a>
+                <span aria-hidden="true">·</span>
+                <a href="./terms.html">Terms</a>
+              </p>
             </div>
 
             <div class="auth-popover-signed-in" id="auth-popover-signed-in" hidden>
@@ -261,14 +279,27 @@
                 </div>
               </div>
               <div class="auth-sync-status-row">
-                <span class="auth-status-dot is-synced" aria-hidden="true"></span>
+                <span class="auth-status-dot is-synced" id="auth-popover-status-dot" aria-hidden="true"></span>
                 <span class="auth-sync-status-text" id="auth-sync-status-text">Synced across devices</span>
               </div>
               <button type="button" class="btn-tactile btn-cream btn-sm-tactile auth-signout-action" id="auth-signout-action">
                 <span>Sign out</span>
               </button>
+              <div class="auth-local-tools" aria-label="Account data controls">
+                <button type="button" class="auth-text-btn" id="auth-export-backup-signed-in">Export backup</button>
+                <span class="auth-meta-sep" aria-hidden="true">·</span>
+                <button type="button" class="auth-text-btn is-danger-link" id="auth-delete-account-action">Delete account &amp; data</button>
+              </div>
+              <div class="auth-delete-confirm" id="auth-delete-confirm" hidden role="alertdialog" aria-label="Confirm account deletion">
+                <p class="auth-delete-confirm-copy">Permanently delete your account, synced progress, and saved briefs? This cannot be undone.</p>
+                <div class="auth-delete-confirm-actions">
+                  <button type="button" class="btn-tactile btn-danger-sm" id="auth-delete-confirm-btn">Delete permanently</button>
+                  <button type="button" class="auth-text-btn" id="auth-delete-cancel-btn">Cancel</button>
+                </div>
+              </div>
             </div>
 
+            <input type="file" id="auth-import-backup-input" accept="application/json,.json" hidden aria-label="Import Cairn backup JSON">
             <p class="auth-popover-error" id="auth-popover-error" role="status" aria-live="polite" hidden></p>
             <a
               class="auth-browser-link"
@@ -284,7 +315,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="page-shell">
+  <main id="main-content" class="page-shell" tabindex="-1">
     <!-- 1. Luminous Hero Session Card -->
     <section class="hero-card" aria-labelledby="hero-heading">
       <div class="hero-copy">
@@ -458,6 +489,9 @@
           </div>
 
           <div class="saved-peels" id="saved-peels" hidden>
+            <div class="storage-warning-banner" id="storage-warning-banner" hidden role="alert">
+              <span id="storage-warning-copy">Browser storage is full or restricted—this entry is kept in memory only. Export a backup or sign in so it isn't lost on refresh.</span>
+            </div>
             <div class="sync-nudge-banner" id="sync-nudge-banner" hidden role="status" aria-live="polite">
               <span class="sync-nudge-copy">Saved on this browser. Keep your briefs backed up across devices?</span>
               <div class="sync-nudge-actions">
@@ -623,6 +657,21 @@
       </div>
     </section>
   </main>
+
+  <footer class="site-footer" aria-label="Cairn information and legal links">
+    <div class="site-footer-inner">
+      <p class="site-footer-brand">
+        <strong>Cairn</strong> — Stacked-stone trail markers for clear decisions.
+      </p>
+      <nav class="site-footer-nav" aria-label="Legal and support">
+        <a href="./privacy.html">Privacy</a>
+        <span aria-hidden="true">·</span>
+        <a href="./terms.html">Terms</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/kcemate/ground-truth/issues" target="_blank" rel="noopener noreferrer">Support &amp; Feedback</a>
+      </nav>
+    </div>
+  </footer>
 
   <!-- Full-Focus Interactive Session Stage Modal -->
   <div class="stage-backdrop" id="session-modal" hidden role="dialog" aria-modal="true" aria-labelledby="stage-title">
@@ -2798,8 +2847,7 @@
     </div>
   </div>
 
-  <script src="./assets/firebase-sync.js?v=18" defer></script>
-  <script src="./app.js?v=18" defer></script>
-  <script src="./assets/react-bits-islands.js?v=18" defer></script>
+  <script src="./app.js?v=19" defer></script>
+  <script src="./assets/react-bits-islands.js?v=19" defer></script>
 </body>
 </html>

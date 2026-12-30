@@ -6433,12 +6433,47 @@
     return `${prefix}-${Date.now().toString(36)}-${rand}`;
   }
 
+  const SLOT_ID_RE = /^s[0-9]{2}$/;
+  const FORBIDDEN_WB_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const AUTH_HINT_STORAGE_KEY = 'gt-v4-sunlit-auth-hint';
+  const META_STORAGE_KEY = 'gt-v4-sunlit-meta';
+
+  function allocateWorkbenchSlotId(list) {
+    const used = new Set();
+    if (Array.isArray(list)) {
+      for (const item of list) {
+        if (item && typeof item.id === 'string' && SLOT_ID_RE.test(item.id)) {
+          used.add(item.id);
+        }
+      }
+    }
+    for (let i = 0; i < WORKBENCH_MAX_ITEMS; i += 1) {
+      const slot = `s${String(i).padStart(2, '0')}`;
+      if (!used.has(slot)) return slot;
+    }
+    if (Array.isArray(list) && list.length > 0) {
+      const oldest = list[list.length - 1];
+      if (oldest && typeof oldest.id === 'string' && SLOT_ID_RE.test(oldest.id)) {
+        return oldest.id;
+      }
+    }
+    return 's00';
+  }
+
+  function sanitizeWorkbenchValue(val, maxLen = 1000) {
+    if (val === null || val === undefined) return '';
+    if (typeof val === 'string') return val.slice(0, maxLen);
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+    return '';
+  }
+
   function sanitizeWorkbenchList(arr, prefix) {
     if (!Array.isArray(arr)) return [];
     const seen = new Set();
     const out = [];
     for (const raw of arr) {
-      if (!raw || typeof raw !== 'object') continue;
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
       const candidateId =
         typeof raw.id === 'string' && SAFE_ID_RE.test(raw.id) && raw.id.length <= 80
           ? raw.id
@@ -6447,20 +6482,49 @@
       seen.add(candidateId);
       const createdAt =
         typeof raw.createdAt === 'string' && raw.createdAt
-          ? raw.createdAt
+          ? raw.createdAt.slice(0, 64)
           : typeof raw.date === 'string' && DATE_KEY_RE.test(raw.date)
           ? `${raw.date}T00:00:00.000Z`
           : new Date().toISOString();
       const updatedAt =
-        typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : createdAt;
-      out.push({ ...raw, id: candidateId, createdAt, updatedAt });
+        typeof raw.updatedAt === 'string' && raw.updatedAt
+          ? raw.updatedAt.slice(0, 64)
+          : createdAt;
+
+      const clean = Object.create(null);
+      for (const [k, v] of Object.entries(raw)) {
+        if (FORBIDDEN_WB_KEYS.has(k)) continue;
+        if (k === 'beliefs') {
+          if (Array.isArray(v)) {
+            clean.beliefs = v
+              .filter((b) => b && typeof b === 'object' && !Array.isArray(b))
+              .slice(0, 20)
+              .map((b) => ({
+                tag: typeof b.tag === 'string' ? b.tag.slice(0, 40) : 'habit',
+                text: typeof b.text === 'string' ? b.text.slice(0, 500) : ''
+              }));
+          } else {
+            clean.beliefs = [];
+          }
+          continue;
+        }
+        if (Array.isArray(v)) {
+          clean[k] = v
+            .filter((x) => typeof x === 'string')
+            .slice(0, 20)
+            .map((x) => x.slice(0, 500));
+          continue;
+        }
+        clean[k] = sanitizeWorkbenchValue(v, 1000);
+      }
+      out.push({ ...clean, id: candidateId, createdAt, updatedAt });
       if (out.length >= WORKBENCH_MAX_ITEMS) break;
     }
     return out;
   }
 
-  function loadState() {
-    const fallback = {
+  function createDefaultState() {
+    return {
       activeTopic: 'first-principles',
       activeFpPart: 1,
       activeSoPart: 1,
@@ -6498,86 +6562,103 @@
       day: 1,
       updatedAt: ''
     };
+  }
+
+  function parseStateSnapshot(parsed) {
+    const fallback = createDefaultState();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback;
+    const validTopic =
+      parsed.activeTopic === 'second-order' ||
+      parsed.activeTopic === 'systems-thinking' ||
+      parsed.activeTopic === 'game-theory'
+        ? parsed.activeTopic
+        : 'first-principles';
+    const validFpIds = new Set(FP_SESSIONS.map((s) => s.id));
+    const validFp2Ids = new Set(FP2_SESSIONS.map((s) => s.id));
+    const validSoIds = new Set(SO_SESSIONS.map((s) => s.id));
+    const validSo2Ids = new Set(SO2_SESSIONS.map((s) => s.id));
+    const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
+    const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
+    const validGtIds = new Set(GT_SESSIONS.map((s) => s.id));
+    const validGt2Ids = new Set(GT2_SESSIONS.map((s) => s.id));
+    const sanitizeIds = (arr, validSet) =>
+      Array.isArray(arr) ? Array.from(new Set(arr.filter((id) => validSet.has(id)))) : [];
+    const sanitizeStringList = (arr, maxItems = MAX_RULES_LIST) =>
+      Array.isArray(arr)
+        ? Array.from(
+            new Set(
+              arr
+                .filter((k) => typeof k === 'string' && k.trim())
+                .map((k) => k.trim().slice(0, 32))
+            )
+          ).slice(0, maxItems)
+        : [];
+    const activityDates = sanitizeActivityDates(parsed.activityDates);
+    const computed = computeStreakStats(activityDates);
+    const streakLongest = Math.max(
+      computed.streakLongest,
+      clampStreakValue(parsed.streakLongest)
+    );
+    const day = Math.max(
+      1,
+      computed.streakCurrent ||
+        activityDates.length ||
+        (typeof parsed.day === 'number' && Number.isFinite(parsed.day) ? parsed.day : 1)
+    );
+    return {
+      activeTopic: validTopic,
+      activeFpPart: parsed.activeFpPart === 2 ? 2 : 1,
+      activeSoPart: parsed.activeSoPart === 2 ? 2 : 1,
+      activeSysPart: parsed.activeSysPart === 2 ? 2 : 1,
+      activeGtPart: parsed.activeGtPart === 2 ? 2 : 1,
+      completedIds: sanitizeIds(parsed.completedIds, validFpIds),
+      completedFp2Ids: sanitizeIds(parsed.completedFp2Ids, validFp2Ids),
+      completedSecondOrderIds: sanitizeIds(parsed.completedSecondOrderIds, validSoIds),
+      completedSo2Ids: sanitizeIds(parsed.completedSo2Ids, validSo2Ids),
+      completedSystemsIds: sanitizeIds(parsed.completedSystemsIds, validSysIds),
+      completedSys2Ids: sanitizeIds(parsed.completedSys2Ids, validSys2Ids),
+      completedGameTheoryIds: sanitizeIds(parsed.completedGameTheoryIds, validGtIds),
+      completedGt2Ids: sanitizeIds(parsed.completedGt2Ids, validGt2Ids),
+      fp2UnlockedEarly: Boolean(parsed.fp2UnlockedEarly),
+      so2UnlockedEarly: Boolean(parsed.so2UnlockedEarly),
+      sys2UnlockedEarly: Boolean(parsed.sys2UnlockedEarly),
+      gt2UnlockedEarly: Boolean(parsed.gt2UnlockedEarly),
+      secondOrderUnlockedEarly: Boolean(parsed.secondOrderUnlockedEarly),
+      systemsUnlockedEarly: Boolean(parsed.systemsUnlockedEarly),
+      gameTheoryUnlockedEarly: Boolean(parsed.gameTheoryUnlockedEarly),
+      soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
+      savedPeels: sanitizeWorkbenchList(parsed.savedPeels, 'peel'),
+      savedBreakdowns: sanitizeWorkbenchList(parsed.savedBreakdowns, 'bd'),
+      savedChains: sanitizeWorkbenchList(parsed.savedChains, 'chain'),
+      savedSo2Maps: sanitizeWorkbenchList(parsed.savedSo2Maps, 'so2'),
+      savedSystems: sanitizeWorkbenchList(parsed.savedSystems, 'sys'),
+      savedSys2Blueprints: sanitizeWorkbenchList(parsed.savedSys2Blueprints, 'sys2'),
+      savedGtPlaybooks: sanitizeWorkbenchList(parsed.savedGtPlaybooks, 'gt'),
+      savedGt2Mechanisms: sanitizeWorkbenchList(parsed.savedGt2Mechanisms, 'gt2'),
+      savedRules: sanitizeStringList(parsed.savedRules, MAX_RULES_LIST),
+      usedRules: sanitizeStringList(parsed.usedRules, MAX_RULES_LIST),
+      activityDates,
+      streakCurrent: computed.streakCurrent,
+      streakLongest,
+      day,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt.slice(0, 64) : ''
+    };
+  }
+
+  function loadState() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      const validTopic =
-        parsed.activeTopic === 'second-order' ||
-        parsed.activeTopic === 'systems-thinking' ||
-        parsed.activeTopic === 'game-theory'
-          ? parsed.activeTopic
-          : 'first-principles';
-      const validFpIds = new Set(FP_SESSIONS.map((s) => s.id));
-      const validFp2Ids = new Set(FP2_SESSIONS.map((s) => s.id));
-      const validSoIds = new Set(SO_SESSIONS.map((s) => s.id));
-      const validSo2Ids = new Set(SO2_SESSIONS.map((s) => s.id));
-      const validSysIds = new Set(SYS_SESSIONS.map((s) => s.id));
-      const validSys2Ids = new Set(SYS2_SESSIONS.map((s) => s.id));
-      const validGtIds = new Set(GT_SESSIONS.map((s) => s.id));
-      const validGt2Ids = new Set(GT2_SESSIONS.map((s) => s.id));
-      const sanitizeIds = (arr, validSet) =>
-        Array.isArray(arr) ? Array.from(new Set(arr.filter((id) => validSet.has(id)))) : [];
-      const sanitizeStringList = (arr, maxItems = MAX_RULES_LIST) =>
-        Array.isArray(arr)
-          ? Array.from(new Set(arr.filter((k) => typeof k === 'string' && k.trim()))).slice(0, maxItems)
-          : [];
-      const activityDates = sanitizeActivityDates(parsed.activityDates);
-      const computed = computeStreakStats(activityDates);
-      const streakLongest = Math.max(
-        computed.streakLongest,
-        clampStreakValue(parsed.streakLongest)
-      );
-      const day = Math.max(
-        1,
-        computed.streakCurrent || activityDates.length || (typeof parsed.day === 'number' && Number.isFinite(parsed.day) ? parsed.day : 1)
-      );
-      return {
-        activeTopic: validTopic,
-        activeFpPart: parsed.activeFpPart === 2 ? 2 : 1,
-        activeSoPart: parsed.activeSoPart === 2 ? 2 : 1,
-        activeSysPart: parsed.activeSysPart === 2 ? 2 : 1,
-        activeGtPart: parsed.activeGtPart === 2 ? 2 : 1,
-        completedIds: sanitizeIds(parsed.completedIds, validFpIds),
-        completedFp2Ids: sanitizeIds(parsed.completedFp2Ids, validFp2Ids),
-        completedSecondOrderIds: sanitizeIds(parsed.completedSecondOrderIds, validSoIds),
-        completedSo2Ids: sanitizeIds(parsed.completedSo2Ids, validSo2Ids),
-        completedSystemsIds: sanitizeIds(parsed.completedSystemsIds, validSysIds),
-        completedSys2Ids: sanitizeIds(parsed.completedSys2Ids, validSys2Ids),
-        completedGameTheoryIds: sanitizeIds(parsed.completedGameTheoryIds, validGtIds),
-        completedGt2Ids: sanitizeIds(parsed.completedGt2Ids, validGt2Ids),
-        fp2UnlockedEarly: Boolean(parsed.fp2UnlockedEarly),
-        so2UnlockedEarly: Boolean(parsed.so2UnlockedEarly),
-        sys2UnlockedEarly: Boolean(parsed.sys2UnlockedEarly),
-        gt2UnlockedEarly: Boolean(parsed.gt2UnlockedEarly),
-        secondOrderUnlockedEarly: Boolean(parsed.secondOrderUnlockedEarly),
-        systemsUnlockedEarly: Boolean(parsed.systemsUnlockedEarly),
-        gameTheoryUnlockedEarly: Boolean(parsed.gameTheoryUnlockedEarly),
-        soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
-        savedPeels: sanitizeWorkbenchList(parsed.savedPeels, 'peel'),
-        savedBreakdowns: sanitizeWorkbenchList(parsed.savedBreakdowns, 'bd'),
-        savedChains: sanitizeWorkbenchList(parsed.savedChains, 'chain'),
-        savedSo2Maps: sanitizeWorkbenchList(parsed.savedSo2Maps, 'so2'),
-        savedSystems: sanitizeWorkbenchList(parsed.savedSystems, 'sys'),
-        savedSys2Blueprints: sanitizeWorkbenchList(parsed.savedSys2Blueprints, 'sys2'),
-        savedGtPlaybooks: sanitizeWorkbenchList(parsed.savedGtPlaybooks, 'gt'),
-        savedGt2Mechanisms: sanitizeWorkbenchList(parsed.savedGt2Mechanisms, 'gt2'),
-        savedRules: sanitizeStringList(parsed.savedRules, MAX_RULES_LIST),
-        usedRules: sanitizeStringList(parsed.usedRules, MAX_RULES_LIST),
-        activityDates,
-        streakCurrent: computed.streakCurrent,
-        streakLongest,
-        day,
-        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : ''
-      };
+      if (!raw) return createDefaultState();
+      return parseStateSnapshot(JSON.parse(raw));
     } catch (_err) {
-      return fallback;
+      return createDefaultState();
     }
   }
 
   let profileSyncTimer = null;
   let isApplyingRemoteMerge = false;
   let syncNudgeDismissed = false;
+  let lastLocalSaveOk = true;
 
   function getSyncBridge() {
     return typeof window !== 'undefined' && window.GroundTruthSync ? window.GroundTruthSync : null;
@@ -6588,16 +6669,38 @@
     return Boolean(bridge && typeof bridge.getUser === 'function' && bridge.getUser());
   }
 
+  function cancelPendingProfileSync() {
+    if (profileSyncTimer) {
+      window.clearTimeout(profileSyncTimer);
+      profileSyncTimer = null;
+    }
+  }
+
   function scheduleProfileSync() {
     if (isApplyingRemoteMerge || !isUserSignedIn()) return;
     const bridge = getSyncBridge();
     if (!bridge || typeof bridge.saveProfile !== 'function') return;
-    if (profileSyncTimer) window.clearTimeout(profileSyncTimer);
+    cancelPendingProfileSync();
     profileSyncTimer = window.setTimeout(() => {
       profileSyncTimer = null;
       if (!isUserSignedIn()) return;
       Promise.resolve(bridge.saveProfile(state)).catch(() => {});
     }, 450);
+  }
+
+  function evictAndSlotWorkbench(kind, entry) {
+    const list = Array.isArray(state[kind]) ? state[kind] : [];
+    entry.id = allocateWorkbenchSlotId(list);
+    const evicted = list.length >= WORKBENCH_MAX_ITEMS ? list.slice(WORKBENCH_MAX_ITEMS - 1) : [];
+    state[kind] = [entry, ...list.filter((it) => it && it.id !== entry.id)].slice(
+      0,
+      WORKBENCH_MAX_ITEMS
+    );
+    for (const oldItem of evicted) {
+      if (oldItem && oldItem.id && oldItem.id !== entry.id) {
+        syncWorkbenchDelete(kind, oldItem.id);
+      }
+    }
   }
 
   function syncWorkbenchSave(kind, entry) {
@@ -6607,7 +6710,10 @@
         Promise.resolve(bridge.saveWorkbenchEntry(kind, entry)).catch(() => {});
       }
       if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
-    } else if (!syncNudgeDismissed && els.syncNudgeBanner && getSyncBridge()) {
+    } else if (!lastLocalSaveOk) {
+      // CRN-19: Never show "Saved on this browser." when localStorage write failed
+      if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
+    } else if (!syncNudgeDismissed && els.syncNudgeBanner) {
       els.syncNudgeBanner.hidden = false;
     }
   }
@@ -6636,14 +6742,28 @@
     if (!skipCloud) {
       state.updatedAt = new Date().toISOString();
     }
+    let savedLocally = true;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      lastLocalSaveOk = true;
+      if (els && els.storageWarningBanner) {
+        els.storageWarningBanner.hidden = true;
+      }
     } catch (_err) {
-      // Storage unavailable; state remains live in memory
+      // CRN-19: Surface honest storage warning when QuotaExceededError / SecurityError occurs
+      savedLocally = false;
+      lastLocalSaveOk = false;
+      if (els && els.storageWarningBanner) {
+        els.storageWarningBanner.hidden = false;
+      }
+      if (els && els.syncNudgeBanner) {
+        els.syncNudgeBanner.hidden = true;
+      }
     }
     if (!skipCloud) {
       scheduleProfileSync();
     }
+    return savedLocally;
   }
 
   const state = loadState();
@@ -7007,10 +7127,21 @@
     authPopoverAvatar: document.getElementById('auth-popover-avatar'),
     authAccountName: document.getElementById('auth-account-name'),
     authAccountEmail: document.getElementById('auth-account-email'),
+    authPopoverStatusDot: document.getElementById('auth-popover-status-dot'),
     authSyncStatusText: document.getElementById('auth-sync-status-text'),
     authSignoutAction: document.getElementById('auth-signout-action'),
+    authDeleteAccountAction: document.getElementById('auth-delete-account-action'),
+    authDeleteConfirm: document.getElementById('auth-delete-confirm'),
+    authDeleteConfirmBtn: document.getElementById('auth-delete-confirm-btn'),
+    authDeleteCancelBtn: document.getElementById('auth-delete-cancel-btn'),
+    authExportBackupBtn: document.getElementById('auth-export-backup-btn'),
+    authExportBackupSignedIn: document.getElementById('auth-export-backup-signed-in'),
+    authImportBackupBtn: document.getElementById('auth-import-backup-btn'),
+    authImportBackupInput: document.getElementById('auth-import-backup-input'),
+    authResetLocalBtn: document.getElementById('auth-reset-local-btn'),
     authPopoverError: document.getElementById('auth-popover-error'),
     authBrowserLink: document.getElementById('auth-browser-link'),
+    storageWarningBanner: document.getElementById('storage-warning-banner'),
     syncNudgeBanner: document.getElementById('sync-nudge-banner'),
     syncNudgeSignin: document.getElementById('sync-nudge-signin'),
     syncNudgeDismiss: document.getElementById('sync-nudge-dismiss'),
@@ -8491,7 +8622,10 @@
               `ONE-PAGE BREAKDOWN (${item.date || ''})`,
               `Problem: ${item.problem}`,
               `Goal (no solution): ${item.goal}`,
-              `Beliefs: ${(item.beliefs || []).map((b) => `[${b.tag}] ${b.text}`).join(' ; ')}`,
+              `Beliefs: ${(Array.isArray(item.beliefs) ? item.beliefs : [])
+                .filter((b) => b && typeof b === 'object')
+                .map((b) => `[${b.tag || 'habit'}] ${b.text || ''}`)
+                .join(' ; ')}`,
               item.stdCost || item.minCost ? `Cost gap: Standard (${item.stdCost || '—'}) vs. Smallest (${item.minCost || '—'})` : '',
               `Chosen route: ${item.move}`,
               item.stdRight ? `What standard gets right: ${item.stdRight}` : '',
@@ -12290,10 +12424,7 @@
       updatedAt: nowIso
     };
 
-    state.savedPeels.unshift(entry);
-    if (state.savedPeels.length > WORKBENCH_MAX_ITEMS) {
-      state.savedPeels = state.savedPeels.slice(0, WORKBENCH_MAX_ITEMS);
-    }
+    evictAndSlotWorkbench('savedPeels', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedPeels', entry);
@@ -12463,10 +12594,7 @@
       updatedAt: nowIso
     };
 
-    state.savedChains.unshift(entry);
-    if (state.savedChains.length > WORKBENCH_MAX_ITEMS) {
-      state.savedChains = state.savedChains.slice(0, WORKBENCH_MAX_ITEMS);
-    }
+    evictAndSlotWorkbench('savedChains', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedChains', entry);
@@ -12595,10 +12723,7 @@
       updatedAt: nowIso
     };
 
-    state.savedSystems.unshift(entry);
-    if (state.savedSystems.length > WORKBENCH_MAX_ITEMS) {
-      state.savedSystems = state.savedSystems.slice(0, WORKBENCH_MAX_ITEMS);
-    }
+    evictAndSlotWorkbench('savedSystems', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedSystems', entry);
@@ -12779,10 +12904,7 @@
       updatedAt: nowIso
     };
 
-    state.savedBreakdowns.unshift(entry);
-    if (state.savedBreakdowns.length > WORKBENCH_MAX_ITEMS) {
-      state.savedBreakdowns = state.savedBreakdowns.slice(0, WORKBENCH_MAX_ITEMS);
-    }
+    evictAndSlotWorkbench('savedBreakdowns', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedBreakdowns', entry);
@@ -12937,10 +13059,7 @@
       updatedAt: nowIso
     };
 
-    state.savedSo2Maps.unshift(entry);
-    if (state.savedSo2Maps.length > WORKBENCH_MAX_ITEMS) {
-      state.savedSo2Maps = state.savedSo2Maps.slice(0, WORKBENCH_MAX_ITEMS);
-    }
+    evictAndSlotWorkbench('savedSo2Maps', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedSo2Maps', entry);
@@ -13087,10 +13206,7 @@
       updatedAt: nowIso
     };
 
-    state.savedSys2Blueprints.unshift(entry);
-    if (state.savedSys2Blueprints.length > WORKBENCH_MAX_ITEMS) {
-      state.savedSys2Blueprints = state.savedSys2Blueprints.slice(0, WORKBENCH_MAX_ITEMS);
-    }
+    evictAndSlotWorkbench('savedSys2Blueprints', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedSys2Blueprints', entry);
@@ -13205,12 +13321,11 @@
       trap: els.applyGtTrap.value.trim(),
       move,
       firstStep,
-      date: nowIso.slice(0, 10),
+      date: getLocalDateKey(),
       createdAt: nowIso,
       updatedAt: nowIso
     };
-    state.savedGtPlaybooks.unshift(entry);
-    state.savedGtPlaybooks = state.savedGtPlaybooks.slice(0, WORKBENCH_MAX_ITEMS);
+    evictAndSlotWorkbench('savedGtPlaybooks', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedGtPlaybooks', entry);
@@ -13321,12 +13436,11 @@
       truth: els.applyGt2Truth.value.trim(),
       move,
       cap,
-      date: nowIso.slice(0, 10),
+      date: getLocalDateKey(),
       createdAt: nowIso,
       updatedAt: nowIso
     };
-    state.savedGt2Mechanisms.unshift(entry);
-    state.savedGt2Mechanisms = state.savedGt2Mechanisms.slice(0, WORKBENCH_MAX_ITEMS);
+    evictAndSlotWorkbench('savedGt2Mechanisms', entry);
     recordActivityToday();
     saveState();
     syncWorkbenchSave('savedGt2Mechanisms', entry);
@@ -14570,12 +14684,95 @@
   // =========================================================================
 
   let authBusy = false;
+  let syncBridgeLoadPromise = null;
+  let syncBridgeInitialized = false;
+  const SYNC_SCRIPT_SRC = './assets/firebase-sync.js?v=19';
+
+  function safeAvatarUrl(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
+    try {
+      const u = new URL(rawUrl.trim());
+      if (u.protocol !== 'https:') return '';
+      const host = u.hostname.toLowerCase();
+      if (
+        host === 'googleusercontent.com' ||
+        host.endsWith('.googleusercontent.com') ||
+        host === 'ggpht.com' ||
+        host.endsWith('.ggpht.com')
+      ) {
+        return u.toString();
+      }
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
+  function safeStandaloneUrl(rawUrl) {
+    const fallback = window.location.href;
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return fallback;
+    try {
+      const u = new URL(rawUrl.trim(), window.location.origin);
+      if (u.protocol === 'https:') return u.toString();
+      if (
+        u.protocol === 'http:' &&
+        (u.hostname === 'localhost' || u.hostname === '127.0.0.1')
+      ) {
+        return u.toString();
+      }
+      return fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function isLikelyEmbeddedView() {
+    try {
+      if (window.self !== window.top) return true;
+      const ua = navigator && typeof navigator.userAgent === 'string' ? navigator.userAgent : '';
+      return /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(ua);
+    } catch {
+      return true;
+    }
+  }
+
+  function hasStoredAuthHint() {
+    try {
+      return window.localStorage.getItem(AUTH_HINT_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function resetLocalStateToDefaults(opts = {}) {
+    cancelPendingProfileSync();
+    const fresh = createDefaultState();
+    for (const key of Object.keys(state)) {
+      delete state[key];
+    }
+    Object.assign(state, fresh);
+    if (opts.clearStorage !== false) {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(META_STORAGE_KEY);
+        window.localStorage.removeItem(AUTH_HINT_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (els.storageWarningBanner) els.storageWarningBanner.hidden = true;
+    if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
+    renderAll();
+  }
 
   function toggleAuthPopover(forceState) {
     if (!els.authPopover || !els.authSyncBtn) return;
     const isOpen = typeof forceState === 'boolean' ? forceState : els.authPopover.hidden;
     if (isOpen && els.topicPopover && !els.topicPopover.hidden) {
       toggleTopicPopover(false);
+    }
+    if (!isOpen && els.authDeleteConfirm) {
+      els.authDeleteConfirm.hidden = true;
     }
     els.authPopover.hidden = !isOpen;
     els.authSyncBtn.setAttribute('aria-expanded', String(isOpen));
@@ -14588,9 +14785,47 @@
     }
     if (els.authBrowserLink) {
       if (standaloneUrl) {
-        els.authBrowserLink.href = standaloneUrl;
+        els.authBrowserLink.href = safeStandaloneUrl(standaloneUrl);
       }
       els.authBrowserLink.hidden = !showBrowserLink;
+    }
+  }
+
+  function updateSyncStatusUi(status) {
+    const signedIn = isUserSignedIn();
+    if (!signedIn) return;
+    const isOffline =
+      status === 'offline' ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false);
+    const effective = isOffline ? 'offline' : status || 'syncing';
+
+    let statusCopy = 'Syncing...';
+    let labelCopy = 'Syncing';
+    let dotState = 'is-syncing';
+    if (effective === 'synced') {
+      statusCopy = 'Synced across devices';
+      labelCopy = 'Synced';
+      dotState = 'is-synced';
+    } else if (effective === 'offline') {
+      statusCopy = 'Offline — saved on this device';
+      labelCopy = 'Offline';
+      dotState = 'is-offline';
+    } else if (effective === 'error') {
+      statusCopy = 'Sync paused — saved on this device';
+      labelCopy = 'Sync paused';
+      dotState = 'is-error';
+    }
+
+    if (els.authSyncStatusText) {
+      els.authSyncStatusText.textContent = statusCopy;
+    }
+    if (els.authSyncLabel) {
+      els.authSyncLabel.textContent = labelCopy;
+    }
+    for (const dot of [els.authStatusDot, els.authPopoverStatusDot]) {
+      if (!dot) continue;
+      dot.classList.remove('is-synced', 'is-syncing', 'is-offline', 'is-error');
+      dot.classList.add(dotState);
     }
   }
 
@@ -14598,18 +14833,18 @@
     const bridge = getSyncBridge();
     if (!els.authSyncWrap) return;
 
-    if (!bridge) {
-      els.authSyncWrap.hidden = true;
-      if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
-      return;
-    }
+    // Keep Sign-in UI available even before lazy sync script is loaded (CRN-06)
     els.authSyncWrap.hidden = false;
 
-    const embedded = typeof bridge.isEmbedded === 'function' && bridge.isEmbedded();
-    const standaloneUrl =
-      typeof bridge.getStandaloneUrl === 'function'
+    const embedded =
+      bridge && typeof bridge.isEmbedded === 'function'
+        ? bridge.isEmbedded()
+        : isLikelyEmbeddedView();
+    const standaloneUrl = safeStandaloneUrl(
+      bridge && typeof bridge.getStandaloneUrl === 'function'
         ? bridge.getStandaloneUrl()
-        : window.location.href;
+        : window.location.href
+    );
     if (els.authBrowserLink && standaloneUrl) {
       els.authBrowserLink.href = standaloneUrl;
     }
@@ -14618,19 +14853,19 @@
       els.authSyncBtn.classList.add('is-signed-in');
       els.authSyncBtn.setAttribute(
         'aria-label',
-        `Signed in as ${user.email || user.displayName || 'your Google account'}. Synced across devices.`
+        `Signed in as ${user.email || user.displayName || 'your Google account'}.`
       );
-      els.authSyncBtn.title = `Synced (${user.email || user.displayName || 'Google'})`;
-      if (els.authSyncLabel) els.authSyncLabel.textContent = 'Synced';
+      els.authSyncBtn.title = `Account (${user.email || user.displayName || 'Google'})`;
       if (els.authStatusDot) els.authStatusDot.hidden = false;
 
-      if (user.photoURL && els.authAvatar) {
+      const avatarSrc = safeAvatarUrl(user.photoURL);
+      if (avatarSrc && els.authAvatar) {
         els.authAvatar.onerror = () => {
           els.authAvatar.hidden = true;
           els.authAvatar.removeAttribute('src');
           setSvgHidden(els.authUserIcon, false);
         };
-        els.authAvatar.src = user.photoURL;
+        els.authAvatar.src = avatarSrc;
         els.authAvatar.alt = user.displayName || 'Account avatar';
         els.authAvatar.hidden = false;
         setSvgHidden(els.authUserIcon, true);
@@ -14644,27 +14879,32 @@
 
       if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = true;
       if (els.authPopoverSignedIn) els.authPopoverSignedIn.hidden = false;
+      if (els.authDeleteConfirm) els.authDeleteConfirm.hidden = true;
       if (els.authAccountName) {
         els.authAccountName.textContent = user.displayName || 'Google Account';
       }
       if (els.authAccountEmail) {
         els.authAccountEmail.textContent = user.email || '';
       }
-      if (user.photoURL && els.authPopoverAvatar) {
+      if (avatarSrc && els.authPopoverAvatar) {
         els.authPopoverAvatar.onerror = () => {
           els.authPopoverAvatar.hidden = true;
           els.authPopoverAvatar.removeAttribute('src');
         };
-        els.authPopoverAvatar.src = user.photoURL;
+        els.authPopoverAvatar.src = avatarSrc;
         els.authPopoverAvatar.alt = user.displayName || 'Account avatar';
         els.authPopoverAvatar.hidden = false;
       } else if (els.authPopoverAvatar) {
         els.authPopoverAvatar.hidden = true;
         els.authPopoverAvatar.removeAttribute('src');
       }
-      if (els.authSyncStatusText) {
-        els.authSyncStatusText.textContent = 'Synced across devices';
-      }
+
+      const currentStatus =
+        bridge && typeof bridge.getSyncStatus === 'function'
+          ? bridge.getSyncStatus()
+          : 'syncing';
+      updateSyncStatusUi(currentStatus === 'idle' ? 'syncing' : currentStatus);
+
       if (els.syncNudgeBanner) els.syncNudgeBanner.hidden = true;
       showAuthError('', false);
     } else {
@@ -14685,6 +14925,7 @@
 
       if (els.authPopoverSignedOut) els.authPopoverSignedOut.hidden = false;
       if (els.authPopoverSignedIn) els.authPopoverSignedIn.hidden = true;
+      if (els.authDeleteConfirm) els.authDeleteConfirm.hidden = true;
       if (els.authBrowserLink) {
         els.authBrowserLink.hidden = !embedded;
       }
@@ -14762,7 +15003,11 @@
         );
       const cleanStrings = (arr) =>
         Array.from(
-          new Set((Array.isArray(arr) ? arr : []).filter((s) => typeof s === 'string' && s.trim()))
+          new Set(
+            (Array.isArray(arr) ? arr : [])
+              .filter((s) => typeof s === 'string' && s.trim())
+              .map((s) => s.trim().slice(0, 32))
+          )
         ).slice(0, MAX_RULES_LIST);
       const mergeStrings = (localArr, remoteArr) =>
         cleanStrings([
@@ -14867,23 +15112,73 @@
 
       saveState({ skipCloud: true });
       renderAll();
-      if (els.authSyncStatusText) {
-        els.authSyncStatusText.textContent = 'Synced across devices';
+      const bridge = getSyncBridge();
+      if (bridge && typeof bridge.getSyncStatus === 'function') {
+        updateSyncStatusUi(bridge.getSyncStatus());
       }
     } finally {
       isApplyingRemoteMerge = false;
     }
   }
 
+  function bindSyncBridge(bridge) {
+    if (!bridge || syncBridgeInitialized) return;
+    syncBridgeInitialized = true;
+    updateAuthUi(typeof bridge.getUser === 'function' ? bridge.getUser() : null);
+    if (typeof bridge.onAuthChange === 'function') {
+      bridge.onAuthChange((user) => {
+        updateAuthUi(user);
+      });
+    }
+    if (typeof bridge.onSyncStatusChange === 'function') {
+      bridge.onSyncStatusChange((status) => {
+        updateSyncStatusUi(status);
+      });
+    }
+    if (typeof bridge.startSync === 'function') {
+      bridge.startSync(() => state, applyRemoteMerge);
+    }
+  }
+
+  function ensureSyncBridge() {
+    const existing = getSyncBridge();
+    if (existing) {
+      bindSyncBridge(existing);
+      return Promise.resolve(existing);
+    }
+    if (syncBridgeLoadPromise) return syncBridgeLoadPromise;
+    syncBridgeLoadPromise = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = SYNC_SCRIPT_SRC;
+      script.async = true;
+      script.onload = () => {
+        const loaded = getSyncBridge();
+        if (loaded) bindSyncBridge(loaded);
+        resolve(loaded || null);
+      };
+      script.onerror = () => {
+        syncBridgeLoadPromise = null;
+        resolve(null);
+      };
+      document.head.appendChild(script);
+    });
+    return syncBridgeLoadPromise;
+  }
+
   async function handleGoogleSignIn() {
-    const bridge = getSyncBridge();
-    if (!bridge || typeof bridge.signIn !== 'function' || authBusy) return;
+    if (authBusy) return;
     authBusy = true;
     showAuthError('', false);
     if (els.authSigninAction) els.authSigninAction.disabled = true;
     if (els.syncNudgeSignin) els.syncNudgeSignin.disabled = true;
 
     try {
+      const bridge = await ensureSyncBridge();
+      if (!bridge || typeof bridge.signIn !== 'function') {
+        toggleAuthPopover(true);
+        showAuthError('Sign-in is unavailable while offline. Your progress stays saved on this device.', false);
+        return;
+      }
       const res = await bridge.signIn();
       if (res && res.ok) {
         sfx.lock();
@@ -14894,24 +15189,36 @@
         return;
       }
       const embedded = typeof bridge.isEmbedded === 'function' && bridge.isEmbedded();
-      const isCanceledByUser = Boolean(res && res.code === 'auth/popup-closed-by-user' && !embedded);
-      const needsBrowser = !isCanceledByUser && Boolean((res && res.needsExternalBrowser) || embedded);
-      const standaloneUrl =
+      const code = (res && res.code) || 'auth/unknown';
+      const standaloneUrl = safeStandaloneUrl(
         (res && res.standaloneUrl) ||
-        (typeof bridge.getStandaloneUrl === 'function' ? bridge.getStandaloneUrl() : '');
-      const msg = isCanceledByUser
-        ? 'Sign-in was canceled. Your progress stays saved on this device.'
-        : needsBrowser
-        ? 'Pop-up sign-in is blocked in this view. Open Cairn in a full browser tab to sign in.'
-        : 'Could not sign in right now. Your progress stays saved on this device.';
+          (typeof bridge.getStandaloneUrl === 'function' ? bridge.getStandaloneUrl() : '')
+      );
+      let msg = 'Could not sign in right now. Your progress stays saved on this device.';
+      let showLink = false;
+      if (code === 'auth/popup-closed-by-user' && !embedded) {
+        msg = 'Sign-in was canceled. Your progress stays saved on this device.';
+      } else if (code === 'auth/cancelled-popup-request') {
+        msg = 'Another sign-in window is already open. Please finish or close it and try again.';
+      } else if (code === 'auth/network-request-failed') {
+        msg = 'Network error—check your connection and try again. Your progress stays saved on this device.';
+      } else if (code === 'auth/unauthorized-domain') {
+        msg = 'Sign-in is only enabled on the official Cairn address.';
+        showLink = true;
+      } else if (code === 'auth/user-disabled') {
+        msg = 'This account has been disabled. Your local progress stays saved on this device.';
+      } else if (embedded || (res && res.needsExternalBrowser)) {
+        msg = 'Pop-up sign-in is blocked in this view. Open Cairn in a full browser tab to sign in.';
+        showLink = true;
+      }
       toggleAuthPopover(true);
-      showAuthError(msg, needsBrowser, standaloneUrl);
+      showAuthError(msg, showLink, standaloneUrl);
     } catch (_err) {
       toggleAuthPopover(true);
       showAuthError(
         'Could not sign in right now. Your progress stays saved on this device.',
-        typeof bridge.isEmbedded === 'function' && bridge.isEmbedded(),
-        typeof bridge.getStandaloneUrl === 'function' ? bridge.getStandaloneUrl() : ''
+        isLikelyEmbeddedView(),
+        window.location.href
       );
     } finally {
       authBusy = false;
@@ -14924,11 +15231,19 @@
     const bridge = getSyncBridge();
     if (!bridge || typeof bridge.signOut !== 'function' || authBusy) return;
     authBusy = true;
+    cancelPendingProfileSync();
     if (els.authSignoutAction) els.authSignoutAction.disabled = true;
     try {
-      await bridge.signOut();
+      const res = await bridge.signOut();
+      if (!res || !res.ok) {
+        showAuthError('Could not sign out right now. Please try again.', false);
+        return;
+      }
+      // CRN-01: Clear localStorage and in-memory state immediately so User A's briefs never leak to User B
+      resetLocalStateToDefaults({ clearStorage: true });
+      updateAuthUi(null);
       sfx.click();
-      toggleAuthPopover(false);
+      showAuthError('Signed out. Your synced progress remains safely backed up in your account.', false);
     } catch (_err) {
       showAuthError('Could not sign out right now. Please try again.', false);
     } finally {
@@ -14937,22 +15252,162 @@
     }
   }
 
-  function initCloudSync() {
+  async function handleDeleteAccountAndData() {
     const bridge = getSyncBridge();
-    if (!bridge) {
-      updateAuthUi(null);
-      return;
-    }
-    updateAuthUi(typeof bridge.getUser === 'function' ? bridge.getUser() : null);
-    if (typeof bridge.onAuthChange === 'function') {
-      bridge.onAuthChange((user) => {
-        updateAuthUi(user);
-      });
-    }
-    if (typeof bridge.startSync === 'function') {
-      bridge.startSync(() => state, applyRemoteMerge);
+    if (!bridge || typeof bridge.deleteAccountAndCloudData !== 'function' || authBusy) return;
+    authBusy = true;
+    cancelPendingProfileSync();
+    if (els.authDeleteConfirmBtn) els.authDeleteConfirmBtn.disabled = true;
+    if (els.authSignoutAction) els.authSignoutAction.disabled = true;
+    showAuthError('Deleting your account and synced data...', false);
+    try {
+      const res = await bridge.deleteAccountAndCloudData();
+      if (res && res.ok) {
+        resetLocalStateToDefaults({ clearStorage: true });
+        updateAuthUi(null);
+        sfx.click();
+        showAuthError('Your account and synced data have been permanently deleted.', false);
+      } else {
+        showAuthError(
+          'Could not delete your account right now. Please sign in again and retry.',
+          false
+        );
+      }
+    } catch (_err) {
+      showAuthError('Could not delete your account right now. Please try again.', false);
+    } finally {
+      authBusy = false;
+      if (els.authDeleteConfirmBtn) els.authDeleteConfirmBtn.disabled = false;
+      if (els.authSignoutAction) els.authSignoutAction.disabled = false;
     }
   }
+
+  function exportLocalBackupJson() {
+    try {
+      const payload = {
+        app: 'Cairn',
+        exportedAt: new Date().toISOString(),
+        schemaVersion: 1,
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cairn-backup-${getLocalDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      sfx.lock();
+      showAuthError('Backup downloaded.', false);
+    } catch (_err) {
+      showAuthError('Could not export backup on this browser.', false);
+    }
+  }
+
+  function handleImportBackupFile(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showAuthError('Backup file is too large (max 2 MB).', false);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const candidate =
+          parsed && typeof parsed === 'object' && parsed.data && typeof parsed.data === 'object'
+            ? parsed.data
+            : parsed;
+        if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+          throw new Error('invalid');
+        }
+        const clean = parseStateSnapshot(candidate);
+        for (const key of Object.keys(state)) {
+          delete state[key];
+        }
+        Object.assign(state, clean);
+        saveState();
+        renderAll();
+        sfx.celebrate();
+        showAuthError('Backup imported cleanly.', false);
+      } catch (_err) {
+        showAuthError('That file is not a valid Cairn backup JSON.', false);
+      }
+    };
+    reader.onerror = () => {
+      showAuthError('Could not read that backup file.', false);
+    };
+    reader.readAsText(file);
+  }
+
+  function handleResetLocalProgress() {
+    if (
+      typeof window.confirm === 'function' &&
+      !window.confirm('Clear all Cairn progress and saved briefs stored on this browser?')
+    ) {
+      return;
+    }
+    resetLocalStateToDefaults({ clearStorage: true });
+    sfx.click();
+    showAuthError('Local browser progress cleared.', false);
+  }
+
+  function initCloudSync() {
+    const existing = getSyncBridge();
+    if (existing) {
+      bindSyncBridge(existing);
+      return;
+    }
+    // CRN-06: Only load sync script automatically if this browser previously opted into Sign In
+    updateAuthUi(null);
+    if (hasStoredAuthHint()) {
+      ensureSyncBridge().catch(() => {});
+    }
+  }
+
+  // CRN-31: Synchronize state and sign-out wipes across multiple open tabs
+  window.addEventListener('storage', (e) => {
+    if (!e || e.key !== STORAGE_KEY) return;
+    if (e.newValue === null) {
+      resetLocalStateToDefaults({ clearStorage: false });
+      return;
+    }
+    try {
+      const next = parseStateSnapshot(JSON.parse(e.newValue));
+      for (const key of Object.keys(state)) {
+        delete state[key];
+      }
+      Object.assign(state, next);
+      renderAll();
+    } catch {
+      // ignore invalid cross-tab payload
+    }
+  });
+
+  window.addEventListener('online', () => {
+    const bridge = getSyncBridge();
+    if (isUserSignedIn() && bridge && typeof bridge.getSyncStatus === 'function') {
+      updateSyncStatusUi(bridge.getSyncStatus());
+    }
+  });
+
+  window.addEventListener('offline', () => {
+    if (isUserSignedIn()) {
+      updateSyncStatusUi('offline');
+    }
+  });
+
+  // CRN-19: Lightweight global error recovery so transient exceptions never wedge controls
+  window.addEventListener('error', () => {
+    authBusy = false;
+    if (typeof peelAnimating !== 'undefined') peelAnimating = false;
+  });
+  window.addEventListener('unhandledrejection', () => {
+    authBusy = false;
+    if (typeof peelAnimating !== 'undefined') peelAnimating = false;
+  });
 
   if (els.authSyncBtn) {
     els.authSyncBtn.addEventListener('click', (e) => {
@@ -14979,6 +15434,49 @@
 
   if (els.authSignoutAction) {
     els.authSignoutAction.addEventListener('click', handleGoogleSignOut);
+  }
+
+  if (els.authDeleteAccountAction) {
+    els.authDeleteAccountAction.addEventListener('click', () => {
+      sfx.click();
+      if (els.authDeleteConfirm) {
+        els.authDeleteConfirm.hidden = !els.authDeleteConfirm.hidden;
+      }
+    });
+  }
+
+  if (els.authDeleteCancelBtn) {
+    els.authDeleteCancelBtn.addEventListener('click', () => {
+      sfx.click();
+      if (els.authDeleteConfirm) els.authDeleteConfirm.hidden = true;
+    });
+  }
+
+  if (els.authDeleteConfirmBtn) {
+    els.authDeleteConfirmBtn.addEventListener('click', handleDeleteAccountAndData);
+  }
+
+  if (els.authExportBackupBtn) {
+    els.authExportBackupBtn.addEventListener('click', exportLocalBackupJson);
+  }
+
+  if (els.authExportBackupSignedIn) {
+    els.authExportBackupSignedIn.addEventListener('click', exportLocalBackupJson);
+  }
+
+  if (els.authImportBackupBtn && els.authImportBackupInput) {
+    els.authImportBackupBtn.addEventListener('click', () => {
+      els.authImportBackupInput.value = '';
+      els.authImportBackupInput.click();
+    });
+    els.authImportBackupInput.addEventListener('change', (e) => {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (file) handleImportBackupFile(file);
+    });
+  }
+
+  if (els.authResetLocalBtn) {
+    els.authResetLocalBtn.addEventListener('click', handleResetLocalProgress);
   }
 
   if (els.syncNudgeSignin) {

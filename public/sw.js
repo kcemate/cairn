@@ -1,18 +1,22 @@
 // Cairn service worker: caches core studio shell and hero artwork for offline use. Never caches /api/ or /health.
-const CACHE = "cairn-v18";
-const ASSETS = [
+const CACHE = "cairn-v19";
+const CORE_ASSETS = [
   "./index.html",
-  "./styles.css?v=18",
-  "./app.js?v=18",
+  "./privacy.html",
+  "./terms.html",
+  "./styles.css?v=19",
+  "./app.js?v=19",
   "./manifest.webmanifest",
+  "./cairn-mark.svg",
   "./favicon-32.png",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./assets/firebase-sync.js?v=18",
-  "./assets/react-bits-islands.css?v=18",
-  "./assets/react-bits-islands.js?v=18",
+  "./assets/react-bits-islands.css?v=19",
+  "./assets/react-bits-islands.js?v=19"
+];
+const ARTWORK_ASSETS = [
   "./assets/sunlit-hero.jpg",
   "./assets/sunlit-fp2-hero.jpg",
   "./assets/sunlit-second-order-hero.jpg",
@@ -23,14 +27,47 @@ const ASSETS = [
   "./assets/sunlit-gt2-hero.jpg",
   "./assets/sunlit-apply.jpg"
 ];
+const ASSETS = [...CORE_ASSETS, ...ARTWORK_ASSETS];
+const ALLOWED_HTML_ROUTES = new Set(["/", "/index.html", "/privacy.html", "/terms.html"]);
+const MAX_RUNTIME_CACHE_ENTRIES = 60;
+
+function htmlCacheKey(pathname) {
+  return pathname === "/" ? "./index.html" : "." + pathname;
+}
+
+function isCacheableResponse(res) {
+  if (!res || !res.ok || res.type !== "basic") return false;
+  const cc = (res.headers.get("cache-control") || "").toLowerCase();
+  if (cc.includes("no-store") || cc.includes("private")) return false;
+  return true;
+}
+
+async function trimCache(cache) {
+  const keys = await cache.keys();
+  let remaining = keys.length;
+  if (remaining <= MAX_RUNTIME_CACHE_ENTRIES) return;
+  const pinned = new Set(ASSETS.map((a) => new URL(a, self.location.href).href));
+  for (const key of keys) {
+    if (remaining <= MAX_RUNTIME_CACHE_ENTRIES) break;
+    if (!pinned.has(key.url)) {
+      await cache.delete(key);
+      remaining -= 1;
+    }
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) =>
-        Promise.all(ASSETS.map((asset) => cache.add(new Request(asset, { cache: "reload" }))))
-      )
+      .then(async (cache) => {
+        await Promise.all(
+          CORE_ASSETS.map((asset) => cache.add(new Request(asset, { cache: "reload" })))
+        );
+        await Promise.allSettled(
+          ARTWORK_ASSETS.map((asset) => cache.add(new Request(asset, { cache: "reload" })))
+        );
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -53,7 +90,8 @@ self.addEventListener("fetch", (event) => {
     req.method !== "GET" ||
     url.origin !== location.origin ||
     url.pathname.startsWith("/api/") ||
-    url.pathname === "/health"
+    url.pathname === "/health" ||
+    url.pathname.startsWith("/.well-known/")
   ) {
     return;
   }
@@ -62,20 +100,23 @@ self.addEventListener("fetch", (event) => {
     req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html");
 
   if (isHtmlRequest) {
-    // Network-first for HTML navigations with offline cache fallback.
+    const key = htmlCacheKey(url.pathname);
+    const shouldCacheHtml = ALLOWED_HTML_ROUTES.has(url.pathname);
+    // Network-first for HTML navigations with path-isolated offline cache fallback (never poisons ./index.html).
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          if (shouldCacheHtml && isCacheableResponse(res)) {
             const copy = res.clone();
-            event.waitUntil(caches.open(CACHE).then((cache) => cache.put("./index.html", copy)));
+            event.waitUntil(caches.open(CACHE).then((cache) => cache.put(key, copy)));
           }
           return res;
         })
         .catch(() =>
           caches
-            .match(req)
-            .then((hit) => hit || caches.match("./index.html"))
+            .match(key)
+            .then((hit) => hit || caches.match(req))
+            .then((hit) => hit || (url.pathname === "/" || url.pathname === "/index.html" ? caches.match("./index.html") : null))
             .then((hit) => hit || new Response("Offline", { status: 503, statusText: "Offline" }))
         )
     );
@@ -83,13 +124,20 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Stale-while-revalidate for static assets and hero artwork with safe 503 offline fallback.
+  // Normalize cache key for unversioned static assets while preserving ?v= for versioned assets.
+  const cacheKeyReq = url.searchParams.has("v") ? req : new Request(url.origin + url.pathname);
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(cacheKeyReq).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          if (isCacheableResponse(res)) {
             const copy = res.clone();
-            event.waitUntil(caches.open(CACHE).then((cache) => cache.put(req, copy)));
+            event.waitUntil(
+              caches.open(CACHE).then(async (cache) => {
+                await cache.put(cacheKeyReq, copy);
+                await trimCache(cache);
+              })
+            );
           }
           return res;
         })

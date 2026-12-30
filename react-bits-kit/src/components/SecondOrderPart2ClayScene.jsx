@@ -587,10 +587,38 @@ const SecondOrderPart2ClayScene = ({
       renderer.render(scene, camera);
     };
 
+    let contextLost = false;
+    const onContextLost = (e) => {
+      e.preventDefault();
+      contextLost = true;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      setFallbackMode(true);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+
+    const onVisibility = () => {
+      if (contextLost) return;
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     rafId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      contextLost = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      canvas.removeEventListener('webglcontextlost', onContextLost, false);
+      document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();
       if (io) io.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);
@@ -600,6 +628,7 @@ const SecondOrderPart2ClayScene = ({
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
       renderer.dispose();
+      try { renderer.forceContextLoss(); } catch {}
       if (canvas.parentNode === container) {
         container.removeChild(canvas);
       }

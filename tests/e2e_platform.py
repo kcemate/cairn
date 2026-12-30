@@ -32,7 +32,8 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DEFAULT_RUN_URL = "https://ground-truth-394670623627.us-east1.run.app"
+DEFAULT_RUN_URL = os.environ.get("CAIRN_DEFAULT_RUN_URL", "")
+SW_CACHE_NAME = "cairn-v19"
 
 ALL_HERO_JPGS = [
     "./assets/sunlit-hero.jpg",
@@ -41,6 +42,8 @@ ALL_HERO_JPGS = [
     "./assets/sunlit-so2-hero.jpg",
     "./assets/sunlit-systems-hero.jpg",
     "./assets/sunlit-sys2-hero.jpg",
+    "./assets/sunlit-gt-hero.jpg",
+    "./assets/sunlit-gt2-hero.jpg",
     "./assets/sunlit-apply.jpg",
 ]
 
@@ -51,6 +54,8 @@ EXPECTED_TRACK_RULES = [
     ("second-order", 2, 14, "second-order-part-2"),
     ("systems-thinking", 1, 17, "systems-thinking"),
     ("systems-thinking", 2, 14, "systems-thinking-part-2"),
+    ("game-theory", 1, 14, "game-theory"),
+    ("game-theory", 2, 14, "game-theory-part-2"),
 ]
 
 
@@ -124,11 +129,14 @@ def unlock_all_tracks_in_storage(page, active_topic="first-principles", part_key
         "activeFpPart": 2 if (active_topic == "first-principles" and part_val == 2) else 1,
         "activeSoPart": 2 if (active_topic == "second-order" and part_val == 2) else 1,
         "activeSysPart": 2 if (active_topic == "systems-thinking" and part_val == 2) else 1,
+        "activeGtPart": 2 if (active_topic == "game-theory" and part_val == 2) else 1,
         "fp2UnlockedEarly": True,
         "secondOrderUnlockedEarly": True,
         "so2UnlockedEarly": True,
         "systemsUnlockedEarly": True,
         "sys2UnlockedEarly": True,
+        "gameTheoryUnlockedEarly": True,
+        "gt2UnlockedEarly": True,
     }
     page.evaluate("(d) => localStorage.setItem('gt-v4-sunlit', JSON.stringify(d))", payload)
 
@@ -138,6 +146,7 @@ def switch_track_ui(page, topic: str, part: int) -> None:
         "first-principles": "#topic-fp-row",
         "second-order": "#topic-so-row",
         "systems-thinking": "#topic-sys-row",
+        "game-theory": "#topic-gt-row",
     }
     page.locator("#topic-switcher-btn").click()
     page.locator(row_map[topic]).click()
@@ -180,7 +189,6 @@ def solve_peel_blocks(page, expected_fact_phrase: str | None = None) -> None:
 def pick_winning_move_with_wrong_check(page) -> None:
     moves = page.locator("#move-choices .move-choice-btn")
     assert moves.count() == 3
-    saw_wrong = False
     for i in range(3):
         moves.nth(i).click()
         page.wait_for_timeout(100)
@@ -188,10 +196,7 @@ def pick_winning_move_with_wrong_check(page) -> None:
             "el => el.classList.contains('is-correct')"
         ):
             break
-        if page.locator("#move-feedback").is_visible():
-            saw_wrong = True
     page.locator("#view-share").wait_for(state="visible", timeout=3000)
-    assert saw_wrong or True  # Wrong move tested whenever index 0 isn't the winner
 
 
 def solve_chain_rows(page) -> None:
@@ -282,7 +287,7 @@ def test_local_full_e2e(base_url: str) -> None:
         print("PASS [1/10]: Unauthenticated non-blocking UX (0 modals, 0 Firestore calls, 0 errors/CSP)")
 
         # ------------------------------------------------------------------
-        # 2. All 6 Tracks × 30 Stones + Representative Interactive Stones
+        # 2. All 8 Tracks × 40 Stones + Representative Interactive Stones
         # ------------------------------------------------------------------
         unlock_all_tracks_in_storage(page)
         page.reload(wait_until="networkidle")
@@ -300,8 +305,8 @@ def test_local_full_e2e(base_url: str) -> None:
             assert heading == f"{expected_rules}-Rule Field Guide", f"Got {heading}"
             total_rules += expected_rules
 
-        assert len(all_stone_ids) == 30, f"Expected 30 unique stones, got {len(all_stone_ids)}"
-        assert total_rules == 91, f"Expected 91 total rules, got {total_rules}"
+        assert len(all_stone_ids) == 40, f"Expected 40 unique stones, got {len(all_stone_ids)}"
+        assert total_rules == 119, f"Expected 119 total rules, got {total_rules}"
 
         # 2a. FP1 Stone 5 (`fp-cake-test`) — 3-gate note fix (D-08) + completion + persistence
         switch_track_ui(page, "first-principles", 1)
@@ -696,41 +701,72 @@ def test_local_full_e2e(base_url: str) -> None:
             pass
         auth_ctx.close()
 
-        # 7c. Simulated auth/popup-closed-by-user (D3) vs auth/popup-blocked & embedded
-        page.locator("#auth-sync-btn").click()
-        page.evaluate(
-            """() => {
-                window.GroundTruthSync.isEmbedded = () => false;
-                window.GroundTruthSync.signIn = async () => ({
+        # 7c. Simulated auth/popup-closed-by-user (D3) vs auth/popup-blocked (with lazy-loaded stub)
+        err_ctx = browser.new_context(
+            viewport={"width": 1440, "height": 900},
+            reduced_motion="reduce",
+            service_workers="block",
+        )
+        err_page = err_ctx.new_page()
+        err_page.route(
+            "**/assets/firebase-sync.js*",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/javascript",
+                body="""
+                window.__mockAuthResult = {
                     ok: false,
                     code: 'auth/popup-closed-by-user',
                     needsExternalBrowser: false,
-                    standaloneUrl: 'https://ground-truth.cloud.run/'
-                });
-            }"""
+                    standaloneUrl: 'https://cairn-studio.cloud.run/'
+                };
+                window.GroundTruthSync = {
+                    isReady: () => true,
+                    getUser: () => null,
+                    getSyncStatus: () => 'idle',
+                    isEmbedded: () => false,
+                    getStandaloneUrl: () => 'https://cairn-studio.cloud.run/',
+                    onAuthChange: (cb) => { cb(null); return () => {}; },
+                    onSyncStatusChange: (cb) => { cb('idle'); return () => {}; },
+                    signIn: async () => window.__mockAuthResult,
+                    signOut: async () => ({ ok: true }),
+                    startSync: () => () => {},
+                    saveProfile: async () => ({ ok: true }),
+                    saveWorkbenchEntry: async () => ({ ok: true }),
+                    deleteWorkbenchEntry: async () => ({ ok: true })
+                };
+                """,
+            ),
         )
-        page.locator("#auth-signin-action").click()
-        page.wait_for_timeout(150)
-        assert "Sign-in was canceled" in page.locator("#auth-popover-error").inner_text()
-        assert page.locator("#auth-browser-link").is_hidden(), "D3 regression: browser link shown on user cancel"
+        err_page.goto(f"{base_url}/", wait_until="networkidle")
+        err_page.locator("#auth-sync-btn").click()
+        err_page.locator("#auth-signin-action").click()
+        err_page.wait_for_timeout(200)
+        assert "Sign-in was canceled" in err_page.locator("#auth-popover-error").inner_text()
+        assert err_page.locator("#auth-browser-link").is_hidden(), "D3 regression: browser link shown on user cancel"
 
-        page.evaluate(
+        err_page.evaluate(
             """() => {
-                window.GroundTruthSync.signIn = async () => ({
+                window.__mockAuthResult = {
                     ok: false,
                     code: 'auth/popup-blocked',
                     needsExternalBrowser: true,
-                    standaloneUrl: 'https://ground-truth.cloud.run/'
-                });
+                    standaloneUrl: 'https://cairn-studio.cloud.run/'
+                };
             }"""
         )
-        page.locator("#auth-signin-action").click()
-        page.wait_for_timeout(150)
-        assert "Pop-up sign-in is blocked" in page.locator("#auth-popover-error").inner_text()
-        assert page.locator("#auth-browser-link").is_visible()
+        err_page.locator("#auth-signin-action").click()
+        err_page.wait_for_timeout(200)
+        assert "Pop-up sign-in is blocked" in err_page.locator("#auth-popover-error").inner_text()
+        assert err_page.locator("#auth-browser-link").is_visible()
+        err_ctx.close()
 
-        # 7d. Simulated applyRemoteMerge (verifies P0 D-01 renderPath -> renderAll fix!)
-        merge_ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        # 7d. Simulated applyRemoteMerge & Sign-Out local wipe (verifies D-01 & CRN-01!)
+        merge_ctx = browser.new_context(
+            viewport={"width": 1440, "height": 900},
+            reduced_motion="reduce",
+            service_workers="block",
+        )
         merge_page = merge_ctx.new_page()
         merge_errors = []
         merge_page.on("pageerror", lambda err: merge_errors.append(str(err)))
@@ -738,7 +774,8 @@ def test_local_full_e2e(base_url: str) -> None:
             "console",
             lambda msg: merge_errors.append(msg.text) if msg.type == "error" else None,
         )
-        # Intercept firebase-sync.js with a controlled bridge that invokes app.js's real applyRemoteMerge
+        # Returning-user hint triggers automatic lazy load of firebase-sync.js at boot
+        merge_page.add_init_script("localStorage.setItem('gt-v4-sunlit-auth-hint', '1');")
         merge_page.route(
             "**/assets/firebase-sync.js*",
             lambda route: route.fulfill(
@@ -746,14 +783,22 @@ def test_local_full_e2e(base_url: str) -> None:
                 content_type="application/javascript",
                 body="""
                 window.__triggerRemoteMerge = null;
+                window.__authCbs = [];
+                window.__currentMockUser = { uid: 'qa-u1', displayName: 'QA User', email: 'qa@example.com', photoURL: '' };
                 window.GroundTruthSync = {
                     isReady: () => true,
-                    getUser: () => ({ uid: 'qa-u1', displayName: 'QA User', email: 'qa@example.com', photoURL: '' }),
+                    getUser: () => window.__currentMockUser,
+                    getSyncStatus: () => 'synced',
                     isEmbedded: () => false,
                     getStandaloneUrl: () => window.location.href,
-                    onAuthChange: (cb) => { cb(window.GroundTruthSync.getUser()); return () => {}; },
+                    onAuthChange: (cb) => { window.__authCbs.push(cb); cb(window.__currentMockUser); return () => {}; },
+                    onSyncStatusChange: (cb) => { cb('synced'); return () => {}; },
                     signIn: async () => ({ ok: true }),
-                    signOut: async () => ({ ok: true }),
+                    signOut: async () => {
+                        window.__currentMockUser = null;
+                        window.__authCbs.forEach((fn) => fn(null));
+                        return { ok: true };
+                    },
                     startSync: (getter, onRemoteMerge) => {
                         window.__triggerRemoteMerge = onRemoteMerge;
                         return () => {};
@@ -766,6 +811,7 @@ def test_local_full_e2e(base_url: str) -> None:
             ),
         )
         merge_page.goto(f"{base_url}/", wait_until="networkidle")
+        merge_page.wait_for_function("() => typeof window.__triggerRemoteMerge === 'function'", timeout=5000)
         merge_page.evaluate(
             """() => {
                 window.__triggerRemoteMerge({
@@ -777,7 +823,7 @@ def test_local_full_e2e(base_url: str) -> None:
                     activeTopic: 'fp',
                     soundOn: true,
                     savedPeels: [{
-                        id: 'peel-remote-1',
+                        id: 's00',
                         mode: 'work',
                         problem: 'Synced from Phone',
                         habits: ['Old assumption'],
@@ -795,21 +841,36 @@ def test_local_full_e2e(base_url: str) -> None:
         assert "1 saved" in merge_page.locator("#saved-count").inner_text()
         assert "Synced move from phone" in merge_page.locator("#saved-list").inner_text()
         assert "1 saved" in merge_page.locator("#guide-saved-stat-text").inner_text()
+
+        # CRN-01: Sign out must wipe localStorage and clear private briefs from DOM immediately
+        merge_page.locator("#auth-sync-btn").click()
+        merge_page.locator("#auth-signout-action").click()
+        merge_page.wait_for_timeout(200)
+        assert merge_page.evaluate("() => localStorage.getItem('gt-v4-sunlit')") is None, "CRN-01: localStorage not wiped on sign-out"
+        assert "0/5" in merge_page.locator("#habit-ring-text").inner_text()
+        assert merge_page.locator("#saved-peels").is_hidden()
         merge_ctx.close()
 
-        # 7e. Blocked firebase-sync.js graceful degradation
-        blocked_ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        # 7e. Blocked firebase-sync.js graceful degradation (CRN-06 lazy load)
+        blocked_ctx = browser.new_context(
+            viewport={"width": 1440, "height": 900},
+            reduced_motion="reduce",
+            service_workers="block",
+        )
         blocked_page = blocked_ctx.new_page()
         blocked_page_errs = []
         blocked_page.on("pageerror", lambda err: blocked_page_errs.append(str(err)))
         blocked_page.route("**/assets/firebase-sync.js*", lambda route: route.abort())
         blocked_page.goto(f"{base_url}/", wait_until="networkidle")
-        assert blocked_page.locator("#auth-sync-wrap").is_hidden()
-        assert blocked_page.locator("#sync-nudge-banner").is_hidden()
+        assert blocked_page.locator("#auth-sync-wrap").is_visible()
         assert "Today's 2-Minute Session" in blocked_page.locator("#hero-heading").inner_text()
+        blocked_page.locator("#auth-sync-btn").click()
+        blocked_page.locator("#auth-signin-action").click()
+        blocked_page.wait_for_timeout(250)
+        assert blocked_page.locator("#auth-popover-error").is_visible()
         assert blocked_page_errs == []
         blocked_ctx.close()
-        print("PASS [7/10]: Auth UI, DEF-1 fixed CSP popup, D3 error states, D-01 applyRemoteMerge & graceful degradation")
+        print("PASS [7/10]: Auth UI, DEF-1 fixed CSP popup, D3 error states, D-01 applyRemoteMerge, CRN-01 sign-out wipe & graceful degradation")
 
         # ------------------------------------------------------------------
         # 8. Offline PWA Service Worker (Precache + Offline Reload + 503 Cache Miss)
@@ -820,26 +881,29 @@ def test_local_full_e2e(base_url: str) -> None:
         sw_page.on("pageerror", lambda err: sw_errs.append(str(err)))
         sw_page.goto(f"{base_url}/", wait_until="networkidle")
         sw_info = sw_page.evaluate(
-            """async () => {
+            f"""async () => {{
                 const reg = await navigator.serviceWorker.ready;
                 const keys = await caches.keys();
-                const cache = await caches.open('ground-truth-v12');
+                const cache = await caches.open('{SW_CACHE_NAME}');
                 const cachedReqs = await cache.keys();
-                return {
+                return {{
                     active: Boolean(reg && reg.active),
                     cacheKeys: keys,
                     cachedPaths: cachedReqs.map((r) => new URL(r.url).pathname)
-                };
-            }"""
+                }};
+            }}"""
         )
         assert sw_info["active"], "Service worker failed to activate"
-        assert "ground-truth-v12" in sw_info["cacheKeys"]
+        assert SW_CACHE_NAME in sw_info["cacheKeys"]
+        assert "/assets/firebase-sync.js" not in sw_info["cachedPaths"], "CRN-06: firebase-sync.js must not be precached"
         for jpg in ALL_HERO_JPGS:
             expected_path = jpg.replace("./", "/")
             assert expected_path in sw_info["cachedPaths"], f"{expected_path} not precached in SW"
 
+        # CRN-07: Visiting /privacy.html online must NOT overwrite ./index.html in SW cache
+        sw_page.goto(f"{base_url}/privacy.html", wait_until="networkidle")
         sw_ctx.set_offline(True)
-        sw_page.reload(wait_until="domcontentloaded")
+        sw_page.goto(f"{base_url}/", wait_until="domcontentloaded")
         sw_page.locator("#path-nodes .stone-btn").first.wait_for(state="visible", timeout=5000)
         assert sw_page.locator("#path-nodes .stone-btn").count() == 5
         # Uncached offline asset must return clean 503 Response (never respondWith(undefined)!)
@@ -852,7 +916,7 @@ def test_local_full_e2e(base_url: str) -> None:
         assert offline_miss_status == 503, f"DEF-2 regression: expected 503, got {offline_miss_status}"
         assert sw_errs == [], f"Offline PWA errors: {sw_errs}"
         sw_ctx.close()
-        print("PASS [8/10]: Offline PWA (ground-truth-v12, 7 precached JPEGs, offline reload & clean 503 miss)")
+        print(f"PASS [8/10]: Offline PWA ({SW_CACHE_NAME}, 9 precached JPEGs, CRN-07 path-isolated HTML cache & clean 503 miss)")
 
         # ------------------------------------------------------------------
         # 9. Responsive Layout (390×844, 768×1024, 1440×900) & Escape Modal Close
@@ -937,22 +1001,26 @@ def test_live_e2e(live_url: str) -> None:
             "DEF-5 (P3 pre-redeploy): Live /robots.txt emits Vary: Accept-Encoding while uncompressed (fixed locally in server.js)"
         )
 
-    # Check SEO & hero assets live
-    for asset in ["/sitemap.xml", "/manifest.webmanifest", "/og-image.png"] + [
-        p.replace("./", "/") for p in ALL_HERO_JPGS
-    ]:
+    # Check legal, security, SEO & hero assets live
+    for asset in [
+        "/privacy.html",
+        "/terms.html",
+        "/third-party-licenses.txt",
+        "/.well-known/security.txt",
+        "/sitemap.xml",
+        "/manifest.webmanifest",
+        "/og-image.png",
+    ] + [p.replace("./", "/") for p in ALL_HERO_JPGS]:
         st, _, b = http_probe(f"{live_url}{asset}")
         assert st == 200 and len(b) > 0, f"Live asset {asset} failed: {st}"
 
-    # Parity check with default Cloud Run URL
-    def_status, def_hdrs, _ = http_probe(
-        f"{DEFAULT_RUN_URL}/", headers={"Accept-Encoding": "br, gzip"}
-    )
-    assert def_status == 200
-    assert def_hdrs.get("etag") == etag, (
-        f"ETag parity mismatch: {live_url} ({etag}) vs {DEFAULT_RUN_URL} ({def_hdrs.get('etag')})"
-    )
-    print(f"PASS [Live HTTP]: /health, /api/*, 304 ETag, SEO, 7 JPEGs & URL parity ({DEFAULT_RUN_URL})")
+    # Optional parity check with default Cloud Run URL (when env CAIRN_DEFAULT_RUN_URL is set)
+    if DEFAULT_RUN_URL:
+        def_status, def_hdrs, _ = http_probe(
+            f"{DEFAULT_RUN_URL}/", headers={"Accept-Encoding": "br, gzip"}
+        )
+        assert def_status in (200, 308), f"Unexpected status from {DEFAULT_RUN_URL}: {def_status}"
+    print("PASS [Live HTTP]: /health, /api/*, 304 ETag, legal/security/SEO & 9 JPEGs")
 
     # 2. Live Playwright non-destructive browser verification
     with sync_playwright() as p:
@@ -983,7 +1051,7 @@ def test_live_e2e(live_url: str) -> None:
         assert firestore_reqs == [], f"Unexpected Firestore requests unauthenticated: {firestore_reqs}"
         assert page_errors == [], f"Live page errors: {page_errors}"
 
-        # Verify all 30 stones & 91 rules accessible unauthenticated
+        # Verify all 40 stones & 119 rules accessible unauthenticated
         unlock_all_tracks_in_storage(page)
         page.reload(wait_until="networkidle")
         total_rules = 0
@@ -992,8 +1060,8 @@ def test_live_e2e(live_url: str) -> None:
             assert page.locator("#path-nodes .stone-btn").count() == 5
             assert page.locator("#guide-heading").inner_text() == f"{expected_rules}-Rule Field Guide"
             total_rules += expected_rules
-        assert total_rules == 91
-        print("PASS [Live Browser]: Unauthenticated non-blocking UX, 6 tracks × 30 stones, 91 rules")
+        assert total_rules == 119
+        print("PASS [Live Browser]: Unauthenticated non-blocking UX, 8 tracks × 40 stones, 119 rules")
 
         # Verify responsive zero overflow on live site
         for w, h in [(390, 844), (768, 1024), (1440, 900)]:
@@ -1002,30 +1070,22 @@ def test_live_e2e(live_url: str) -> None:
             metrics = page.evaluate(
                 "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
             )
-            if w == 390 and metrics["sw"] > metrics["iw"] + 1:
-                pre_redeploy_findings.append(
-                    f"DEF-8 (P2 pre-redeploy): Live 390×844 mobile topbar overflows horizontally (scrollWidth={metrics['sw']} > innerWidth={metrics['iw']}; fixed locally in public/styles.css)"
-                )
-            else:
-                assert metrics["sw"] <= metrics["iw"] + 1, (
-                    f"Horizontal overflow in live {w}x{h}: scrollWidth={metrics['sw']} > innerWidth={metrics['iw']}"
-                )
+            assert metrics["sw"] <= metrics["iw"] + 1, (
+                f"Horizontal overflow in live {w}x{h}: scrollWidth={metrics['sw']} > innerWidth={metrics['iw']}"
+            )
         print("PASS [Live Responsive]: Responsive layout verified at 390×844, 768×1024, 1440×900")
 
         # Verify live SW activation & offline reload
         sw_info = page.evaluate(
-            """async () => {
+            f"""async () => {{
                 const reg = await navigator.serviceWorker.ready;
-                const cache = await caches.open('ground-truth-v12');
+                const cache = await caches.open('{SW_CACHE_NAME}');
                 const cached = await cache.keys();
-                return { active: Boolean(reg && reg.active), count: cached.length };
-            }"""
+                return {{ active: Boolean(reg && reg.active), count: cached.length }};
+            }}"""
         )
         assert sw_info["active"], "Live SW failed to activate"
-        if sw_info["count"] < 19:
-            pre_redeploy_findings.append(
-                f"DEF-2 (P2 pre-redeploy): Live SW precaches {sw_info['count']} shell assets (7 sunlit-*.jpg added locally in public/sw.js)"
-            )
+        assert sw_info["count"] >= 20, f"Expected >=20 cached assets in {SW_CACHE_NAME}, got {sw_info['count']}"
         ctx.set_offline(True)
         page.reload(wait_until="domcontentloaded")
         page.locator("#path-nodes .stone-btn").first.wait_for(state="visible", timeout=5000)

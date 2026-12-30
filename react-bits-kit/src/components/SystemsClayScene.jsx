@@ -756,7 +756,14 @@ const SystemsClayScene = ({
     intersection.observe(container);
 
     const onVisibility = () => {
-      if (!document.hidden) startLoop();
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else if (visible) {
+        startLoop();
+      }
     };
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -780,6 +787,7 @@ const SystemsClayScene = ({
       materials.forEach(m => m.dispose());
       textures.forEach(t => t.dispose());
       renderer.dispose();
+      try { renderer.forceContextLoss(); } catch {}
       if (canvas.parentNode === container) container.removeChild(canvas);
     };
   }, [fallbackMode, alt, interactive]);

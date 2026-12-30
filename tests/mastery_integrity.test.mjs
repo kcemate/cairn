@@ -34,11 +34,22 @@ test('every document.getElementById in public/app.js exists in public/index.html
 });
 
 test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
-  const assetListMatch = swJs.match(/const ASSETS = \[([\s\S]*?)\];/);
-  assert.ok(assetListMatch, 'ASSETS array missing in sw.js');
-  const paths = [...assetListMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const coreMatch = swJs.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
+  const artMatch = swJs.match(/const ARTWORK_ASSETS = \[([\s\S]*?)\];/);
+  assert.ok(coreMatch && artMatch, 'CORE_ASSETS and ARTWORK_ASSETS arrays missing in sw.js');
+  const paths = [
+    ...[...coreMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+    ...[...artMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+  ];
   assert.ok(paths.includes('./icon-maskable-512.png'), 'icon-maskable-512.png missing from sw.js');
+  assert.ok(paths.includes('./cairn-mark.svg'), 'cairn-mark.svg missing from sw.js');
+  assert.ok(paths.includes('./privacy.html'), 'privacy.html missing from sw.js');
+  assert.ok(paths.includes('./terms.html'), 'terms.html missing from sw.js');
   assert.ok(!paths.includes('./'), 'sw.js should not duplicate ./ alongside ./index.html');
+  assert.ok(
+    !paths.some((p) => p.includes('firebase-sync.js')),
+    'CRN-06: firebase-sync.js must be lazily loaded on opt-in, not eagerly precached in sw.js'
+  );
   assert.match(swJs, /cache:\s*["']reload["']/, 'sw.js install should fetch with cache: reload');
   assert.match(
     appJs,
@@ -53,7 +64,7 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
     assert.ok(fs.existsSync(abs), `Asset listed in sw.js does not exist: ${clean}`);
   }
 
-  // Verify all hero fallback JPEGs referenced in index.html exist on disk (cached lazily by sw.js)
+  // Verify all hero fallback JPEGs referenced in index.html exist on disk
   const fallbackImgs = [...html.matchAll(/\.\/assets\/sunlit-[a-z0-9-]+\.jpg/g)].map((m) => m[0]);
   assert.ok(fallbackImgs.includes('./assets/sunlit-so2-hero.jpg'), 'sunlit-so2-hero.jpg missing from index.html');
   assert.ok(fallbackImgs.includes('./assets/sunlit-sys2-hero.jpg'), 'sunlit-sys2-hero.jpg missing from index.html');
@@ -64,16 +75,23 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
     assert.ok(fs.existsSync(path.join(publicDir, clean)), `Hero fallback missing on disk: ${clean}`);
   }
 
-  // Verify cache-bust version matches between index.html and sw.js across all versioned CSS/JS assets
+  // Verify cache-bust version matches across index.html, sw.js, privacy.html, terms.html, and lazy sync loader
   const versionedFiles = [
     'react-bits-islands.css',
     'styles.css',
-    'firebase-sync.js',
     'app.js',
     'react-bits-islands.js'
   ];
   const expectedVer = html.match(/react-bits-islands\.js\?v=(\d+)/)?.[1];
   assert.ok(expectedVer, 'Cache-busting query string missing in index.html');
+  assert.doesNotMatch(
+    html,
+    /assets\/firebase-sync\.js/,
+    'CRN-06: index.html must not eagerly include firebase-sync.js script tag'
+  );
+  const lazySyncVer = appJs.match(/SYNC_SCRIPT_SRC\s*=\s*['"]\.\/assets\/firebase-sync\.js\?v=(\d+)['"]/)?.[1];
+  assert.equal(lazySyncVer, expectedVer, 'app.js SYNC_SCRIPT_SRC version mismatch');
+
   for (const file of versionedFiles) {
     const re = new RegExp(`${file.replace('.', '\\.')}\\?v=(\\d+)`);
     const htmlVer = html.match(re)?.[1];
@@ -83,7 +101,7 @@ test('all assets listed in sw.js and hero fallbacks exist on disk', () => {
   }
 });
 
-test('real date-based streaks, 100-item workbench cap, and opt-in sync hooks are wired cleanly', () => {
+test('real date-based streaks, 100-item workbench cap, opt-in sync, legal docs, and clean licensing are wired', () => {
   assert.match(appJs, /const WORKBENCH_MAX_ITEMS = 100;/, 'Workbench cap should be lifted to 100');
   assert.doesNotMatch(
     appJs,
@@ -94,18 +112,41 @@ test('real date-based streaks, 100-item workbench cap, and opt-in sync hooks are
   assert.match(appJs, /computeStreakStats/, 'computeStreakStats missing in app.js');
   assert.match(appJs, /recordActivityToday/, 'recordActivityToday missing in app.js');
   assert.match(appJs, /window\.GroundTruthSync/, 'GroundTruthSync hook missing in app.js');
+  assert.match(appJs, /ensureSyncBridge\(/, 'Lazy sync bridge loader missing in app.js');
+  assert.match(appJs, /deleteAccountAndCloudData\(/, 'Account deletion handler missing in app.js');
   assert.match(appJs, /startSync\(/, 'startSync call missing in app.js');
   assert.match(appJs, /saveWorkbenchEntry\(/, 'saveWorkbenchEntry call missing in app.js');
   assert.match(appJs, /deleteWorkbenchEntry\(/, 'deleteWorkbenchEntry call missing in app.js');
 
-  // Verify zero internal cloud/tech-stack jargon appears in visible UI text in index.html
-  const bodyOnly = html.slice(html.indexOf('<body'), html.lastIndexOf('<script'));
-  const visibleText = bodyOnly.replace(/<[^>]+>/g, ' ');
-  assert.doesNotMatch(
-    visibleText,
-    /\b(Firebase|Firestore|Cloud Run|GCP)\b/i,
-    'Visible UI copy in index.html must not expose underlying cloud stack names'
+  // Verify zero internal cloud/tech-stack jargon appears in visible UI text in index.html, privacy.html, terms.html
+  for (const pageName of ['index.html', 'privacy.html', 'terms.html']) {
+    const pageHtml = fs.readFileSync(path.join(publicDir, pageName), 'utf8');
+    const bodyStart = pageHtml.indexOf('<body');
+    const scriptEnd = pageHtml.lastIndexOf('<script');
+    const bodyOnly = pageHtml.slice(bodyStart, scriptEnd > bodyStart ? scriptEnd : undefined);
+    const visibleText = bodyOnly.replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(
+      visibleText,
+      /\b(Firebase|Firestore|Cloud Run|GCP)\b/i,
+      `Visible UI copy in ${pageName} must not expose underlying cloud stack names`
+    );
+  }
+
+  // CRN-04 & CRN-17: verify Commons Clause directory removed and license notices present
+  assert.ok(
+    !fs.existsSync(path.join(rootDir, 'react-bits-kit/src/components/reactbits')),
+    'Commons Clause reactbits directory must remain removed'
   );
+  const notices = fs.readFileSync(path.join(publicDir, 'third-party-licenses.txt'), 'utf8');
+  assert.match(notices, /Apache-2\.0/);
+  assert.match(notices, /Three\.js/);
+  assert.match(notices, /ISC/);
+
+  // CRN-16: verify .gcloudignore blocks sensitive directories and files
+  const gcloudIgnore = fs.readFileSync(path.join(rootDir, '.gcloudignore'), 'utf8');
+  for (const pat of ['node_modules/', '.agents/', '.ruff_cache/', '.dev.vars', 'scripts/']) {
+    assert.ok(gcloudIgnore.includes(pat), `.gcloudignore missing ${pat}`);
+  }
 });
 
 test('compiled react-bits-islands.js registers all Part 2 and Game Theory clay scenes', () => {

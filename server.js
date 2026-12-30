@@ -6,9 +6,11 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
-const PORT = Number(process.env.PORT) || 8080;
+const parsedPort = process.env.PORT !== undefined && process.env.PORT !== '' ? Number(process.env.PORT) : 8080;
+const PORT = Number.isInteger(parsedPort) && parsedPort >= 0 && parsedPort <= 65535 ? parsedPort : 8080;
 const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
+const CANONICAL_ORIGIN = 'https://cairn-studio.cloud.run';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -42,6 +44,32 @@ const COMPRESSIBLE_EXTS = new Set([
   '.xml',
 ]);
 
+const CROSS_ORIGIN_PUBLIC_PATHS = new Set([
+  '/og-image.png',
+  '/favicon-32.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/cairn-mark.svg',
+]);
+
+const ALLOWED_WELL_KNOWN_FILES = new Set(['/.well-known/security.txt']);
+
+function logStructured(severity, message, extra = {}) {
+  const payload = {
+    severity,
+    message,
+    ...extra,
+  };
+  const line = JSON.stringify(payload);
+  if (severity === 'ERROR' || severity === 'CRITICAL') {
+    console.error(line);
+  } else {
+    console.log(line);
+  }
+}
+
 function preloadPublicAssets(rootDir) {
   const assets = new Map();
 
@@ -50,25 +78,34 @@ function preloadPublicAssets(rootDir) {
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch (err) {
-      console.error('Failed to read public directory:', dir, err);
+      logStructured('ERROR', 'Failed to read public directory', { dir, error: err && err.code });
       return;
     }
 
     for (const dirent of entries) {
       const name = dirent.name;
-      // Never expose dotfiles/dotdirs or Cloudflare Pages _headers
-      if (name.startsWith('.') || (urlPrefix === '' && name === '_headers')) {
+      const urlPath = `${urlPrefix}/${name}`;
+      const isAllowedWellKnownDir = urlPrefix === '' && name === '.well-known' && dirent.isDirectory();
+      const isAllowedWellKnownFile = ALLOWED_WELL_KNOWN_FILES.has(urlPath) && dirent.isFile();
+
+      // Never expose dotfiles/dotdirs (except /.well-known/security.txt) or Cloudflare Pages _headers
+      if (
+        (name.startsWith('.') && !isAllowedWellKnownDir && !isAllowedWellKnownFile) ||
+        (urlPrefix === '' && name === '_headers')
+      ) {
         continue;
       }
 
       const fullPath = path.join(dir, name);
-      const urlPath = `${urlPrefix}/${name}`;
 
       if (dirent.isDirectory()) {
         walk(fullPath, urlPath);
         continue;
       }
       if (!dirent.isFile()) {
+        continue;
+      }
+      if (urlPrefix === '/.well-known' && !isAllowedWellKnownFile) {
         continue;
       }
 
@@ -96,6 +133,7 @@ function preloadPublicAssets(rootDir) {
         }
 
         const asset = {
+          urlPath,
           filePath: fullPath,
           basename: name,
           ext,
@@ -110,7 +148,7 @@ function preloadPublicAssets(rootDir) {
 
         assets.set(urlPath, asset);
       } catch (err) {
-        console.error('Failed to preload static asset:', fullPath, err);
+        logStructured('ERROR', 'Failed to preload static asset', { urlPath, error: err && err.code });
       }
     }
   }
@@ -121,15 +159,28 @@ function preloadPublicAssets(rootDir) {
 
 const STATIC_ASSETS = preloadPublicAssets(PUBLIC_DIR);
 
-function isHttpsRequest(req) {
-  const proto = String(req.headers['x-forwarded-proto'] || '')
-    .split(',')[0]
-    .trim()
-    .toLowerCase();
-  return proto === 'https';
+function detectActiveAssetVersion(assets) {
+  const swAsset = assets.get('/sw.js');
+  if (!swAsset || !swAsset.raw) return null;
+  const match = swAsset.raw.toString('utf8').match(/const\s+CACHE\s*=\s*["']cairn-v(\d+)["']/);
+  return match ? match[1] : null;
 }
 
-function getSecurityHeaders(req) {
+const ACTIVE_ASSET_VERSION = detectActiveAssetVersion(STATIC_ASSETS);
+
+function isHttpsRequest(req) {
+  const raw = String(req.headers['x-forwarded-proto'] || '');
+  const parts = raw
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  if (parts.length > 0) {
+    return parts[parts.length - 1] === 'https';
+  }
+  return Boolean(process.env.K_SERVICE);
+}
+
+function getSecurityHeaders(req, assetUrlPath = '') {
   const isHttps = isHttpsRequest(req);
   const cspParts = [
     "default-src 'self'",
@@ -137,7 +188,7 @@ function getSecurityHeaders(req) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.googleusercontent.com",
     "font-src 'self'",
-    "connect-src 'self' https://apis.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com",
+    "connect-src 'self' https://apis.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com",
     "frame-src 'self' https://iron-kite-85zxv.firebaseapp.com https://accounts.google.com https://apis.google.com",
     "manifest-src 'self'",
     "worker-src 'self'",
@@ -157,6 +208,9 @@ function getSecurityHeaders(req) {
     'Permissions-Policy':
       'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+    'Cross-Origin-Resource-Policy': CROSS_ORIGIN_PUBLIC_PATHS.has(assetUrlPath)
+      ? 'cross-origin'
+      : 'same-origin',
     'Content-Security-Policy': cspParts.join('; '),
   };
 
@@ -176,7 +230,10 @@ function resolveStaticAsset(pathname) {
   }
 
   const normalized = path.posix.normalize(decoded);
-  if (!normalized.startsWith('/') || normalized === '/_headers' || normalized.includes('/.')) {
+  if (!normalized.startsWith('/') || normalized === '/_headers') {
+    return null;
+  }
+  if (normalized.includes('/.') && !ALLOWED_WELL_KNOWN_FILES.has(normalized)) {
     return null;
   }
 
@@ -209,7 +266,11 @@ function selectEncoding(acceptEncodingHeader, asset) {
       const [k, v] = p.trim().split('=');
       if (k === 'q' && v !== undefined) {
         const parsed = Number.parseFloat(v);
-        if (!Number.isNaN(parsed)) q = parsed;
+        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+          q = parsed;
+        } else {
+          q = 0;
+        }
       }
     }
     scores.set(rawEnc, q);
@@ -244,38 +305,66 @@ function getCacheControl(asset, parsedUrl) {
   if (asset.basename === 'sw.js' || asset.ext === '.html') {
     return 'no-cache';
   }
+  const vParam = parsedUrl.searchParams.get('v');
   if (
     (asset.ext === '.css' || asset.ext === '.js' || asset.ext === '.mjs') &&
-    parsedUrl.searchParams.has('v')
+    vParam &&
+    ((ACTIVE_ASSET_VERSION && vParam === ACTIVE_ASSET_VERSION) || vParam === asset.hash)
   ) {
     return 'public, max-age=31536000, immutable';
   }
   return 'public, max-age=3600';
 }
 
+function sendPlainError(res, req, statusCode, message, baseHeaders, extraHeaders = {}) {
+  const body = Buffer.from(message, 'utf8');
+  res.writeHead(statusCode, {
+    ...baseHeaders,
+    ...extraHeaders,
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Content-Length': body.length,
+    'Cache-Control': 'no-store',
+  });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
 const server = http.createServer((req, res) => {
-  const headers = getSecurityHeaders(req);
+  const baseHeaders = getSecurityHeaders(req);
+  const rawUrl = req.url;
+
+  if (typeof rawUrl !== 'string' || !rawUrl.startsWith('/') || rawUrl.startsWith('//')) {
+    sendPlainError(res, req, 400, 'Bad Request', baseHeaders);
+    return;
+  }
+
   let parsedUrl;
   try {
-    parsedUrl = new URL(req.url || '/', 'http://localhost');
-  } catch (err) {
-    console.error('Invalid request URL:', req.url, err);
-    res.writeHead(400, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Bad Request');
+    parsedUrl = new URL(rawUrl, 'http://localhost');
+  } catch {
+    sendPlainError(res, req, 400, 'Bad Request', baseHeaders);
+    return;
+  }
+
+  if (parsedUrl.origin !== 'http://localhost') {
+    sendPlainError(res, req, 400, 'Bad Request', baseHeaders);
     return;
   }
 
   const { pathname } = parsedUrl;
 
+  if (req.method === 'TRACE') {
+    sendPlainError(res, req, 405, 'Method Not Allowed', baseHeaders, { Allow: 'GET, HEAD' });
+    return;
+  }
+
   if (pathname === '/health') {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', Allow: 'GET, HEAD' });
-      res.end('Method Not Allowed');
+      sendPlainError(res, req, 405, 'Method Not Allowed', baseHeaders, { Allow: 'GET, HEAD' });
       return;
     }
     const body = JSON.stringify({ ok: true });
     res.writeHead(200, {
-      ...headers,
+      ...baseHeaders,
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Length': Buffer.byteLength(body),
       'Cache-Control': 'no-store',
@@ -284,11 +373,31 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Canonicalize raw Cloud Run *.run.app origin to primary custom domain; mark legacy domain noindex.
+  const requestHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
+  if (process.env.K_SERVICE && requestHost.endsWith('.run.app')) {
+    const location = `${CANONICAL_ORIGIN}${pathname}${parsedUrl.search}`;
+    res.writeHead(308, {
+      ...baseHeaders,
+      Location: location,
+      'Content-Length': 0,
+      'Cache-Control': 'no-store',
+    });
+    res.end();
+    return;
+  }
+
+  const extraHostHeaders = {};
+  if (requestHost === 'ground-truth.cloud.run') {
+    extraHostHeaders['X-Robots-Tag'] = 'noindex, follow';
+  }
+
   // Optional AI endpoints are not active in static Cloud Run mode; return 404 JSON cleanly.
   if (pathname.startsWith('/api/')) {
     const body = JSON.stringify({ ok: false, error: 'ai_unavailable' });
     res.writeHead(404, {
-      ...headers,
+      ...baseHeaders,
+      ...extraHostHeaders,
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Length': Buffer.byteLength(body),
       'Cache-Control': 'no-store',
@@ -298,24 +407,27 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.writeHead(405, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', Allow: 'GET, HEAD' });
-    res.end('Method Not Allowed');
+    sendPlainError(res, req, 405, 'Method Not Allowed', baseHeaders, {
+      ...extraHostHeaders,
+      Allow: 'GET, HEAD',
+    });
     return;
   }
 
   const asset = resolveStaticAsset(pathname);
   if (!asset) {
-    res.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end(req.method === 'HEAD' ? undefined : 'Not Found');
+    sendPlainError(res, req, 404, 'Not Found', baseHeaders, extraHostHeaders);
     return;
   }
 
+  const assetHeaders = getSecurityHeaders(req, asset.urlPath);
   const encoding = selectEncoding(req.headers['accept-encoding'], asset);
   const etag = encoding ? `"${asset.hash}-${encoding}"` : `"${asset.hash}"`;
   const cacheControl = getCacheControl(asset, parsedUrl);
 
   const responseHeaders = {
-    ...headers,
+    ...assetHeaders,
+    ...extraHostHeaders,
     'Content-Type': asset.contentType,
     'Cache-Control': cacheControl,
     ETag: etag,
@@ -343,6 +455,7 @@ const server = http.createServer((req, res) => {
   }
 
   responseHeaders['Content-Length'] = asset.size;
+  responseHeaders['Accept-Ranges'] = 'none';
   res.writeHead(200, responseHeaders);
 
   if (req.method === 'HEAD') {
@@ -351,11 +464,18 @@ const server = http.createServer((req, res) => {
   }
 
   const stream = fs.createReadStream(asset.filePath);
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      stream.destroy();
+    }
+  });
   stream.on('error', (err) => {
-    console.error('Error streaming static asset:', asset.filePath, err);
+    logStructured('ERROR', 'Error streaming static asset', {
+      urlPath: asset.urlPath,
+      error: err && err.code,
+    });
     if (!res.headersSent) {
-      res.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Internal Server Error');
+      sendPlainError(res, req, 500, 'Internal Server Error', assetHeaders);
     } else {
       res.destroy(err);
     }
@@ -363,22 +483,41 @@ const server = http.createServer((req, res) => {
   stream.pipe(res);
 });
 
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+server.requestTimeout = 30_000;
+
 server.on('error', (err) => {
-  console.error('HTTP server error:', err);
+  logStructured('CRITICAL', 'HTTP server error', { error: err && err.code, detail: err && err.message });
   process.exit(1);
 });
 
 server.listen(PORT, HOST, () => {
-  const displayUrl = process.env.K_SERVICE ? `http://${HOST}:${PORT}` : `http://localhost:${PORT}`;
+  const addr = server.address();
+  const actualPort = addr && typeof addr === 'object' ? addr.port : PORT;
+  const displayUrl = process.env.K_SERVICE ? `http://${HOST}:${actualPort}` : `http://localhost:${actualPort}`;
   console.log(`Cairn listening on ${displayUrl} (${STATIC_ASSETS.size} static assets preloaded)`);
 });
 
 function shutdown() {
+  const forceTimer = setTimeout(() => process.exit(1), 8_000);
+  forceTimer.unref();
   server.close(() => process.exit(0));
   if (typeof server.closeIdleConnections === 'function') {
     server.closeIdleConnections();
   }
 }
+
+process.on('uncaughtException', (err) => {
+  logStructured('CRITICAL', 'Uncaught exception', { name: err && err.name, message: err && err.message });
+  shutdown();
+});
+
+process.on('unhandledRejection', (reason) => {
+  logStructured('ERROR', 'Unhandled rejection', {
+    message: reason instanceof Error ? reason.message : String(reason),
+  });
+});
 
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);

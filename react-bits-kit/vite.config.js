@@ -24,6 +24,7 @@ export default defineConfig({
     },
     rollupOptions: {
       output: {
+        banner: '/*! Third-party licenses: /third-party-licenses.txt */',
         assetFileNames: assetInfo => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {
             return 'react-bits-islands.css';

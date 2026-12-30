@@ -169,9 +169,9 @@
         },
         "clientId": {
           "type": "string",
-          "description": "Stable client-generated identifier for deduplication.",
-          "maxLength": 80,
-          "pattern": "^[a-zA-Z0-9_-]+$"
+          "description": "Bounded deterministic slot identifier (s00..s99) capping storage at 100 entries per workbench kind.",
+          "maxLength": 3,
+          "pattern": "^s[0-9]{2}$"
         },
         "title": {
           "type": "string",
@@ -185,13 +185,13 @@
         },
         "createdAt": {
           "type": "string",
-          "description": "ISO-8601 creation timestamp.",
-          "maxLength": 64
+          "description": "Strict UTC ISO-8601 creation timestamp.",
+          "maxLength": 30
         },
         "updatedAt": {
           "type": "string",
-          "description": "ISO-8601 last-update timestamp.",
-          "maxLength": 64
+          "description": "Strict UTC ISO-8601 last-update timestamp.",
+          "maxLength": 30
         }
       },
       "required": [
@@ -212,7 +212,7 @@
     },
     "/workbenchEntries/{entryId}": {
       "schema": "WorkbenchEntry",
-      "description": "Per-user saved Apply workbench briefs and breakdowns across all six studios."
+      "description": "Per-user saved Apply workbench briefs and breakdowns across all eight studios."
     }
   }
 }

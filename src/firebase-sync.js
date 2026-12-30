@@ -1,8 +1,13 @@
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth,
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
   GoogleAuthProvider,
   signInWithPopup,
+  reauthenticateWithPopup,
+  deleteUser,
   signOut as firebaseSignOut,
   onAuthStateChanged,
 } from 'firebase/auth';
@@ -16,6 +21,7 @@ import {
   getDocs,
   setDoc,
   deleteDoc,
+  writeBatch,
   onSnapshot,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
@@ -65,6 +71,8 @@ const VALID_WORKBENCH_SET = new Set(WORKBENCH_KINDS);
 const VALID_TOPIC_SLUGS = new Set(['fp', 'fp2', 'so', 'so2', 'sys', 'sys2', 'gt', 'gt2']);
 const DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const CLIENT_ID_RE = /^[a-zA-Z0-9_-]+$/;
+const SLOT_ID_RE = /^s[0-9]{2}$/;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_WORKBENCH_PER_KIND = 100;
 const MAX_COMPLETED_PER_TRACK = 50;
 const MAX_RULES_LIST = 200;
@@ -73,13 +81,12 @@ const MAX_STREAK_VALUE = 10000;
 const MAX_CLIENT_ID_LEN = 80;
 const MAX_TITLE_LEN = 240;
 const MAX_PAYLOAD_LEN = 20000;
-const MAX_ISO_LEN = 64;
+const MAX_ISO_LEN = 30;
+const META_STORAGE_KEY = 'gt-v4-sunlit-meta';
+const AUTH_HINT_KEY = 'gt-v4-sunlit-auth-hint';
+const MAX_BATCH_OPS = 400;
 
-export const EXTERNAL_BROWSER_AUTH_CODES = new Set([
-  'auth/popup-blocked',
-  'auth/cancelled-popup-request',
-  'auth/unauthorized-domain',
-]);
+export const EXTERNAL_BROWSER_AUTH_CODES = new Set(['auth/popup-blocked']);
 
 function isOfflineError(err) {
   if (!err) return false;
@@ -88,10 +95,47 @@ function isOfflineError(err) {
   return (
     code === 'unavailable' ||
     code === 'failed-precondition' ||
+    code === 'auth/network-request-failed' ||
     msg.includes('client is offline') ||
     msg.includes('network error') ||
     msg.includes('offline')
   );
+}
+
+function safeReadMeta(win) {
+  try {
+    if (!win || !win.localStorage) return {};
+    const raw = win.localStorage.getItem(META_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function safeWriteMeta(win, patch) {
+  try {
+    if (!win || !win.localStorage) return;
+    const prev = safeReadMeta(win);
+    const next = { ...prev, ...patch };
+    win.localStorage.setItem(META_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota/security errors on metadata
+  }
+}
+
+function safeSetAuthHint(win, active) {
+  try {
+    if (!win || !win.localStorage) return;
+    if (active) {
+      win.localStorage.setItem(AUTH_HINT_KEY, '1');
+    } else {
+      win.localStorage.removeItem(AUTH_HINT_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function formatUser(user) {
@@ -286,8 +330,48 @@ export function toIsoString(value, fallbackIso) {
   return (fallbackIso || new Date().toISOString()).slice(0, MAX_ISO_LEN);
 }
 
+export function isValidSlotId(id) {
+  return typeof id === 'string' && SLOT_ID_RE.test(id);
+}
+
+export function toSlotId(rawId) {
+  const s = String(rawId || '').trim();
+  if (SLOT_ID_RE.test(s)) return s;
+  let hash = 2166136261;
+  for (let i = 0; i < s.length; i += 1) {
+    hash ^= s.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const slot = (hash >>> 0) % MAX_WORKBENCH_PER_KIND;
+  return `s${String(slot).padStart(2, '0')}`;
+}
+
+export function allocateSlotId(existingList = []) {
+  const used = new Set();
+  if (Array.isArray(existingList)) {
+    for (const item of existingList) {
+      const candidate = item && (item.clientId || item.id);
+      if (isValidSlotId(candidate)) {
+        used.add(candidate);
+      }
+    }
+  }
+  for (let i = 0; i < MAX_WORKBENCH_PER_KIND; i += 1) {
+    const slot = `s${String(i).padStart(2, '0')}`;
+    if (!used.has(slot)) return slot;
+  }
+  // All 100 slots full: recycle the oldest entry's slot
+  if (Array.isArray(existingList) && existingList.length > 0) {
+    const oldest = existingList[existingList.length - 1];
+    const oldId = oldest && (oldest.clientId || oldest.id);
+    if (isValidSlotId(oldId)) return oldId;
+  }
+  return 's00';
+}
+
 export function sanitizeClientId(rawId, fallbackPrefix = 'item') {
   const raw = String(rawId || '').trim();
+  if (SLOT_ID_RE.test(raw)) return raw;
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, MAX_CLIENT_ID_LEN);
   if (cleaned && CLIENT_ID_RE.test(cleaned)) {
     return cleaned;
@@ -296,6 +380,55 @@ export function sanitizeClientId(rawId, fallbackPrefix = 'item') {
     .toString(36)
     .slice(2, 8)}`.replace(/[^a-zA-Z0-9_-]/g, '_');
   return generated.slice(0, MAX_CLIENT_ID_LEN);
+}
+
+function sanitizePlainValue(val, depth = 0, maxStr = 1000) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'string') return val.slice(0, maxStr);
+  if (typeof val === 'boolean') return val;
+  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  if (depth >= 2) return '';
+  if (Array.isArray(val)) {
+    return val.slice(0, 24).map((item) => {
+      if (typeof item === 'string') return item.slice(0, 500);
+      if (item && typeof item === 'object' && !Array.isArray(item)) {
+        const cleanObj = Object.create(null);
+        for (const [k, v] of Object.entries(item)) {
+          if (FORBIDDEN_KEYS.has(k)) continue;
+          if (typeof v === 'string') cleanObj[k] = v.slice(0, 500);
+          else if (typeof v === 'boolean') cleanObj[k] = v;
+          else if (typeof v === 'number' && Number.isFinite(v)) cleanObj[k] = v;
+        }
+        return { ...cleanObj };
+      }
+      return '';
+    });
+  }
+  return '';
+}
+
+function sanitizeWorkbenchObject(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const clean = Object.create(null);
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (k === 'beliefs') {
+      if (Array.isArray(v)) {
+        clean.beliefs = v
+          .filter((b) => b && typeof b === 'object' && !Array.isArray(b))
+          .slice(0, 20)
+          .map((b) => ({
+            tag: typeof b.tag === 'string' ? b.tag.slice(0, 40) : 'habit',
+            text: typeof b.text === 'string' ? b.text.slice(0, 500) : '',
+          }));
+      } else {
+        clean.beliefs = [];
+      }
+      continue;
+    }
+    clean[k] = sanitizePlainValue(v, 0, 2000);
+  }
+  return { ...clean };
 }
 
 function extractEntryTitle(kind, entry) {
@@ -316,17 +449,30 @@ function extractEntryTitle(kind, entry) {
 }
 
 export function encodeEntryPayload(normalizedEntry) {
-  let json = JSON.stringify(normalizedEntry);
+  const safeBase = sanitizeWorkbenchObject(normalizedEntry);
+  let json = JSON.stringify(safeBase);
   if (json.length <= MAX_PAYLOAD_LEN) {
     return json;
   }
-  // Gracefully clamp oversized string fields while keeping valid JSON
-  const shrunk = {};
-  for (const [k, v] of Object.entries(normalizedEntry)) {
-    if (typeof v === 'string' && v.length > 1000) {
-      shrunk[k] = v.slice(0, 1000);
+  // Gracefully clamp oversized strings & nested object arrays using prototype-free container
+  const shrunk = Object.create(null);
+  for (const [k, v] of Object.entries(safeBase)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (typeof v === 'string' && v.length > 800) {
+      shrunk[k] = v.slice(0, 800);
     } else if (Array.isArray(v)) {
-      shrunk[k] = v.slice(0, 20).map((item) => (typeof item === 'string' ? item.slice(0, 500) : item));
+      shrunk[k] = v.slice(0, 20).map((item) => {
+        if (typeof item === 'string') return item.slice(0, 350);
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+          const nested = Object.create(null);
+          for (const [nk, nv] of Object.entries(item)) {
+            if (FORBIDDEN_KEYS.has(nk)) continue;
+            nested[nk] = typeof nv === 'string' ? nv.slice(0, 350) : nv;
+          }
+          return { ...nested };
+        }
+        return item;
+      });
     } else {
       shrunk[k] = v;
     }
@@ -336,10 +482,10 @@ export function encodeEntryPayload(normalizedEntry) {
     return json;
   }
   return JSON.stringify({
-    id: normalizedEntry.id,
-    title: extractEntryTitle('entry', normalizedEntry),
-    createdAt: normalizedEntry.createdAt,
-    updatedAt: normalizedEntry.updatedAt,
+    id: safeBase.id,
+    title: extractEntryTitle('entry', safeBase),
+    createdAt: safeBase.createdAt,
+    updatedAt: safeBase.updatedAt,
   }).slice(0, MAX_PAYLOAD_LEN);
 }
 
@@ -385,16 +531,18 @@ export function buildProfilePayload(uid, stateSnapshot) {
 }
 
 export function buildWorkbenchPayload(uid, kind, entry) {
-  if (!VALID_WORKBENCH_SET.has(kind) || !entry || typeof entry !== 'object') {
+  if (!VALID_WORKBENCH_SET.has(kind) || !entry || typeof entry !== 'object' || Array.isArray(entry)) {
     return null;
   }
   const nowIso = new Date().toISOString();
-  const clientId = sanitizeClientId(entry.clientId || entry.id, kind);
+  const rawId = sanitizeClientId(entry.clientId || entry.id, kind);
+  const clientId = toSlotId(rawId);
   const createdAt = toIsoString(entry.createdAt || entry.date, nowIso);
   const updatedAt = toIsoString(entry.updatedAt || entry.createdAt || entry.date, createdAt);
-  const title = extractEntryTitle(kind, entry);
+  const cleanEntry = sanitizeWorkbenchObject(entry);
+  const title = extractEntryTitle(kind, cleanEntry);
   const normalizedEntry = {
-    ...entry,
+    ...cleanEntry,
     id: clientId,
     createdAt,
     updatedAt,
@@ -418,17 +566,17 @@ export function buildWorkbenchPayload(uid, kind, entry) {
   };
 }
 
-export function parseRemoteWorkbenchDoc(docData) {
-  if (!docData || typeof docData !== 'object') return null;
+export function parseRemoteWorkbenchDoc(docData, rawDocId = null) {
+  if (!docData || typeof docData !== 'object' || Array.isArray(docData)) return null;
   const kind = docData.kind;
   if (!VALID_WORKBENCH_SET.has(kind)) return null;
-  const clientId = sanitizeClientId(docData.clientId, kind);
+  const rawClientId = sanitizeClientId(docData.clientId, kind);
   let parsed = {};
   if (typeof docData.payloadJson === 'string') {
     try {
       const obj = JSON.parse(docData.payloadJson);
-      if (obj && typeof obj === 'object') {
-        parsed = obj;
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        parsed = sanitizeWorkbenchObject(obj);
       }
     } catch {
       parsed = {};
@@ -438,11 +586,19 @@ export function parseRemoteWorkbenchDoc(docData) {
   const updatedAt = toIsoString(docData.updatedAt || parsed.updatedAt || createdAt, createdAt);
   const entry = {
     ...parsed,
-    id: clientId,
+    id: rawClientId,
     createdAt,
     updatedAt,
   };
-  return { kind, clientId, createdAt, updatedAt, entry };
+  return {
+    kind,
+    clientId: rawClientId,
+    isLegacyId: !isValidSlotId(rawClientId),
+    rawDocId: rawDocId || null,
+    createdAt,
+    updatedAt,
+    entry,
+  };
 }
 
 function getEntryTimestamp(entry) {
@@ -468,14 +624,14 @@ export function mergeWorkbenchArrays(kind, localList, remoteList, deletedKeys = 
 
   if (Array.isArray(remoteList)) {
     for (const item of remoteList) {
-      if (!item || typeof item !== 'object') continue;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
       const cid = sanitizeClientId(item.clientId || item.id, kind);
       if (deletedKeys && deletedKeys.has(`${kind}:${cid}`)) {
         continue;
       }
       const createdAt = toIsoString(item.createdAt || item.date);
       const updatedAt = toIsoString(item.updatedAt || createdAt, createdAt);
-      const normalized = { ...item, id: cid, createdAt, updatedAt };
+      const normalized = { ...sanitizeWorkbenchObject(item), id: cid, createdAt, updatedAt };
       const prev = byId.get(cid);
       if (!prev || getEntryTimestamp(normalized) >= getEntryTimestamp(prev)) {
         byId.set(cid, normalized);
@@ -485,14 +641,14 @@ export function mergeWorkbenchArrays(kind, localList, remoteList, deletedKeys = 
 
   if (Array.isArray(localList)) {
     for (const item of localList) {
-      if (!item || typeof item !== 'object') continue;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
       const cid = sanitizeClientId(item.clientId || item.id, kind);
       if (deletedKeys && deletedKeys.has(`${kind}:${cid}`)) {
         continue;
       }
       const createdAt = toIsoString(item.createdAt || item.date);
       const updatedAt = toIsoString(item.updatedAt || createdAt, createdAt);
-      const normalized = { ...item, id: cid, createdAt, updatedAt };
+      const normalized = { ...sanitizeWorkbenchObject(item), id: cid, createdAt, updatedAt };
       const prev = byId.get(cid);
       if (!prev || getEntryTimestamp(normalized) > getEntryTimestamp(prev)) {
         byId.set(cid, normalized);
@@ -503,6 +659,42 @@ export function mergeWorkbenchArrays(kind, localList, remoteList, deletedKeys = 
   return Array.from(byId.values())
     .sort((a, b) => getEntryTimestamp(b) - getEntryTimestamp(a))
     .slice(0, MAX_WORKBENCH_PER_KIND);
+}
+
+/**
+ * Assign bounded slot IDs (s00..s99) to any entries still carrying legacy IDs
+ * without colliding with already-slotted entries.
+ */
+export function assignSlotsToList(list) {
+  if (!Array.isArray(list)) return [];
+  const used = new Set();
+  for (const item of list) {
+    if (item && isValidSlotId(item.id)) {
+      used.add(item.id);
+    }
+  }
+  const nextFreeSlot = () => {
+    for (let i = 0; i < MAX_WORKBENCH_PER_KIND; i += 1) {
+      const slot = `s${String(i).padStart(2, '0')}`;
+      if (!used.has(slot)) {
+        used.add(slot);
+        return slot;
+      }
+    }
+    return null;
+  };
+  const out = [];
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    if (isValidSlotId(item.id)) {
+      out.push(item);
+    } else {
+      const slot = nextFreeSlot();
+      if (!slot) break;
+      out.push({ ...item, id: slot });
+    }
+  }
+  return out.slice(0, MAX_WORKBENCH_PER_KIND);
 }
 
 export function mergeStates(
@@ -605,7 +797,12 @@ export function mergeStates(
     merged[kind] = mergeWorkbenchArrays(kind, local[kind], remoteWb[kind], deletedKeys);
   }
 
-  merged.updatedAt = new Date(Math.max(localUpdated, remoteUpdated, Date.now())).toISOString();
+  // On live updates where remote is authoritative, preserve remote.updatedAt to avoid fast-clock LWW drift (CRN-32)
+  if (isLiveUpdate && remote && remoteUpdated > localUpdated) {
+    merged.updatedAt = new Date(remoteUpdated).toISOString();
+  } else {
+    merged.updatedAt = new Date(Math.max(localUpdated, remoteUpdated, Date.now())).toISOString();
+  }
   return merged;
 }
 
@@ -621,41 +818,48 @@ export function createGroundTruthSync(deps) {
     getDocs: getDocsFn,
     setDoc: setDocFn,
     deleteDoc: deleteDocFn,
+    writeBatch: writeBatchFn = null,
     onSnapshot: onSnapshotFn,
     onAuthStateChanged: onAuthStateChangedFn,
     signInWithPopup: signInWithPopupFn,
+    reauthenticateWithPopup: reauthenticateWithPopupFn = null,
+    deleteUser: deleteUserFn = null,
+    popupRedirectResolver = null,
     signOut: signOutFn,
     GoogleAuthProvider: GoogleAuthProviderCtor,
     getWindow = () => (typeof window !== 'undefined' ? window : null),
   } = deps;
 
-  function handleFirestoreError(error, operationType, path) {
-    if (isOfflineError(error)) {
-      return { offline: true, operationType, path: path || null };
+  let syncStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'offline' | 'error'
+  const syncStatusCallbacks = new Set();
+
+  function setSyncStatus(next) {
+    if (syncStatus === next) return;
+    syncStatus = next;
+    for (const cb of syncStatusCallbacks) {
+      try {
+        cb(syncStatus);
+      } catch {
+        // ignore listener errors
+      }
     }
-    const currentUser = authInst.currentUser;
+  }
+
+  // CRN-09: Strictly PII-free diagnostic error handling (never logs uid, email, displayName, photoUrl, providerData)
+  function handleFirestoreError(error, operationType, collectionName) {
+    const code = error && typeof error.code === 'string' ? error.code : 'unknown';
+    const offline = isOfflineError(error);
+    setSyncStatus(offline ? 'offline' : 'error');
+    if (offline) {
+      return { offline: true, code, operationType, collection: collectionName || null };
+    }
     const errInfo = {
-      error: error instanceof Error ? error.message : String(error),
+      code,
       operationType,
-      path: path || null,
-      authInfo: {
-        userId: currentUser ? currentUser.uid : null,
-        email: currentUser ? currentUser.email : null,
-        emailVerified: currentUser ? Boolean(currentUser.emailVerified) : false,
-        isAnonymous: currentUser ? Boolean(currentUser.isAnonymous) : false,
-        tenantId: currentUser ? currentUser.tenantId : null,
-        providerInfo:
-          currentUser && Array.isArray(currentUser.providerData)
-            ? currentUser.providerData.map((provider) => ({
-                providerId: provider.providerId,
-                displayName: provider.displayName,
-                email: provider.email,
-                photoUrl: provider.photoURL,
-              }))
-            : [],
-      },
+      collection: collectionName || null,
+      signedIn: Boolean(authInst && authInst.currentUser),
     };
-    console.error('Firestore Error:', JSON.stringify(errInfo));
+    console.error('Sync Error:', JSON.stringify(errInfo));
     return errInfo;
   }
 
@@ -663,7 +867,10 @@ export function createGroundTruthSync(deps) {
     const win = getWindow();
     if (!win) return false;
     try {
-      return win.self !== win.top;
+      if (win.self !== win.top) return true;
+      const ua = win.navigator && typeof win.navigator.userAgent === 'string' ? win.navigator.userAgent : '';
+      if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(ua)) return true;
+      return false;
     } catch {
       return true;
     }
@@ -689,7 +896,10 @@ export function createGroundTruthSync(deps) {
   let authUnsub = null;
   let profileUnsub = null;
   let workbenchUnsub = null;
+  let onlineCleanup = null;
   let syncSessionId = 0;
+  let initialSyncHydrated = false;
+  let syncBound = false;
 
   // Session-scoped remote cache & pending delete tracking (prevents delete resurrection)
   let activePendingDeletedKeys = new Set();
@@ -700,6 +910,7 @@ export function createGroundTruthSync(deps) {
     activePendingDeletedKeys = new Set();
     activeRemoteWorkbenches = emptyWorkbenchMap();
     activeSyncedKeys = new Set();
+    initialSyncHydrated = false;
   }
 
   function stopFirestoreListeners() {
@@ -719,6 +930,36 @@ export function createGroundTruthSync(deps) {
       }
       workbenchUnsub = null;
     }
+    if (onlineCleanup) {
+      try {
+        onlineCleanup();
+      } catch {
+        // ignore
+      }
+      onlineCleanup = null;
+    }
+  }
+
+  async function commitBatchedOps(ops) {
+    if (!ops.length) return true;
+    if (typeof writeBatchFn === 'function') {
+      for (let i = 0; i < ops.length; i += MAX_BATCH_OPS) {
+        const chunk = ops.slice(i, i + MAX_BATCH_OPS);
+        const batch = writeBatchFn(dbInst);
+        for (const op of chunk) {
+          if (op.type === 'set') batch.set(op.ref, op.data);
+          else if (op.type === 'delete') batch.delete(op.ref);
+        }
+        await batch.commit();
+      }
+      return true;
+    }
+    // Fallback when unit-test double does not provide writeBatch
+    for (const op of ops) {
+      if (op.type === 'set') await setDocFn(op.ref, op.data);
+      else if (op.type === 'delete') await deleteDocFn(op.ref);
+    }
+    return true;
   }
 
   function notifyAuthCallbacks(userObj) {
@@ -733,16 +974,29 @@ export function createGroundTruthSync(deps) {
 
   onAuthStateChangedFn(authInst, (user) => {
     currentUser = formatUser(user);
+    const win = getWindow();
+    safeSetAuthHint(win, Boolean(currentUser));
+    if (!currentUser) {
+      setSyncStatus('idle');
+    }
     notifyAuthCallbacks(currentUser);
   });
 
-  return {
+  const api = {
     isReady() {
       return true;
     },
 
     getUser() {
       return currentUser ? { ...currentUser } : null;
+    },
+
+    getSyncStatus() {
+      return syncStatus;
+    },
+
+    isHydrated() {
+      return initialSyncHydrated;
     },
 
     isEmbedded,
@@ -762,6 +1016,19 @@ export function createGroundTruthSync(deps) {
       };
     },
 
+    onSyncStatusChange(cb) {
+      if (typeof cb !== 'function') return () => {};
+      syncStatusCallbacks.add(cb);
+      try {
+        cb(syncStatus);
+      } catch {
+        // ignore
+      }
+      return () => {
+        syncStatusCallbacks.delete(cb);
+      };
+    },
+
     async signIn() {
       const win = getWindow();
       if (win && win.location && win.location.hostname === '127.0.0.1') {
@@ -773,9 +1040,12 @@ export function createGroundTruthSync(deps) {
       const standaloneUrl = getStandaloneUrl();
       const provider = new GoogleAuthProviderCtor();
       try {
-        const result = await signInWithPopupFn(authInst, provider);
+        const result = popupRedirectResolver
+          ? await signInWithPopupFn(authInst, provider, popupRedirectResolver)
+          : await signInWithPopupFn(authInst, provider);
         const userObj = formatUser(result.user);
         currentUser = userObj;
+        safeSetAuthHint(win, true);
         return { ok: true, user: userObj };
       } catch (err) {
         const code = err && typeof err.code === 'string' ? err.code : 'auth/unknown';
@@ -793,52 +1063,131 @@ export function createGroundTruthSync(deps) {
     },
 
     async signOut() {
+      const win = getWindow();
+      try {
+        await signOutFn(authInst);
+      } catch (err) {
+        console.error('Sign out error:', err && err.code ? err.code : 'unknown');
+        return { ok: false, code: err && err.code ? err.code : 'auth/signout-failed' };
+      }
       syncSessionId += 1;
       stopFirestoreListeners();
       resetActiveSessionCaches();
+      currentUser = null;
+      safeSetAuthHint(win, false);
+      safeWriteMeta(win, { lastSyncedUid: null });
+      setSyncStatus('idle');
+      return { ok: true };
+    },
+
+    async deleteAccountAndCloudData() {
+      const user = authInst && authInst.currentUser;
+      if (!user) return { ok: false, code: 'auth/no-current-user' };
+      const uid = user.uid;
+      const win = getWindow();
+
+      // Pause listeners first so deletions do not trigger live re-merges
+      syncSessionId += 1;
+      stopFirestoreListeners();
+      setSyncStatus('syncing');
+
       try {
-        await signOutFn(authInst);
-        currentUser = null;
-        return { ok: true };
+        const wbQuery = queryFn(
+          collectionFn(dbInst, 'workbenchEntries'),
+          whereFn('ownerId', '==', uid)
+        );
+        const snap = await getDocsFn(wbQuery);
+        const deleteOps = [];
+        snap.forEach((docSnap) => {
+          const ref = docSnap && docSnap.ref
+            ? docSnap.ref
+            : docFn(dbInst, 'workbenchEntries', docSnap.id);
+          deleteOps.push({ type: 'delete', ref });
+        });
+        deleteOps.push({ type: 'delete', ref: docFn(dbInst, 'studioProfiles', uid) });
+        await commitBatchedOps(deleteOps);
       } catch (err) {
-        console.error('Sign out error:', err);
-        return { ok: false, message: err instanceof Error ? err.message : String(err) };
+        handleFirestoreError(err, OperationType.DELETE, 'accountCleanup');
+        return {
+          ok: false,
+          code: err && typeof err.code === 'string' ? err.code : 'delete-data-failed',
+        };
       }
+
+      // Delete the Auth account (with single reauth retry if session is stale)
+      if (typeof deleteUserFn === 'function') {
+        try {
+          await deleteUserFn(user);
+        } catch (err) {
+          const code = err && typeof err.code === 'string' ? err.code : 'auth/delete-failed';
+          if (code === 'auth/requires-recent-login' && typeof reauthenticateWithPopupFn === 'function') {
+            try {
+              const provider = new GoogleAuthProviderCtor();
+              if (popupRedirectResolver) {
+                await reauthenticateWithPopupFn(user, provider, popupRedirectResolver);
+              } else {
+                await reauthenticateWithPopupFn(user, provider);
+              }
+              await deleteUserFn(user);
+            } catch (reauthErr) {
+              setSyncStatus('error');
+              return {
+                ok: false,
+                code:
+                  reauthErr && typeof reauthErr.code === 'string'
+                    ? reauthErr.code
+                    : 'auth/reauth-failed',
+              };
+            }
+          } else {
+            setSyncStatus('error');
+            return { ok: false, code };
+          }
+        }
+      }
+
+      resetActiveSessionCaches();
+      currentUser = null;
+      safeSetAuthHint(win, false);
+      safeWriteMeta(win, { lastSyncedUid: null });
+      setSyncStatus('idle');
+      return { ok: true };
     },
 
     startSync(localStateGetter, onRemoteMerge) {
       if (typeof localStateGetter !== 'function' || typeof onRemoteMerge !== 'function') {
         return () => {};
       }
-
-      if (authUnsub) {
-        try {
-          authUnsub();
-        } catch {
-          // ignore
-        }
-        authUnsub = null;
+      if (syncBound && authUnsub) {
+        // Prevent third-party rebinding hijack once app.js has attached (CRN-33)
+        return () => {};
       }
+      syncBound = true;
+
       stopFirestoreListeners();
 
-      authUnsub = onAuthStateChangedFn(authInst, async (user) => {
+      const runUserSync = async (user) => {
         const mySession = ++syncSessionId;
         stopFirestoreListeners();
         resetActiveSessionCaches();
 
         if (!user) {
+          setSyncStatus('idle');
           return;
         }
 
+        const win = getWindow();
         const uid = user.uid;
+        setSyncStatus('syncing');
+
         const profileRef = docFn(dbInst, 'studioProfiles', uid);
-        const profilePath = `studioProfiles/${uid}`;
         const wbQuery = queryFn(collectionFn(dbInst, 'workbenchEntries'), whereFn('ownerId', '==', uid));
 
         let latestRemoteProfile = null;
         let profileFetchedOk = false;
         let wbFetchedOk = false;
         const remoteDocMap = new Map();
+        const legacyDocsToDelete = [];
         const sessionRemoteWb = activeRemoteWorkbenches;
         const sessionSyncedKeys = activeSyncedKeys;
         const sessionPendingDeletes = activePendingDeletedKeys;
@@ -852,7 +1201,7 @@ export function createGroundTruthSync(deps) {
             latestRemoteProfile = snap.data();
           }
         } catch (err) {
-          handleFirestoreError(err, OperationType.GET, profilePath);
+          handleFirestoreError(err, OperationType.GET, 'studioProfiles');
         }
 
         if (mySession !== syncSessionId) return;
@@ -863,13 +1212,17 @@ export function createGroundTruthSync(deps) {
           if (mySession !== syncSessionId) return;
           wbFetchedOk = true;
           snap.forEach((docSnap) => {
-            const parsed = parseRemoteWorkbenchDoc(docSnap.data());
+            const parsed = parseRemoteWorkbenchDoc(docSnap.data(), docSnap.id);
             if (!parsed) return;
             const key = `${parsed.kind}:${parsed.clientId}`;
             if (sessionPendingDeletes.has(key)) return;
             sessionRemoteWb[parsed.kind].push(parsed.entry);
             sessionSyncedKeys.add(key);
             remoteDocMap.set(key, parsed);
+            if (parsed.isLegacyId) {
+              const oldDocId = parsed.rawDocId || `${uid}_${parsed.kind}_${parsed.clientId}`;
+              legacyDocsToDelete.push(docFn(dbInst, 'workbenchEntries', oldDocId));
+            }
           });
         } catch (err) {
           handleFirestoreError(err, OperationType.LIST, 'workbenchEntries');
@@ -878,9 +1231,14 @@ export function createGroundTruthSync(deps) {
         if (mySession !== syncSessionId) return;
 
         // 3 & 4. Only run initial lossless merge + cloud writeback if server reads succeeded.
-        // Never overwrite cloud profile data when offline/initial read fails.
+        // Never overwrite cloud profile data when offline/initial read fails (CRN-08).
         if (profileFetchedOk && wbFetchedOk) {
-          const localState = localStateGetter() || {};
+          // CRN-01 defense-in-depth: if localStorage belongs to a DIFFERENT signed-in account,
+          // NEVER merge User A's local state into User B — replace strictly with User B's remote state!
+          const meta = safeReadMeta(win);
+          const foreignLocalOwner = Boolean(meta.lastSyncedUid && meta.lastSyncedUid !== uid);
+          const localState = foreignLocalOwner ? {} : localStateGetter() || {};
+
           const merged = mergeStates(
             localState,
             latestRemoteProfile,
@@ -889,16 +1247,23 @@ export function createGroundTruthSync(deps) {
             { isLiveUpdate: false }
           );
 
+          // Normalize all workbench arrays into bounded s00..s99 slots (CRN-05)
+          for (const kind of WORKBENCH_KINDS) {
+            merged[kind] = assignSlotsToList(merged[kind]);
+          }
+
+          let writeFailed = false;
           const profilePayload = buildProfilePayload(uid, merged);
           try {
             await setDocFn(profileRef, profilePayload);
           } catch (err) {
-            handleFirestoreError(err, OperationType.WRITE, profilePath);
+            writeFailed = true;
+            handleFirestoreError(err, OperationType.WRITE, 'studioProfiles');
           }
 
           if (mySession !== syncSessionId) return;
 
-          const writePromises = [];
+          const batchOps = [];
           for (const kind of WORKBENCH_KINDS) {
             const list = Array.isArray(merged[kind]) ? merged[kind] : [];
             for (const item of list) {
@@ -909,24 +1274,34 @@ export function createGroundTruthSync(deps) {
               const existingRemote = remoteDocMap.get(key);
               const localTs = getEntryTimestamp(built.normalizedEntry);
               const remoteTs = existingRemote ? getEntryTimestamp(existingRemote.entry) : -1;
-              if (!existingRemote || localTs > remoteTs) {
-                const entryPath = `workbenchEntries/${built.docId}`;
+              if (!existingRemote || existingRemote.isLegacyId || localTs > remoteTs) {
                 sessionSyncedKeys.add(key);
-                writePromises.push(
-                  setDocFn(docFn(dbInst, 'workbenchEntries', built.docId), built.payload).catch(
-                    (err) => {
-                      handleFirestoreError(err, OperationType.WRITE, entryPath);
-                    }
-                  )
-                );
+                batchOps.push({
+                  type: 'set',
+                  ref: docFn(dbInst, 'workbenchEntries', built.docId),
+                  data: built.payload,
+                });
               }
             }
           }
-          if (writePromises.length > 0) {
-            await Promise.all(writePromises);
+          for (const legacyRef of legacyDocsToDelete) {
+            batchOps.push({ type: 'delete', ref: legacyRef });
+          }
+
+          if (batchOps.length > 0) {
+            try {
+              await commitBatchedOps(batchOps);
+            } catch (err) {
+              writeFailed = true;
+              handleFirestoreError(err, OperationType.WRITE, 'workbenchEntries');
+            }
           }
 
           if (mySession !== syncSessionId) return;
+
+          initialSyncHydrated = true;
+          safeWriteMeta(win, { lastSyncedUid: uid });
+          setSyncStatus(writeFailed ? 'error' : 'synced');
 
           // 5. Push merged state to app
           try {
@@ -934,6 +1309,15 @@ export function createGroundTruthSync(deps) {
           } catch (err) {
             console.error('onRemoteMerge callback error:', err);
           }
+        } else if (win && typeof win.addEventListener === 'function') {
+          // Retry full hydration cleanly once connectivity returns (CRN-08)
+          const onOnline = () => {
+            if (mySession === syncSessionId && authInst.currentUser && !initialSyncHydrated) {
+              runUserSync(authInst.currentUser);
+            }
+          };
+          win.addEventListener('online', onOnline);
+          onlineCleanup = () => win.removeEventListener('online', onOnline);
         }
 
         // 6. Attach live listeners for cross-device updates (even if initial fetch failed offline)
@@ -943,6 +1327,11 @@ export function createGroundTruthSync(deps) {
             if (mySession !== syncSessionId) return;
             if (snap.metadata && snap.metadata.hasPendingWrites) return;
             if (!snap.exists()) return;
+            const fromCache = Boolean(snap.metadata && snap.metadata.fromCache);
+            if (!fromCache) {
+              initialSyncHydrated = true;
+              setSyncStatus('synced');
+            }
             latestRemoteProfile = snap.data();
             const currentLocal = localStateGetter() || {};
             const nextMerged = mergeStates(
@@ -959,7 +1348,7 @@ export function createGroundTruthSync(deps) {
             }
           },
           (err) => {
-            handleFirestoreError(err, OperationType.GET, profilePath);
+            handleFirestoreError(err, OperationType.GET, 'studioProfiles');
           }
         );
 
@@ -972,7 +1361,7 @@ export function createGroundTruthSync(deps) {
             const nextRemoteWb = emptyWorkbenchMap();
             const currentRemoteKeys = new Set();
             snap.forEach((docSnap) => {
-              const parsed = parseRemoteWorkbenchDoc(docSnap.data());
+              const parsed = parseRemoteWorkbenchDoc(docSnap.data(), docSnap.id);
               if (!parsed) return;
               const key = `${parsed.kind}:${parsed.clientId}`;
               if (activePendingDeletedKeys.has(key)) return;
@@ -1017,10 +1406,13 @@ export function createGroundTruthSync(deps) {
             handleFirestoreError(err, OperationType.LIST, 'workbenchEntries');
           }
         );
-      });
+      };
+
+      authUnsub = onAuthStateChangedFn(authInst, runUserSync);
 
       return () => {
         syncSessionId += 1;
+        syncBound = false;
         stopFirestoreListeners();
         resetActiveSessionCaches();
         if (authUnsub) {
@@ -1037,31 +1429,36 @@ export function createGroundTruthSync(deps) {
     async saveProfile(stateSnapshot) {
       const user = authInst.currentUser;
       if (!user) return { ok: false, skipped: true };
-      const profilePath = `studioProfiles/${user.uid}`;
+      // CRN-08: Never overwrite remote cloud profile before initial remote hydration succeeds
+      if (!initialSyncHydrated) {
+        return { ok: false, deferred: true };
+      }
       const payload = buildProfilePayload(user.uid, stateSnapshot);
       try {
         await setDocFn(docFn(dbInst, 'studioProfiles', user.uid), payload);
+        setSyncStatus('synced');
         return { ok: true };
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, profilePath);
-        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        handleFirestoreError(err, OperationType.WRITE, 'studioProfiles');
+        return { ok: false, code: err && err.code ? err.code : 'write-failed' };
       }
     },
 
     async saveWorkbenchEntry(kind, entry) {
       const user = authInst.currentUser;
       if (!user) return { ok: false, skipped: true };
+      if (!initialSyncHydrated) return { ok: false, deferred: true };
       const built = buildWorkbenchPayload(user.uid, kind, entry);
       if (!built) return { ok: false, error: 'Invalid workbench entry' };
       const key = `${kind}:${built.clientId}`;
       activePendingDeletedKeys.delete(key);
-      const entryPath = `workbenchEntries/${built.docId}`;
       try {
         await setDocFn(docFn(dbInst, 'workbenchEntries', built.docId), built.payload);
+        setSyncStatus('synced');
         return { ok: true, id: built.clientId, docId: built.docId };
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, entryPath);
-        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        handleFirestoreError(err, OperationType.WRITE, 'workbenchEntries');
+        return { ok: false, code: err && err.code ? err.code : 'write-failed' };
       }
     },
 
@@ -1069,7 +1466,7 @@ export function createGroundTruthSync(deps) {
       const user = authInst.currentUser;
       if (!user) return { ok: false, skipped: true };
       if (!VALID_WORKBENCH_SET.has(kind)) return { ok: false, error: 'Invalid workbench kind' };
-      const safeId = sanitizeClientId(clientId, kind);
+      const safeId = isValidSlotId(clientId) ? clientId : sanitizeClientId(clientId, kind);
       const key = `${kind}:${safeId}`;
       activePendingDeletedKeys.add(key);
       activeSyncedKeys.delete(key);
@@ -1079,16 +1476,18 @@ export function createGroundTruthSync(deps) {
         );
       }
       const docId = `${user.uid}_${kind}_${safeId}`;
-      const entryPath = `workbenchEntries/${docId}`;
       try {
         await deleteDocFn(docFn(dbInst, 'workbenchEntries', docId));
+        setSyncStatus('synced');
         return { ok: true, docId };
       } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, entryPath);
-        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        handleFirestoreError(err, OperationType.DELETE, 'workbenchEntries');
+        return { ok: false, code: err && err.code ? err.code : 'delete-failed' };
       }
     },
   };
+
+  return Object.freeze(api);
 }
 
 let GroundTruthSync = null;
@@ -1096,7 +1495,11 @@ if (typeof window !== 'undefined') {
   try {
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-    const auth = getAuth(app);
+    // CRN-06: Use initializeAuth WITHOUT eager popupRedirectResolver so Safari/WebKit/mobile
+    // never proactively inject apis.google.com/js/api.js on load; resolver is passed only to popup calls.
+    const auth = initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+    });
     GroundTruthSync = createGroundTruthSync({
       auth,
       db,
@@ -1108,15 +1511,24 @@ if (typeof window !== 'undefined') {
       getDocs,
       setDoc,
       deleteDoc,
+      writeBatch,
       onSnapshot,
       onAuthStateChanged,
       signInWithPopup,
+      reauthenticateWithPopup,
+      deleteUser,
+      popupRedirectResolver: browserPopupRedirectResolver,
       signOut: firebaseSignOut,
       GoogleAuthProvider,
     });
-    window.GroundTruthSync = GroundTruthSync;
+    Object.defineProperty(window, 'GroundTruthSync', {
+      value: GroundTruthSync,
+      writable: false,
+      configurable: false,
+      enumerable: true,
+    });
   } catch (err) {
-    console.error('GroundTruthSync initialization skipped:', err);
+    console.error('Sync bridge initialization skipped:', err && err.code ? err.code : 'unknown');
   }
 }
 

@@ -230,19 +230,31 @@ describe('server.js HTTP, compression, ETag/304, security headers & SEO', () => 
   });
 
   it('enforces the Cache-Control matrix across HTML, SW, versioned bundles, static assets, and API', async () => {
+    const swSrc = fs.readFileSync(path.join(publicDir, 'sw.js'), 'utf8');
+    const activeVer = swSrc.match(/const CACHE = ["']cairn-v(\d+)["']/)?.[1];
+    assert.ok(activeVer, 'Could not read active cache version from public/sw.js');
+
     const checks = [
       ['/', 'no-cache'],
       ['/index.html', 'no-cache'],
+      ['/privacy.html', 'no-cache'],
+      ['/terms.html', 'no-cache'],
       ['/sw.js', 'no-cache'],
-      ['/app.js?v=12', 'public, max-age=31536000, immutable'],
-      ['/styles.css?v=12', 'public, max-age=31536000, immutable'],
-      ['/assets/firebase-sync.js?v=12', 'public, max-age=31536000, immutable'],
-      ['/assets/react-bits-islands.js?v=12', 'public, max-age=31536000, immutable'],
-      ['/assets/react-bits-islands.css?v=12', 'public, max-age=31536000, immutable'],
+      [`/app.js?v=${activeVer}`, 'public, max-age=31536000, immutable'],
+      [`/styles.css?v=${activeVer}`, 'public, max-age=31536000, immutable'],
+      [`/assets/firebase-sync.js?v=${activeVer}`, 'public, max-age=31536000, immutable'],
+      [`/assets/react-bits-islands.js?v=${activeVer}`, 'public, max-age=31536000, immutable'],
+      [`/assets/react-bits-islands.css?v=${activeVer}`, 'public, max-age=31536000, immutable'],
+      // CRN-26: arbitrary/stale ?v= query strings must NOT receive immutable caching
+      ['/app.js?v=poison', 'public, max-age=3600'],
+      ['/styles.css?v=999', 'public, max-age=3600'],
       ['/robots.txt', 'public, max-age=3600'],
       ['/sitemap.xml', 'public, max-age=3600'],
       ['/manifest.webmanifest', 'public, max-age=3600'],
       ['/og-image.png', 'public, max-age=3600'],
+      ['/cairn-mark.svg', 'public, max-age=3600'],
+      ['/third-party-licenses.txt', 'public, max-age=3600'],
+      ['/.well-known/security.txt', 'public, max-age=3600'],
       ['/assets/sunlit-hero.jpg', 'public, max-age=3600'],
       ['/health', 'no-store'],
       ['/api/coach', 'no-store'],
@@ -258,14 +270,19 @@ describe('server.js HTTP, compression, ETag/304, security headers & SEO', () => 
     }
   });
 
-  it('sets Firebase-compatible COOP/CSP and conditional HSTS/upgrade-insecure-requests', async () => {
+  it('sets Firebase-compatible COOP/CSP/CORP, strips unused firebaseio.com, and conditional HSTS', async () => {
     const httpRes = await rawRequest(port, '/');
     assert.equal(httpRes.headers['cross-origin-opener-policy'], 'same-origin-allow-popups');
+    assert.equal(httpRes.headers['cross-origin-resource-policy'], 'same-origin');
     assert.equal(httpRes.headers['x-frame-options'], 'DENY');
     assert.equal(httpRes.headers['x-content-type-options'], 'nosniff');
     assert.equal(httpRes.headers['referrer-policy'], 'strict-origin-when-cross-origin');
     assert.ok(httpRes.headers['permissions-policy']);
     assert.equal(httpRes.headers['strict-transport-security'], undefined);
+
+    const ogRes = await rawRequest(port, '/og-image.png', { method: 'HEAD' });
+    assert.equal(ogRes.headers['cross-origin-resource-policy'], 'cross-origin');
+    assert.equal(ogRes.headers['accept-ranges'], 'none');
 
     const httpCsp = httpRes.headers['content-security-policy'];
     assert.ok(httpCsp, 'CSP header missing');
@@ -273,23 +290,28 @@ describe('server.js HTTP, compression, ETag/304, security headers & SEO', () => 
     assert.match(httpCsp, /img-src 'self' data: blob: https:\/\/\*\.googleusercontent\.com/);
     assert.match(httpCsp, /connect-src [^;]*https:\/\/apis\.google\.com/);
     assert.match(httpCsp, /connect-src [^;]*https:\/\/firestore\.googleapis\.com/);
+    assert.doesNotMatch(httpCsp, /firebaseio\.com/, 'Unused firebaseio.com must be removed from CSP');
     assert.match(httpCsp, /frame-src [^;]*https:\/\/iron-kite-85zxv\.firebaseapp\.com/);
     assert.match(httpCsp, /frame-src [^;]*https:\/\/accounts\.google\.com/);
     assert.match(httpCsp, /frame-src [^;]*https:\/\/apis\.google\.com/);
     assert.doesNotMatch(httpCsp, /upgrade-insecure-requests/);
 
     const httpsRes = await rawRequest(port, '/', {
-      headers: { 'X-Forwarded-Proto': 'https' },
+      headers: { 'X-Forwarded-Proto': 'http, https' },
     });
     assert.equal(
       httpsRes.headers['strict-transport-security'],
       'max-age=31536000; includeSubDomains'
     );
     assert.match(httpsRes.headers['content-security-policy'], /upgrade-insecure-requests/);
+
+    // TRACE rejected globally with 405
+    const traceRes = await rawRequest(port, '/health', { method: 'TRACE' });
+    assert.equal(traceRes.status, 405);
   });
 
-  it('rejects path traversal, dotfiles, /_headers, and malformed URIs with 404', async () => {
-    const blocked = [
+  it('rejects path traversal, dotfiles, /_headers, malformed URIs, and protocol-relative // paths', async () => {
+    const blocked404 = [
       '/../server.js',
       '/..%2fserver.js',
       '/%2e%2e/package.json',
@@ -299,14 +321,24 @@ describe('server.js HTTP, compression, ETag/304, security headers & SEO', () => 
       '/.git/HEAD',
       '/%E0%A4%A',
     ];
-    for (const p of blocked) {
+    for (const p of blocked404) {
       const res = await rawRequest(port, p);
       assert.equal(res.status, 404, `Expected 404 for ${p}, got ${res.status}`);
     }
+
+    // CRN-27: protocol-relative paths must return 400 Bad Request, never 200 or redirect
+    const protoRel = await rawRequest(port, '//evil.example/');
+    assert.equal(protoRel.status, 400);
+    assert.equal(protoRel.headers['cache-control'], 'no-store');
   });
 
-  it('serves SEO assets, manifest, OG image, and all 7 sunlit-*.jpg files with byte-exact parity', async () => {
+  it('serves legal/security/SEO assets, manifest, OG image, and all 9 sunlit-*.jpg files with byte-exact parity', async () => {
     const files = [
+      '/privacy.html',
+      '/terms.html',
+      '/third-party-licenses.txt',
+      '/.well-known/security.txt',
+      '/cairn-mark.svg',
       '/robots.txt',
       '/sitemap.xml',
       '/manifest.webmanifest',
@@ -317,6 +349,8 @@ describe('server.js HTTP, compression, ETag/304, security headers & SEO', () => 
       '/assets/sunlit-so2-hero.jpg',
       '/assets/sunlit-systems-hero.jpg',
       '/assets/sunlit-sys2-hero.jpg',
+      '/assets/sunlit-gt-hero.jpg',
+      '/assets/sunlit-gt2-hero.jpg',
       '/assets/sunlit-apply.jpg',
     ];
 

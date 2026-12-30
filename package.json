@@ -5,8 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "python3 -m http.server 8788 --directory public",
-    "build:firebase": "bun build src/firebase-sync.js --outfile=public/assets/firebase-sync.js --target=browser --format=iife --minify",
+    "dev": "node server.js",
+    "build:firebase": "bun build src/firebase-sync.js --outfile=public/assets/firebase-sync.js --target=browser --format=iife --minify --banner='/*! Third-party licenses: /third-party-licenses.txt */'",
     "test": "node --test tests/app_core.test.mjs tests/server_http.test.mjs tests/sync_and_streaks.test.mjs && node tests/mastery_integrity.test.mjs"
   },
   "keywords": [

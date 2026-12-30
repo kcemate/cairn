@@ -35,20 +35,26 @@ async function loadRealFirebaseSyncModule() {
     /^import[\s\S]*?from\s+['"]\.\.\/firebase-applet-config\.json['"];\s*/m,
     `
 const initializeApp = () => ({});
-const getAuth = () => ({ currentUser: null });
+const initializeAuth = () => ({ currentUser: null });
+const indexedDBLocalPersistence = {};
+const browserLocalPersistence = {};
+const browserPopupRedirectResolver = {};
 class GoogleAuthProvider {}
 const signInWithPopup = async () => { throw new Error('stub'); };
+const reauthenticateWithPopup = async () => { throw new Error('stub'); };
+const deleteUser = async () => {};
 const firebaseSignOut = async () => {};
 const onAuthStateChanged = () => () => {};
 const getFirestore = () => ({});
-const doc = () => ({});
-const collection = () => ({});
+const doc = (_db, col, id) => ({ col, id });
+const collection = (_db, col) => ({ col });
 const query = () => ({});
 const where = () => ({});
 const getDocFromServer = async () => ({ exists: () => false });
 const getDocs = async () => ({ forEach: () => {} });
 const setDoc = async () => {};
 const deleteDoc = async () => {};
+const writeBatch = () => ({ set: () => {}, delete: () => {}, commit: async () => {} });
 const onSnapshot = () => () => {};
 const firebaseConfig = {};
 `
@@ -497,31 +503,36 @@ describe('app.js, compiled firebase-sync.js bundle & firestore.rules contracts',
     );
   });
 
-  it('firestore.rules enforces owner isolation, default deny, 100-item normalized workbenchEntries, and streak bounds', () => {
+  it('firestore.rules enforces owner isolation, Google verified auth, default deny, bounded s00..s99 slots, and token/streak bounds', () => {
+    assert.match(rulesSource, /request\.auth\.token\.email_verified == true/);
+    assert.match(rulesSource, /request\.auth\.token\.firebase\.sign_in_provider == 'google\.com'/);
     assert.match(rulesSource, /match \/studioProfiles\/\{userId\}/);
     assert.match(rulesSource, /allow list:\s*if false;/);
     assert.match(rulesSource, /allow get:\s*if isOwner\(userId\);/);
     assert.match(rulesSource, /match \/workbenchEntries\/\{entryId\}/);
     assert.match(rulesSource, /resource\.data\.ownerId == request\.auth\.uid/);
+    assert.match(rulesSource, /ownsEntryIdPrefix\(entryId\)/);
+    assert.match(rulesSource, /data\.clientId\.matches\('\^s\[0-9\]\{2\}\$'\)/);
     assert.match(
       rulesSource,
       /entryId == request\.auth\.uid \+ '_' \+ request\.resource\.data\.kind \+ '_' \+ request\.resource\.data\.clientId/
     );
     assert.match(rulesSource, /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/);
-    assert.match(rulesSource, /isValidStringList\(data\.completedIds,\s*50\)/);
-    assert.match(rulesSource, /isValidStringList\(data\.completedGameTheoryIds,\s*50\)/);
-    assert.match(rulesSource, /isValidStringList\(data\.completedGt2Ids,\s*50\)/);
+    assert.match(rulesSource, /isValidStoneIdList\(data\.completedIds,\s*50\)/);
+    assert.match(rulesSource, /isValidStoneIdList\(data\.completedGameTheoryIds,\s*50\)/);
+    assert.match(rulesSource, /isValidStoneIdList\(data\.completedGt2Ids,\s*50\)/);
     assert.match(rulesSource, /'savedGtPlaybooks'/);
     assert.match(rulesSource, /'savedGt2Mechanisms'/);
     assert.match(rulesSource, /'gt',\s*'gt2'/);
-    assert.match(rulesSource, /isValidStringList\(data\.savedRules,\s*200\)/);
-    assert.match(rulesSource, /isValidStringList\(data\.activityDates,\s*400\)/);
+    assert.match(rulesSource, /isValidRuleKeyList\(data\.savedRules,\s*200\)/);
+    assert.match(rulesSource, /isValidDateList\(data\.activityDates,\s*400\)/);
     assert.match(rulesSource, /data\.streakLongest <= 10000/);
     assert.match(rulesSource, /data\.streakLongest >= data\.streakCurrent/);
     assert.match(rulesSource, /data\.payloadJson\.size\(\) <= 20000/);
+    assert.match(rulesSource, /data\.updatedAt\[0:19\] >= data\.createdAt\[0:19\]/);
   });
 
-  it('supports Game Theory Part 1 & Part 2 cloud sync payloads, topic slugs, and workbenches', () => {
+  it('supports Game Theory Part 1 & Part 2 cloud sync payloads, topic slugs, and bounded slot workbenches', () => {
     const profile = syncMod.buildProfilePayload('uid-gt', {
       activeTopic: 'game-theory',
       activeGtPart: 2,
@@ -542,11 +553,12 @@ describe('app.js, compiled firebase-sync.js bundle & firestore.rules contracts',
     assert.equal(parsedTopic.activeGtPart, 1);
 
     const pb = syncMod.buildWorkbenchPayload('uid-gt', 'savedGtPlaybooks', {
-      id: 'gt-123',
+      id: 's00',
       situation: 'Vendor price negotiation',
       move: 'Build a credible outside option',
     });
-    assert.ok(pb && pb.docId === 'uid-gt_savedGtPlaybooks_gt-123');
+    assert.ok(pb && pb.docId === 'uid-gt_savedGtPlaybooks_s00');
+    assert.equal(pb.payload.clientId, 's00');
     assert.equal(pb.payload.title, 'Vendor price negotiation');
 
     const mech = syncMod.buildWorkbenchPayload('uid-gt', 'savedGt2Mechanisms', {
@@ -554,12 +566,271 @@ describe('app.js, compiled firebase-sync.js bundle & firestore.rules contracts',
       situation: 'Interview take-home screening',
       move: 'Offer paid 2-hour pairing',
     });
-    assert.ok(mech && mech.docId === 'uid-gt_savedGt2Mechanisms_gt2-456');
+    assert.ok(mech && /^uid-gt_savedGt2Mechanisms_s\d\d$/.test(mech.docId));
     assert.equal(mech.payload.title, 'Interview take-home screening');
 
     assert.ok(syncBundle.includes('savedGtPlaybooks'), 'Compiled bundle includes savedGtPlaybooks');
     assert.ok(syncBundle.includes('savedGt2Mechanisms'), 'Compiled bundle includes savedGt2Mechanisms');
+    assert.ok(syncBundle.includes('deleteAccountAndCloudData'), 'Compiled bundle includes CRN-03 deletion API');
+    assert.ok(syncBundle.includes('onSyncStatusChange'), 'Compiled bundle includes CRN-10 status API');
     assert.ok(appJsSource.includes("syncWorkbenchSave('savedGtPlaybooks', entry)"));
     assert.ok(appJsSource.includes("syncWorkbenchSave('savedGt2Mechanisms', entry)"));
+  });
+});
+
+describe('Phase 0 hardening unit tests (CRN-01, CRN-03, CRN-05, CRN-08, CRN-09, CRN-10, CRN-18)', () => {
+  function makeMockWindow(initialStorage = {}) {
+    const store = new Map(Object.entries(initialStorage));
+    return {
+      location: { hostname: 'cairn-studio.cloud.run', href: 'https://cairn-studio.cloud.run/' },
+      self: null,
+      top: null,
+      localStorage: {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)),
+        removeItem: (k) => store.delete(k),
+      },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+  }
+
+  it('CRN-01: prevents User A local state from merging into User B when lastSyncedUid differs', async () => {
+    let authCb = null;
+    const win = makeMockWindow({
+      'gt-v4-sunlit-meta': JSON.stringify({ lastSyncedUid: 'user-A' }),
+    });
+    win.self = win;
+    win.top = win;
+
+    const batchSets = [];
+    const controller = syncMod.createGroundTruthSync({
+      auth: { currentUser: { uid: 'user-B', email: 'b@example.com' } },
+      db: {},
+      doc: (_db, col, id) => ({ col, id }),
+      collection: (_db, col) => ({ col }),
+      query: () => ({}),
+      where: () => ({}),
+      getDocFromServer: async () => ({ exists: () => false }),
+      getDocs: async () => ({ forEach: () => {} }),
+      setDoc: async () => {},
+      deleteDoc: async () => {},
+      writeBatch: () => ({
+        set: (ref, data) => batchSets.push({ ref, data }),
+        delete: () => {},
+        commit: async () => {},
+      }),
+      onSnapshot: () => () => {},
+      onAuthStateChanged: (_auth, cb) => {
+        authCb = cb;
+        return () => {};
+      },
+      signInWithPopup: async () => {
+        throw new Error('unused');
+      },
+      signOut: async () => {},
+      GoogleAuthProvider: class {},
+      getWindow: () => win,
+    });
+
+    const merges = [];
+    controller.startSync(
+      () => ({
+        completedIds: ['fp-late-morning'],
+        savedPeels: [
+          {
+            id: 's00',
+            problem: 'User A Private Journal',
+            createdAt: '2026-06-15T09:00:00.000Z',
+            updatedAt: '2026-06-15T09:00:00.000Z',
+          },
+        ],
+        activityDates: ['2026-06-15'],
+        updatedAt: '2026-06-15T10:00:00.000Z',
+      }),
+      (merged) => merges.push(merged)
+    );
+
+    await authCb({ uid: 'user-B', email: 'b@example.com' });
+
+    assert.equal(merges.length, 1);
+    assert.deepEqual(merges[0].completedIds, [], 'Foreign user completedIds must NOT leak into User B');
+    assert.deepEqual(merges[0].savedPeels, [], 'Foreign user savedPeels must NOT leak into User B');
+    assert.equal(batchSets.length, 0, 'Must not upload User A workbench entries into User B cloud');
+  });
+
+  it('CRN-03: deleteAccountAndCloudData chunks >500 docs and retries deleteUser on requires-recent-login', async () => {
+    const win = makeMockWindow({ 'gt-v4-sunlit-auth-hint': '1' });
+    win.self = win;
+    win.top = win;
+
+    const committedBatchSizes = [];
+    const deletedDocIds = [];
+    let deleteUserCalls = 0;
+    let reauthCalls = 0;
+    const docs = Array.from({ length: 450 }, (_, i) => ({
+      id: `u-del_savedPeels_s${String(i % 100).padStart(2, '0')}-${i}`,
+      ref: { col: 'workbenchEntries', id: `doc-${i}` },
+    }));
+
+    const controller = syncMod.createGroundTruthSync({
+      auth: { currentUser: { uid: 'u-del', email: 'del@example.com' } },
+      db: {},
+      doc: (_db, col, id) => ({ col, id }),
+      collection: (_db, col) => ({ col }),
+      query: () => ({}),
+      where: () => ({}),
+      getDocFromServer: async () => ({ exists: () => false }),
+      getDocs: async () => ({
+        forEach: (fn) => docs.forEach(fn),
+      }),
+      setDoc: async () => {},
+      deleteDoc: async () => {},
+      writeBatch: () => {
+        const ops = [];
+        return {
+          set: () => {},
+          delete: (ref) => {
+            ops.push(ref);
+            deletedDocIds.push(ref.id);
+          },
+          commit: async () => {
+            committedBatchSizes.push(ops.length);
+          },
+        };
+      },
+      deleteUser: async () => {
+        deleteUserCalls += 1;
+        if (deleteUserCalls === 1) {
+          const err = new Error('Requires recent login');
+          err.code = 'auth/requires-recent-login';
+          throw err;
+        }
+      },
+      reauthenticateWithPopup: async () => {
+        reauthCalls += 1;
+      },
+      onSnapshot: () => () => {},
+      onAuthStateChanged: () => () => {},
+      signInWithPopup: async () => {
+        throw new Error('unused');
+      },
+      signOut: async () => {},
+      GoogleAuthProvider: class {},
+      getWindow: () => win,
+    });
+
+    const res = await controller.deleteAccountAndCloudData();
+    assert.equal(res.ok, true);
+    assert.equal(committedBatchSizes.length, 2, '451 deletes must split into 2 batches (<=400 each)');
+    assert.deepEqual(committedBatchSizes, [400, 51]);
+    assert.ok(deletedDocIds.includes('u-del'), 'Must delete studioProfiles/{uid}');
+    assert.equal(reauthCalls, 1, 'Must reauthenticate once on requires-recent-login');
+    assert.equal(deleteUserCalls, 2, 'Must retry deleteUser after reauth');
+    assert.equal(win.localStorage.getItem('gt-v4-sunlit-auth-hint'), null);
+  });
+
+  it('CRN-05: allocateSlotId and assignSlotsToList enforce bounded s00..s99 slots and recycle oldest on 101st', () => {
+    assert.equal(syncMod.allocateSlotId([]), 's00');
+    assert.equal(syncMod.allocateSlotId([{ id: 's00' }, { id: 's01' }]), 's02');
+
+    // Fill all 100 slots ordered newest-first with oldest at the tail (s37)
+    const full = [];
+    for (let i = 0; i < 100; i += 1) {
+      if (i === 37) continue;
+      full.push({
+        id: `s${String(i).padStart(2, '0')}`,
+        updatedAt: new Date(Date.UTC(2026, 0, 1, 0, 100 - i)).toISOString(),
+      });
+    }
+    full.push({ id: 's37', updatedAt: '2025-01-01T00:00:00.000Z' });
+    assert.equal(syncMod.allocateSlotId(full), 's37', '101st entry must recycle oldest slot s37');
+
+    const normalized = syncMod.assignSlotsToList([
+      { id: 'legacy-peel-1', problem: 'A' },
+      { id: 's05', problem: 'B' },
+      { id: 'legacy-peel-2', problem: 'C' },
+    ]);
+    assert.equal(normalized[1].id, 's05', 'Valid slot ID preserved');
+    assert.ok(syncMod.isValidSlotId(normalized[0].id));
+    assert.ok(syncMod.isValidSlotId(normalized[2].id));
+    assert.equal(new Set(normalized.map((x) => x.id)).size, 3);
+  });
+
+  it('CRN-08, CRN-09 & CRN-10: defers saves until hydrated, omits PII from error logs, and reports sync status', async () => {
+    let authCb = null;
+    const setDocCalls = [];
+    const logged = [];
+    const statuses = [];
+    const origError = console.error;
+    console.error = (...args) => logged.push(args.join(' '));
+
+    try {
+      const controller = syncMod.createGroundTruthSync({
+        auth: { currentUser: { uid: 'u-pii', email: 'secret-user@private.example' } },
+        db: {},
+        doc: (_db, col, id) => ({ col, id }),
+        collection: (_db, col) => ({ col }),
+        query: () => ({}),
+        where: () => ({}),
+        getDocFromServer: async () => {
+          const err = new Error('permission denied');
+          err.code = 'permission-denied';
+          throw err;
+        },
+        getDocs: async () => ({ forEach: () => {} }),
+        setDoc: async (...args) => setDocCalls.push(args),
+        deleteDoc: async () => {},
+        onSnapshot: () => () => {},
+        onAuthStateChanged: (_auth, cb) => {
+          authCb = cb;
+          return () => {};
+        },
+        signInWithPopup: async () => {
+          throw new Error('unused');
+        },
+        signOut: async () => {},
+        GoogleAuthProvider: class {},
+      });
+
+      controller.onSyncStatusChange((s) => statuses.push(s));
+
+      // Before hydration completes, saveProfile must defer instead of writing
+      const deferred = await controller.saveProfile({ completedIds: ['fp-late-morning'] });
+      assert.equal(deferred.ok, false);
+      assert.equal(deferred.deferred, true);
+      assert.equal(setDocCalls.length, 0);
+
+      controller.startSync(
+        () => ({ completedIds: [], activityDates: [] }),
+        () => {}
+      );
+      await authCb({ uid: 'u-pii', email: 'secret-user@private.example' });
+
+      assert.ok(statuses.includes('syncing'));
+      assert.ok(statuses.includes('error'));
+      assert.ok(logged.length > 0, 'Error should still be logged structurally');
+      assert.ok(
+        !logged.some((line) => line.includes('secret-user@private.example') || line.includes('u-pii')),
+        `CRN-09 regression: PII leaked to console.error: ${logged.join(' | ')}`
+      );
+    } finally {
+      console.error = origError;
+    }
+  });
+
+  it('CRN-18: strips prototype-pollution keys and sanitizes nested beliefs in encodeEntryPayload', () => {
+    const hostile = JSON.parse(
+      '{"id":"s00","title":"Test","__proto__":{"polluted":true},"constructor":{"bad":1},"beliefs":[{"tag":"F","text":"Valid"},null,["bad"],{"tag":123,"text":"Coerced"}]}'
+    );
+    const encoded = syncMod.encodeEntryPayload(hostile);
+    const parsed = JSON.parse(encoded);
+    assert.equal(Object.prototype.hasOwnProperty.call(parsed, '__proto__'), false);
+    assert.equal(Object.prototype.hasOwnProperty.call(parsed, 'constructor'), false);
+    assert.equal(({}).polluted, undefined);
+    assert.deepEqual(parsed.beliefs, [
+      { tag: 'F', text: 'Valid' },
+      { tag: 'habit', text: 'Coerced' },
+    ]);
   });
 });
