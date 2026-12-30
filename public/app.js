@@ -14686,7 +14686,7 @@
   let authBusy = false;
   let syncBridgeLoadPromise = null;
   let syncBridgeInitialized = false;
-  const SYNC_SCRIPT_SRC = './assets/firebase-sync.js?v=19';
+  const SYNC_SCRIPT_SRC = './assets/firebase-sync.js?v=20';
 
   function safeAvatarUrl(rawUrl) {
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
