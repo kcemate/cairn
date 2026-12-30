@@ -156,7 +156,7 @@ Seven bespoke, real-time WebGL matte-clay scenes with procedural bump/roughness 
 Cairn keeps the core application lightweight vanilla HTML/CSS/JS served by a zero-dependency Node.js HTTP server (`server.js`), while isolating React + Three.js + React Bits into a precompiled island bundle (`public/assets/react-bits-islands.*`) and Firebase Auth/Firestore sync into a precompiled browser bundle (`public/assets/firebase-sync.js`).
 
 ```text
-ground-truth/
+cairn/
 ├── server.js                      # Zero-dependency Node.js Cloud Run server (Brotli/Gzip, ETags, CSP/COOP, /health)
 ├── src/
 │   └── firebase-sync.js           # Opt-in Google Sign-In & Firestore sync client (compiled via bun build)
@@ -255,13 +255,13 @@ gcloud alpha firebase security-rules release "cloud.firestore/<DATABASE_ID>" \
   --source=firestore.rules --project="<PROJECT_ID>" --quiet
 
 # Deploy the Node.js static server directly to Cloud Run
-gcloud alpha run deploy ground-truth \
+gcloud alpha run deploy cairn \
   --project="<PROJECT_ID>" \
   --source . --no-build --base-image=nodejs24 --run-upload \
   --region=us-east1 --allow-unauthenticated --quiet
 ```
 
-*(Optional Cloudflare Pages deployment: replace `YOUR_KV_NAMESPACE_ID` in [`wrangler.toml`](./wrangler.toml) locally and run `npx wrangler pages deploy public --project-name ground-truth-coach`.)*
+*(Optional Cloudflare Pages deployment: replace `YOUR_KV_NAMESPACE_ID` in [`wrangler.toml`](./wrangler.toml) locally and run `npx wrangler pages deploy public --project-name cairn`.)*
 
 ---
 

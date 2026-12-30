@@ -127,14 +127,14 @@ def run_tests():
 
         # --- Edge Case 1: Corrupt localStorage recovery ---
         page.goto(base_url, wait_until="networkidle")
-        page.evaluate("() => localStorage.setItem('gt-v4-sunlit', '{corrupt json')")
+        page.evaluate("() => localStorage.setItem('cairn-v1-sunlit', '{corrupt json')")
         page.reload(wait_until="networkidle")
         assert "Today's 2-Minute Session" in page.locator("#hero-heading").inner_text()
         print("PASS: Corrupt localStorage recovers cleanly to defaults")
 
         # --- Edge Case 2: Locked Part 2 state & duplicate completed IDs reset safely on load ---
         page.evaluate(
-            """() => localStorage.setItem('gt-v4-sunlit', JSON.stringify({
+            """() => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({
                 activeTopic: 'second-order',
                 activeSoPart: 2,
                 secondOrderUnlockedEarly: true,
@@ -272,7 +272,7 @@ def run_tests():
         assert page.locator("#spotlight-rule-panel").is_visible()
         with page.expect_download() as dl_info:
             page.locator("#spotlight-share-btn").click()
-        assert dl_info.value.suggested_filename.startswith("ground-truth-second-order-part-2-rule-")
+        assert dl_info.value.suggested_filename.startswith("cairn-second-order-part-2-rule-")
         page.locator("#spotlight-apply-btn").click()
         assert page.locator("#apply-so2-modal").is_visible()
         assert page.locator("#apply-so2-rule-banner").is_visible()
@@ -383,7 +383,7 @@ def run_tests():
 
         # --- Test 4: Natural 5/5 Part 1 Unlock Flows (SO1 -> SO2 and SYS1 -> SYS2) ---
         page.evaluate(
-            """() => localStorage.setItem('gt-v4-sunlit', JSON.stringify({
+            """() => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({
                 activeTopic: 'second-order',
                 activeSoPart: 1,
                 secondOrderUnlockedEarly: true,
@@ -397,7 +397,7 @@ def run_tests():
         solve_chain_rows(page, "so-tom-sale")
         with page.expect_download() as dl_session:
             page.locator("#save-png-btn").click()
-        assert dl_session.value.suggested_filename == "ground-truth-so-tom-sale.png"
+        assert dl_session.value.suggested_filename == "cairn-so-tom-sale.png"
         page.locator("#next-session-btn").click()
         assert page.locator("#fp-part2-count").inner_text() == "0/5"
         assert page.locator("#portal-pill").inner_text() == "Open"
@@ -405,7 +405,7 @@ def run_tests():
         assert page.locator("#hero-heading").inner_text() == "Second-Order · Mastery"
 
         page.evaluate(
-            """() => localStorage.setItem('gt-v4-sunlit', JSON.stringify({
+            """() => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({
                 activeTopic: 'systems-thinking',
                 activeSysPart: 1,
                 activeSoPart: 2,

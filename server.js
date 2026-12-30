@@ -373,7 +373,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Canonicalize raw Cloud Run *.run.app origin to primary custom domain; mark legacy domain noindex.
+  // Canonicalize raw Cloud Run *.run.app origin to primary custom domain.
   const requestHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
   if (process.env.K_SERVICE && requestHost.endsWith('.run.app')) {
     const location = `${CANONICAL_ORIGIN}${pathname}${parsedUrl.search}`;
@@ -387,17 +387,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const extraHostHeaders = {};
-  if (requestHost === 'ground-truth.cloud.run') {
-    extraHostHeaders['X-Robots-Tag'] = 'noindex, follow';
-  }
-
   // Optional AI endpoints are not active in static Cloud Run mode; return 404 JSON cleanly.
   if (pathname.startsWith('/api/')) {
     const body = JSON.stringify({ ok: false, error: 'ai_unavailable' });
     res.writeHead(404, {
       ...baseHeaders,
-      ...extraHostHeaders,
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Length': Buffer.byteLength(body),
       'Cache-Control': 'no-store',
@@ -408,7 +402,6 @@ const server = http.createServer((req, res) => {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     sendPlainError(res, req, 405, 'Method Not Allowed', baseHeaders, {
-      ...extraHostHeaders,
       Allow: 'GET, HEAD',
     });
     return;
@@ -416,7 +409,7 @@ const server = http.createServer((req, res) => {
 
   const asset = resolveStaticAsset(pathname);
   if (!asset) {
-    sendPlainError(res, req, 404, 'Not Found', baseHeaders, extraHostHeaders);
+    sendPlainError(res, req, 404, 'Not Found', baseHeaders);
     return;
   }
 
@@ -427,7 +420,6 @@ const server = http.createServer((req, res) => {
 
   const responseHeaders = {
     ...assetHeaders,
-    ...extraHostHeaders,
     'Content-Type': asset.contentType,
     'Cache-Control': cacheControl,
     ETag: etag,

@@ -33,7 +33,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_RUN_URL = os.environ.get("CAIRN_DEFAULT_RUN_URL", "")
-SW_CACHE_NAME = "cairn-v20"
+SW_CACHE_NAME = "cairn-v21"
 
 ALL_HERO_JPGS = [
     "./assets/sunlit-hero.jpg",
@@ -138,7 +138,7 @@ def unlock_all_tracks_in_storage(page, active_topic="first-principles", part_key
         "gameTheoryUnlockedEarly": True,
         "gt2UnlockedEarly": True,
     }
-    page.evaluate("(d) => localStorage.setItem('gt-v4-sunlit', JSON.stringify(d))", payload)
+    page.evaluate("(d) => localStorage.setItem('cairn-v1-sunlit', JSON.stringify(d))", payload)
 
 
 def switch_track_ui(page, topic: str, part: int) -> None:
@@ -384,7 +384,7 @@ def test_local_full_e2e(base_url: str) -> None:
         solve_iceberg_layers(page)
         with page.expect_download() as dl_session:
             page.locator("#save-png-btn").click()
-        assert dl_session.value.suggested_filename == "ground-truth-sys2-tragedy-commons.png"
+        assert dl_session.value.suggested_filename == "cairn-sys2-tragedy-commons.png"
         verify_png_download(dl_session.value, 1200, 820)
         page.locator("#session-close-btn").click()
         print("PASS [2/10]: All 6 tracks × 30 stones, micro-tools, D-08/D-10 fixes & 1200×820 session PNG")
@@ -485,7 +485,7 @@ def test_local_full_e2e(base_url: str) -> None:
             assert page.locator(modal).is_hidden()
             assert "1 saved" in page.locator("#saved-count").inner_text()
             # Check state.updatedAt persisted (D4) and Part 2 local date key (D-11d)
-            stored = page.evaluate("() => JSON.parse(localStorage.getItem('gt-v4-sunlit'))")
+            stored = page.evaluate("() => JSON.parse(localStorage.getItem('cairn-v1-sunlit'))")
             assert stored.get("updatedAt"), "D4 regression: state.updatedAt not set on save"
             assert len(stored[state_key]) == 1
             if part == 2:
@@ -516,7 +516,7 @@ def test_local_full_e2e(base_url: str) -> None:
         # Lifted 100-item cap: seed 100 savedPeels, add 101st via UI -> caps at 100, newest at index 0
         page.evaluate(
             """() => {
-                const st = JSON.parse(localStorage.getItem('gt-v4-sunlit') || '{}');
+                const st = JSON.parse(localStorage.getItem('cairn-v1-sunlit') || '{}');
                 st.activeTopic = 'first-principles';
                 st.activeFpPart = 1;
                 st.savedPeels = Array.from({ length: 100 }, (_, i) => ({
@@ -529,7 +529,7 @@ def test_local_full_e2e(base_url: str) -> None:
                     createdAt: new Date(Date.UTC(2026, 0, 1, 0, 100 - i)).toISOString(),
                     updatedAt: new Date(Date.UTC(2026, 0, 1, 0, 100 - i)).toISOString()
                 }));
-                localStorage.setItem('gt-v4-sunlit', JSON.stringify(st));
+                localStorage.setItem('cairn-v1-sunlit', JSON.stringify(st));
             }"""
         )
         page.reload(wait_until="networkidle")
@@ -542,11 +542,11 @@ def test_local_full_e2e(base_url: str) -> None:
         page.locator("#apply-fact-input").fill("Verified core truth")
         page.locator("#apply-move-input").fill("Ship the 101st move")
         page.locator("#apply-save-btn").click()
-        stored_after_101 = page.evaluate("() => JSON.parse(localStorage.getItem('gt-v4-sunlit'))")
+        stored_after_101 = page.evaluate("() => JSON.parse(localStorage.getItem('cairn-v1-sunlit'))")
         assert len(stored_after_101["savedPeels"]) == 100
         assert stored_after_101["savedPeels"][0]["problem"] == "Brand New 101st Peel"
         page.reload(wait_until="networkidle")
-        stored_reload = page.evaluate("() => JSON.parse(localStorage.getItem('gt-v4-sunlit'))")
+        stored_reload = page.evaluate("() => JSON.parse(localStorage.getItem('cairn-v1-sunlit'))")
         assert len(stored_reload["savedPeels"]) == 100
         assert stored_reload["savedPeels"][0]["problem"] == "Brand New 101st Peel"
         print("PASS [4/10]: All 6 Apply workbenches CRUD, D-07/D-11d, nudge banner & lifted 100-item cap")
@@ -563,7 +563,7 @@ def test_local_full_e2e(base_url: str) -> None:
 
         # Consecutive days ending today -> 3-day streak
         page.evaluate(
-            "(dates) => localStorage.setItem('gt-v4-sunlit', JSON.stringify({ activityDates: dates }))",
+            "(dates) => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({ activityDates: dates }))",
             [d_m2, d_m1, local_today_str],
         )
         page.reload(wait_until="networkidle")
@@ -571,7 +571,7 @@ def test_local_full_e2e(base_url: str) -> None:
 
         # Yesterday-ending streak -> stays active (2-day streak) and increments to 3 on action
         page.evaluate(
-            "(dates) => localStorage.setItem('gt-v4-sunlit', JSON.stringify({ activityDates: dates }))",
+            "(dates) => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({ activityDates: dates }))",
             [d_m2, d_m1],
         )
         page.reload(wait_until="networkidle")
@@ -586,7 +586,7 @@ def test_local_full_e2e(base_url: str) -> None:
 
         # 2-day gap -> current resets to 0 while streakLongest stays 2 in tooltip
         page.evaluate(
-            "(dates) => localStorage.setItem('gt-v4-sunlit', JSON.stringify({ activityDates: dates }))",
+            "(dates) => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({ activityDates: dates }))",
             [d_m3, d_m2],
         )
         page.reload(wait_until="networkidle")
@@ -595,7 +595,7 @@ def test_local_full_e2e(base_url: str) -> None:
 
         # Cross-timezone future date (today + 1) -> keeps active 3-day streak intact (D-02)
         page.evaluate(
-            "(dates) => localStorage.setItem('gt-v4-sunlit', JSON.stringify({ activityDates: dates }))",
+            "(dates) => localStorage.setItem('cairn-v1-sunlit', JSON.stringify({ activityDates: dates }))",
             [d_m1, local_today_str, d_p1],
         )
         page.reload(wait_until="networkidle")
@@ -720,7 +720,7 @@ def test_local_full_e2e(base_url: str) -> None:
                     needsExternalBrowser: false,
                     standaloneUrl: 'https://cairn-studio.cloud.run/'
                 };
-                window.GroundTruthSync = {
+                window.CairnSync = {
                     isReady: () => true,
                     getUser: () => null,
                     getSyncStatus: () => 'idle',
@@ -775,7 +775,7 @@ def test_local_full_e2e(base_url: str) -> None:
             lambda msg: merge_errors.append(msg.text) if msg.type == "error" else None,
         )
         # Returning-user hint triggers automatic lazy load of firebase-sync.js at boot
-        merge_page.add_init_script("localStorage.setItem('gt-v4-sunlit-auth-hint', '1');")
+        merge_page.add_init_script("localStorage.setItem('cairn-v1-sunlit-auth-hint', '1');")
         merge_page.route(
             "**/assets/firebase-sync.js*",
             lambda route: route.fulfill(
@@ -785,7 +785,7 @@ def test_local_full_e2e(base_url: str) -> None:
                 window.__triggerRemoteMerge = null;
                 window.__authCbs = [];
                 window.__currentMockUser = { uid: 'qa-u1', displayName: 'QA User', email: 'qa@example.com', photoURL: '' };
-                window.GroundTruthSync = {
+                window.CairnSync = {
                     isReady: () => true,
                     getUser: () => window.__currentMockUser,
                     getSyncStatus: () => 'synced',
@@ -846,7 +846,7 @@ def test_local_full_e2e(base_url: str) -> None:
         merge_page.locator("#auth-sync-btn").click()
         merge_page.locator("#auth-signout-action").click()
         merge_page.wait_for_timeout(200)
-        assert merge_page.evaluate("() => localStorage.getItem('gt-v4-sunlit')") is None, "CRN-01: localStorage not wiped on sign-out"
+        assert merge_page.evaluate("() => localStorage.getItem('cairn-v1-sunlit')") is None, "CRN-01: localStorage not wiped on sign-out"
         assert "0/5" in merge_page.locator("#habit-ring-text").inner_text()
         assert merge_page.locator("#saved-peels").is_hidden()
         merge_ctx.close()

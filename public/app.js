@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'gt-v4-sunlit';
+  const STORAGE_KEY = 'cairn-v1-sunlit';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 14; // r=14 => ~87.96
 
   // =========================================================================
@@ -6343,7 +6343,7 @@
   </svg>`;
 
   // =========================================================================
-  // Persistent State (localStorage: gt-v4-sunlit + optional account sync)
+  // Persistent State (localStorage: cairn-v1-sunlit + optional account sync)
   // =========================================================================
 
   const WORKBENCH_MAX_ITEMS = 100;
@@ -6435,8 +6435,8 @@
 
   const SLOT_ID_RE = /^s[0-9]{2}$/;
   const FORBIDDEN_WB_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-  const AUTH_HINT_STORAGE_KEY = 'gt-v4-sunlit-auth-hint';
-  const META_STORAGE_KEY = 'gt-v4-sunlit-meta';
+  const AUTH_HINT_STORAGE_KEY = 'cairn-v1-sunlit-auth-hint';
+  const META_STORAGE_KEY = 'cairn-v1-sunlit-meta';
 
   function allocateWorkbenchSlotId(list) {
     const used = new Set();
@@ -6661,7 +6661,7 @@
   let lastLocalSaveOk = true;
 
   function getSyncBridge() {
-    return typeof window !== 'undefined' && window.GroundTruthSync ? window.GroundTruthSync : null;
+    return typeof window !== 'undefined' && window.CairnSync ? window.CairnSync : null;
   }
 
   function isUserSignedIn() {
@@ -9117,7 +9117,7 @@
         const dataUrl = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         link.href = dataUrl;
-        link.download = `ground-truth-${bundle.topic}-rule-${item.num}.png`;
+        link.download = `cairn-${bundle.topic}-rule-${item.num}.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -12226,7 +12226,7 @@
 
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `ground-truth-${activeSession.id}.png`;
+    link.download = `cairn-${activeSession.id}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -14686,7 +14686,7 @@
   let authBusy = false;
   let syncBridgeLoadPromise = null;
   let syncBridgeInitialized = false;
-  const SYNC_SCRIPT_SRC = './assets/firebase-sync.js?v=20';
+  const SYNC_SCRIPT_SRC = './assets/firebase-sync.js?v=21';
 
   function safeAvatarUrl(rawUrl) {
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';

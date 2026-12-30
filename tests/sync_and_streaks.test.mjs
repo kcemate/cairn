@@ -28,7 +28,7 @@ function loadAppJsStreakHelpers() {
 /**
  * Load the genuine src/firebase-sync.js module in Node by replacing only the
  * external Firebase SDK imports with no-op stubs so exported pure functions and
- * createGroundTruthSync(deps) execute directly against test doubles.
+ * createCairnSync(deps) execute directly against test doubles.
  */
 async function loadRealFirebaseSyncModule() {
   const withoutExternalImports = syncSource.replace(
@@ -272,7 +272,7 @@ describe('src/firebase-sync.js merge, payload compliance & runtime controller te
     console.error = (...args) => loggedErrors.push(args.join(' '));
 
     try {
-      const controller = syncMod.createGroundTruthSync({
+      const controller = syncMod.createCairnSync({
         auth: { currentUser: { uid: 'u1', email: 'a@b.com' } },
         db: {},
         doc: (_db, col, id) => ({ col, id }),
@@ -367,7 +367,7 @@ describe('src/firebase-sync.js merge, payload compliance & runtime controller te
       updatedAt: '2026-06-15T09:30:00.000Z',
     };
 
-    const controller = syncMod.createGroundTruthSync({
+    const controller = syncMod.createCairnSync({
       auth: { currentUser: user },
       db: {},
       doc: (_db, col, id) => ({ col, id }),
@@ -430,15 +430,15 @@ describe('src/firebase-sync.js merge, payload compliance & runtime controller te
   it('signIn returns needsExternalBrowser: false for auth/popup-closed-by-user outside embedded views (D3)', async () => {
     const makeController = ({ code, embedded }) => {
       const fakeWin = embedded
-        ? { self: {}, top: {}, location: { hostname: 'ground-truth.cloud.run', href: 'https://ground-truth.cloud.run/' } }
+        ? { self: {}, top: {}, location: { hostname: 'cairn-studio.cloud.run', href: 'https://cairn-studio.cloud.run/' } }
         : (() => {
-            const w = { location: { hostname: 'ground-truth.cloud.run', href: 'https://ground-truth.cloud.run/' } };
+            const w = { location: { hostname: 'cairn-studio.cloud.run', href: 'https://cairn-studio.cloud.run/' } };
             w.self = w;
             w.top = w;
             return w;
           })();
 
-      return syncMod.createGroundTruthSync({
+      return syncMod.createCairnSync({
         auth: { currentUser: null },
         db: {},
         doc: () => ({}),
@@ -491,7 +491,7 @@ describe('app.js, compiled firebase-sync.js bundle & firestore.rules contracts',
   });
 
   it('compiled public/assets/firebase-sync.js matches fixed src/firebase-sync.js behavior', () => {
-    assert.ok(syncBundle.includes('ground-truth-db'), 'Bundle targets ground-truth-db');
+    assert.ok(syncBundle.includes('cairn-db'), 'Bundle targets cairn-db');
     assert.ok(
       syncBundle.includes('https://apis.google.com/js/api.js'),
       'Bundle uses Firebase Auth popup transport'
@@ -598,13 +598,13 @@ describe('Phase 0 hardening unit tests (CRN-01, CRN-03, CRN-05, CRN-08, CRN-09, 
   it('CRN-01: prevents User A local state from merging into User B when lastSyncedUid differs', async () => {
     let authCb = null;
     const win = makeMockWindow({
-      'gt-v4-sunlit-meta': JSON.stringify({ lastSyncedUid: 'user-A' }),
+      'cairn-v1-sunlit-meta': JSON.stringify({ lastSyncedUid: 'user-A' }),
     });
     win.self = win;
     win.top = win;
 
     const batchSets = [];
-    const controller = syncMod.createGroundTruthSync({
+    const controller = syncMod.createCairnSync({
       auth: { currentUser: { uid: 'user-B', email: 'b@example.com' } },
       db: {},
       doc: (_db, col, id) => ({ col, id }),
@@ -660,7 +660,7 @@ describe('Phase 0 hardening unit tests (CRN-01, CRN-03, CRN-05, CRN-08, CRN-09, 
   });
 
   it('CRN-03: deleteAccountAndCloudData chunks >500 docs and retries deleteUser on requires-recent-login', async () => {
-    const win = makeMockWindow({ 'gt-v4-sunlit-auth-hint': '1' });
+    const win = makeMockWindow({ 'cairn-v1-sunlit-auth-hint': '1' });
     win.self = win;
     win.top = win;
 
@@ -673,7 +673,7 @@ describe('Phase 0 hardening unit tests (CRN-01, CRN-03, CRN-05, CRN-08, CRN-09, 
       ref: { col: 'workbenchEntries', id: `doc-${i}` },
     }));
 
-    const controller = syncMod.createGroundTruthSync({
+    const controller = syncMod.createCairnSync({
       auth: { currentUser: { uid: 'u-del', email: 'del@example.com' } },
       db: {},
       doc: (_db, col, id) => ({ col, id }),
@@ -727,7 +727,7 @@ describe('Phase 0 hardening unit tests (CRN-01, CRN-03, CRN-05, CRN-08, CRN-09, 
     assert.ok(deletedDocIds.includes('u-del'), 'Must delete studioProfiles/{uid}');
     assert.equal(reauthCalls, 1, 'Must reauthenticate once on requires-recent-login');
     assert.equal(deleteUserCalls, 2, 'Must retry deleteUser after reauth');
-    assert.equal(win.localStorage.getItem('gt-v4-sunlit-auth-hint'), null);
+    assert.equal(win.localStorage.getItem('cairn-v1-sunlit-auth-hint'), null);
   });
 
   it('CRN-05: allocateSlotId and assignSlotsToList enforce bounded s00..s99 slots and recycle oldest on 101st', () => {
@@ -766,7 +766,7 @@ describe('Phase 0 hardening unit tests (CRN-01, CRN-03, CRN-05, CRN-08, CRN-09, 
     console.error = (...args) => logged.push(args.join(' '));
 
     try {
-      const controller = syncMod.createGroundTruthSync({
+      const controller = syncMod.createCairnSync({
         auth: { currentUser: { uid: 'u-pii', email: 'secret-user@private.example' } },
         db: {},
         doc: (_db, col, id) => ({ col, id }),

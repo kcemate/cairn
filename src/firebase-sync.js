@@ -82,8 +82,8 @@ const MAX_CLIENT_ID_LEN = 80;
 const MAX_TITLE_LEN = 240;
 const MAX_PAYLOAD_LEN = 20000;
 const MAX_ISO_LEN = 30;
-const META_STORAGE_KEY = 'gt-v4-sunlit-meta';
-const AUTH_HINT_KEY = 'gt-v4-sunlit-auth-hint';
+const META_STORAGE_KEY = 'cairn-v1-sunlit-meta';
+const AUTH_HINT_KEY = 'cairn-v1-sunlit-auth-hint';
 const MAX_BATCH_OPS = 400;
 
 export const EXTERNAL_BROWSER_AUTH_CODES = new Set(['auth/popup-blocked']);
@@ -806,7 +806,7 @@ export function mergeStates(
   return merged;
 }
 
-export function createGroundTruthSync(deps) {
+export function createCairnSync(deps) {
   const {
     auth: authInst,
     db: dbInst,
@@ -1490,7 +1490,7 @@ export function createGroundTruthSync(deps) {
   return Object.freeze(api);
 }
 
-let GroundTruthSync = null;
+let CairnSync = null;
 if (typeof window !== 'undefined') {
   try {
     const app = initializeApp(firebaseConfig);
@@ -1500,7 +1500,7 @@ if (typeof window !== 'undefined') {
     const auth = initializeAuth(app, {
       persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     });
-    GroundTruthSync = createGroundTruthSync({
+    CairnSync = createCairnSync({
       auth,
       db,
       doc,
@@ -1521,8 +1521,8 @@ if (typeof window !== 'undefined') {
       signOut: firebaseSignOut,
       GoogleAuthProvider,
     });
-    Object.defineProperty(window, 'GroundTruthSync', {
-      value: GroundTruthSync,
+    Object.defineProperty(window, 'CairnSync', {
+      value: CairnSync,
       writable: false,
       configurable: false,
       enumerable: true,
@@ -1532,4 +1532,4 @@ if (typeof window !== 'undefined') {
   }
 }
 
-export default GroundTruthSync;
+export default CairnSync;

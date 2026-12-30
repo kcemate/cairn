@@ -1,4 +1,4 @@
-// Structural & curriculum integrity tests for Ground Truth Sunlit Studio
+// Structural & curriculum integrity tests for Cairn Sunlit Studio
 // (First Principles P1/P2, Second-Order P1/P2, Systems Thinking P1/P2)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -111,7 +111,7 @@ test('real date-based streaks, 100-item workbench cap, opt-in sync, legal docs, 
   assert.match(appJs, /activityDates/, 'activityDates missing in app.js');
   assert.match(appJs, /computeStreakStats/, 'computeStreakStats missing in app.js');
   assert.match(appJs, /recordActivityToday/, 'recordActivityToday missing in app.js');
-  assert.match(appJs, /window\.GroundTruthSync/, 'GroundTruthSync hook missing in app.js');
+  assert.match(appJs, /window\.CairnSync/, 'CairnSync hook missing in app.js');
   assert.match(appJs, /ensureSyncBridge\(/, 'Lazy sync bridge loader missing in app.js');
   assert.match(appJs, /deleteAccountAndCloudData\(/, 'Account deletion handler missing in app.js');
   assert.match(appJs, /startSync\(/, 'startSync call missing in app.js');

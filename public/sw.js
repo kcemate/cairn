@@ -1,11 +1,11 @@
 // Cairn service worker: caches core studio shell and hero artwork for offline use. Never caches /api/ or /health.
-const CACHE = "cairn-v20";
+const CACHE = "cairn-v21";
 const CORE_ASSETS = [
   "./index.html",
   "./privacy.html",
   "./terms.html",
-  "./styles.css?v=20",
-  "./app.js?v=20",
+  "./styles.css?v=21",
+  "./app.js?v=21",
   "./manifest.webmanifest",
   "./cairn-mark.svg",
   "./favicon-32.png",
@@ -13,8 +13,8 @@ const CORE_ASSETS = [
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./assets/react-bits-islands.css?v=20",
-  "./assets/react-bits-islands.js?v=20"
+  "./assets/react-bits-islands.css?v=21",
+  "./assets/react-bits-islands.js?v=21"
 ];
 const ARTWORK_ASSETS = [
   "./assets/sunlit-hero.jpg",

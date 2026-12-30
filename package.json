@@ -1,5 +1,5 @@
 {
-  "name": "ground-truth",
+  "name": "cairn",
   "version": "1.0.0",
   "description": "Cairn — Interactive 2-minute mental models studio for First Principles, Second-Order, Systems Thinking, and Game Theory with tactile 3D matte-clay toys, offline PWA support, daily streaks, and opt-in cross-device sync.",
   "main": "server.js",
